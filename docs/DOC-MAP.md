@@ -41,4 +41,7 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | ui | warcardgame.html | `showGameOver` | 754-762 | Opens or closes the dialog, inert table, focus moves |
 | rules | warcardgame.html | `toggleAuto` | 765-772 | Auto play on and off, also mid-war |
 | events | warcardgame.html | `addEventListener` | 775-784 | Button handlers and the dialog's Tab trap |
-| tests | tests/harness.js | `loadGame` | 128-186 | Runs the page script in vm with a fake DOM and clock; test helpers |
+| tests | tests/harness.js | `loadGame` | 129-187 | Runs the page script in vm with a fake DOM and clock; test helpers |
+| tests | tests/mutate.js | `codeMask` | 41-67 | Marks the script's real code, skipping comments, strings and template text |
+| tests | tests/mutate.js | `makeMutants` | 87-127 | Builds every one-token mutant of the inline script and its equivalents-file key |
+| tests | tests/mutate.js | `main` | 155-200 | Runs the suite per mutant on a scratch copy, scores killed against survived |

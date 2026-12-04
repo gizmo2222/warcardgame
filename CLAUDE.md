@@ -34,6 +34,16 @@ decks (`setDecks`), click, press keys and run the pending timeout (`tick`). Layo
 behaviour still need a browser: serve the page and use the Playwright MCP, forcing state with
 `browser_evaluate` (the state lives in script-level `let`s). `docs/SWEEP-2026-11.md` lists earlier manual checks.
 
+Line and branch coverage of the script are both 100%. To check that the tests also fail when the code is
+wrong, run the mutation test. It takes about a minute and writes only to a scratch folder outside the repo:
+
+```powershell
+& F:\dev\warcardgame\tests\Invoke-Mutation.ps1 -Quiet -FailUnder 100
+```
+
+A survivor is a gap in the tests, so add a test for it. Only when the change cannot alter behaviour, add its
+key (from `-WhatIf -ListKeys`) to `tests\mutants-equivalent.txt` with a comment saying why.
+
 ## Areas
 
 Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check them with

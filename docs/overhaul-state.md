@@ -6,7 +6,7 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 |---|---|---|---|
 | 1 | Map | done | overhaul/phase-1 |
 | 2 | Bug hunt | done | overhaul/phase-2 |
-| 3 | Tests | todo | |
+| 3 | Tests | done | overhaul/phase-3 |
 | 4 | Security | todo | |
 | 5 | Clean-up | todo | |
 | 6 | UI | todo | |
@@ -38,6 +38,10 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
   blanks the non-script text so V8 offsets match the file). Phase 2 baseline: 100% line, 95% branch.
 - Mutation: no tool installed. Phase 3 should use a small script that mutates a scratch copy of
   `warcardgame.html` (operators, comparisons, constants) and runs the suite, rather than adding Stryker.
+  Built in phase 3: `tests/Invoke-Mutation.ps1` (wraps `tests/mutate.js`). 147 mutants, about a minute at
+  12 jobs; baseline after phase 3 is 137 killed, 0 survived, 10 equivalent (listed in
+  `tests/mutants-equivalent.txt`). The harness reads `WAR_HTML` to load a copy of the page instead of the real one.
+- Coverage after phase 3: 100% line, 100% branch for warcardgame.html (45 tests).
 - Line endings: `.gitattributes` added (LF, CRLF for .ps1 and .cmd); renormalising changed nothing.
   `.gitignore` covers `.playwright-mcp/`, `node_modules/` and `coverage/`.
 
@@ -53,6 +57,12 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 - Phase 2: P2-2 (pot wording) and P2-3 (war pile left on screen) were refuted as bugs and left to phase 6
   as copy and design, matching the sweep's design items 3 and 5.
 
+- Phase 3: one module (a 245-line script), so I wrote the tests myself instead of fanning out workers.
+- Phase 3: mutation operators are token-level (comparisons, equality, logical, booleans, ++/--, `!`,
+  numbers +/-1, removing a single-call statement). Template and string text is skipped as copy, not logic.
+  Equivalent mutants are kept in a file keyed by source text, not by line number, so they survive line moves;
+  `tests/mutate.test.js` fails when a key goes stale.
+
 ## Notes for later phases
 
 - Phase 2: state is in script-level `let`s, so a `vm` harness can read them via `vm.runInContext('p1', ctx)`.
@@ -62,6 +72,12 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 - Phase 6: open copy/design items from phase 2: P2-2, P2-3, P2-4 and the sweep's suggestions list.
 - Phase 7: `loadGame({ seed })` plus `click('btn-auto')` and `runAll()` plays a full game by script in
   milliseconds; use it for the 200+ scenarios. There is no round cap, so a stalled game would run forever on Auto Play. Worth measuring.
+
+- Phase 5: P3-1 lists redundant code the mutation pass found (repeated `updateCounts()`, a no-op `return;`,
+  initial `let` values). If you remove any of it, drop its key from `tests/mutants-equivalent.txt`; the
+  `mutate.test.js` stale-key test will name it. Rerun `tests\Invoke-Mutation.ps1 -Quiet -FailUnder 100` after
+  any code change; a new survivor means a missing test.
+- Phases 5-7: after changing `warcardgame.html`, run the doc-map check, since the line ranges shift.
 
 ## Deploy steps
 
@@ -75,3 +91,6 @@ None yet. The game is a static file; there is no deploy config in the repo.
 - Phase 2 (bug hunt): built the `node --test` + `vm` harness (14 tests, no npm packages) and `tests\Run-Tests.ps1`.
   Four findings: P2-1 fixed (a held Enter on Flip dismissed the game-over dialog via key repeat; regression
   test seen failing first, fix checked in Chromium); P2-2 and P2-3 refuted; P2-4 declined. Rules logic is clean.
+- Phase 3 (tests): 31 new tests (`tests/paths.test.js` 25, `tests/mutate.test.js` 6; 45 in all), so branch
+  coverage went from 95% to 100%. Built a no-dependency mutation tool (`tests/Invoke-Mutation.ps1` + `tests/mutate.js`).
+  The first run had 20 survivors: 10 real gaps, each now killed by a test, and 10 equivalent (logged as P3-1). Score: 100%. No bugs found.

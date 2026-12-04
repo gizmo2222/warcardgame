@@ -6,7 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const HTML_PATH = path.join(__dirname, '..', 'warcardgame.html');
+// WAR_HTML points the suite at another copy of the page (tests\mutate.js uses it for mutants).
+const HTML_PATH = process.env.WAR_HTML ? path.resolve(process.env.WAR_HTML) : path.join(__dirname, '..', 'warcardgame.html');
 
 // Pull the one inline script out of the page, keeping its line offset so stack traces and coverage
 // point at warcardgame.html lines.
