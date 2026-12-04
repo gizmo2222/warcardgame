@@ -10,7 +10,7 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 | 4 | Security | done | overhaul/phase-4 |
 | 5 | Clean-up | done | overhaul/phase-5 |
 | 6 | UI | done | overhaul/phase-6 |
-| 7 | Simulation or game balance | todo | |
+| 7 | Simulation or game balance | done | overhaul/phase-7 |
 | 8 | Research | todo | |
 | 9 | Wrap-up | todo | |
 | 10 | Land | todo | |
@@ -77,6 +77,12 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 - Phase 6: declined sweep items 3, 6 and 7 and a draw subtitle as low-value (P6-9..P6-12); the draw rule and
   pot order (sweep items 1-2) are rules, left to phase 7.
 
+- Phase 7: no workers. I wrote a rule model (`tests/simulate.js`) and proved it plays every seed exactly like the
+  page, so balance runs at thousands of games a second. Variants are judged by fixed thresholds (fair within 3%,
+  no stalls, draws at most 1%, a 20% gain on length, wars or lead changes with no 20% loss), not by taste.
+- Phase 7: no rule changed in `warcardgame.html`. The as-built rules are fair and always end; the kept variants
+  (P7-4, P7-7) are rule changes, so they wait for Nick.
+
 ## Notes for later phases
 
 - Phase 2: state is in script-level `let`s, so a `vm` harness can read them via `vm.runInContext('p1', ctx)`.
@@ -104,6 +110,10 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
   `RANK_VAL`) are reachable from the console; set `speedDelay = () => 1e7` to freeze a war on screen.
 - Phase 7: sweep items 1 (draw: pot vanishes) and 2 (pot shuffled on a win, unshuffled on "can't fight") are open rules.
 
+- Phase 9: 64 tests now (`tests/simulate.test.js` is new, 8 tests). Mutation 146 mutants, 0 survivors, 7 equivalent.
+  `& F:\dev\warcardgame\tests\Invoke-Simulation.ps1 -OutFile F:\dev\warcardgame\docs\BALANCE.md` regenerates the balance report;
+  CLAUDE.md and tools/README.md list it. Open for Nick: P7-4 (round cap with overtime) and P7-7 (rules menu).
+
 ## Deploy steps
 
 None yet. The game is a static file; there is no deploy config in the repo.
@@ -129,3 +139,6 @@ None yet. The game is a static file; there is no deploy config in the repo.
 - Phase 6 (UI): screenshots at 320, 375x812, 812x375, 768x1024 and desktop, in play, war and game-over states. Fixed eight
   issues (P6-1..P6-8): text contrast to WCAG AA, solid dimmed loser card, opaque end backdrop, 320px war pile, landscape
   fit, live region off during Auto Play, "take N cards" copy, empty-slot hint. 56 tests, 100/100 coverage, mutation 100%.
+- Phase 7 (balance): 5000-game simulator with a rule model proven equal to the page, 17 rule variants, and a scripted
+  judge; report in docs/BALANCE.md. As built is fair (50.3%), never stalls and never drew in 100,000 games; no code
+  change. Kept variants (round cap with overtime, and two pot orders) are P7-4 and P7-7 for Nick. 64 tests, mutation 100%.

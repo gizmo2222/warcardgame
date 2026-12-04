@@ -44,6 +44,13 @@ wrong, run the mutation test. It takes about a minute and writes only to a scrat
 A survivor is a gap in the tests, so add a test for it. Only when the change cannot alter behaviour, add its
 key (from `-WhatIf -ListKeys`) to `tests\mutants-equivalent.txt` with a comment saying why.
 
+Balance (game length, wars, draws, stalls and rule variants) comes from `tests\simulate.js`, a rule model
+checked seed by seed against the real page. It writes [docs/BALANCE.md](docs/BALANCE.md) in about a minute:
+
+```powershell
+& F:\dev\warcardgame\tests\Invoke-Simulation.ps1 -OutFile F:\dev\warcardgame\docs\BALANCE.md
+```
+
 ## Areas
 
 Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check them with

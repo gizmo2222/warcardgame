@@ -5,8 +5,6 @@ number 0 -> 1 | let p1 = [], p2 = [], round = 0; | after: // ── State ──
 boolean false -> true | let busy = false;    // a round (possibly a chain of wars) is being resolved | after: let p1 = [], p2 = [], round = 0;
 boolean false -> true | let over = false;    // game has ended | after: let busy = false;    // a round (possibly a chain of wars) is being resolved
 boolean false -> true | let auto = false;    // auto play is on | after: let over = false;    // game has ended
-# shuffle: at i = 0 the swap is with itself:
-comparison > -> >= | for (let i = arr.length - 1; i > 0; i--) { | after: function shuffle(arr) {
 # '>' after '!==' or a draw check, so '>=' never sees equal values:
 comparison > -> >= | const youWin = c1.val > c2.val; | after: if (c1.val !== c2.val) {
 comparison > -> >= | const title = p1.length === p2.length ? "IT'S A DRAW" : p1.length > p2.length ? 'YOU WIN!' : 'CPU WINS!'; | after: updateButtons();

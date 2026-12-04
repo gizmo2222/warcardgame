@@ -50,3 +50,6 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | tests | tests/mutate.js | `isInside` | 150-154 | Guard that keeps `--out` and `--report` out of the repo |
 | tests | tests/security.test.js | `csp` | 15-20 | Parses a page's meta CSP for the security guard tests |
 | tests | tests/mutate.js | `main` | 156-201 | Runs the suite per mutant on a scratch copy, scores killed against survived |
+| tests | tests/simulate.js | `playModel` | 61-169 | Rule model of the page with variant switches; plays one seeded game |
+| tests | tests/simulate.js | `VARIANTS` | 227-247 | The rule variants the balance report compares |
+| tests | tests/simulate.js | `judge` | 251-275 | Keeps a variant only for a clear gain with no loss against as built |
