@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -43,7 +45,7 @@
       position: relative;
       z-index: 1;
       width: min(700px, 96vw);
-      background: radial-gradient(ellipse at center, #2d7a4a 0%, #1e5c36 60%, #154a2a 100%);
+      background: radial-gradient(ellipse at center, #2a7346 0%, #1e5c36 60%, #154a2a 100%);
       border-radius: var(--radius);
       border: var(--rail) solid #7a4a1a;
       box-shadow:
@@ -81,13 +83,13 @@
     .scores {
       display: flex;
       justify-content: space-between;
-      color: #e6d8a6;
+      color: #f6edc8;
       font-size: 0.9rem;
       padding: 0 10px;
     }
 
     .score-label { font-weight: bold; letter-spacing: 1px; }
-    .score-count { color: #f0e0a0; }
+    .score-count { color: #faf3d8; }
 
     /* Play area */
     .play-area {
@@ -107,7 +109,7 @@
     }
 
     .player-label {
-      color: #e6d8a6;
+      color: #f6edc8;
       font-size: 0.85rem;
       letter-spacing: 2px;
       text-transform: uppercase;
@@ -164,7 +166,7 @@
       bottom: -24px;
       left: 50%;
       transform: translateX(-50%);
-      color: #e6d8a6;
+      color: #f6edc8;
       font-size: 0.75rem;
       white-space: nowrap;
     }
@@ -212,8 +214,9 @@
       transform: scale(1.08) translateY(-4px);
     }
 
+    /* Dimmed but legible: darker and greyer, not see-through */
     .card.loser-dim {
-      opacity: 0.5;
+      filter: brightness(0.78) saturate(0.55);
     }
 
     .card .corner {
@@ -249,7 +252,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.45);
       font-size: 0.7rem;
       letter-spacing: 1px;
     }
@@ -277,13 +280,18 @@
       border: 1px solid #5c6bc0;
       box-shadow: 1px 1px 3px rgba(0,0,0,0.3);
     }
+    .war-more {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.65rem;
+      align-self: center;
+    }
 
     /* Message */
     .message-bar {
       text-align: center;
       min-height: 28px;
       font-size: 1rem;
-      color: #f0e0a0;
+      color: #faf3d8;
       text-shadow: 0 1px 3px rgba(0,0,0,0.5);
       letter-spacing: 1px;
     }
@@ -365,7 +373,7 @@
       position: absolute;
       inset: 0;
       border-radius: calc(var(--radius) - var(--rail));
-      background: rgba(0,0,0,0.78);
+      background: rgba(8,24,14,0.94);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -382,7 +390,7 @@
     }
 
     .game-over p {
-      color: #e6d8a6;
+      color: #f6edc8;
       font-size: 1rem;
       letter-spacing: 2px;
     }
@@ -424,7 +432,7 @@
     }
 
     .speed-label {
-      color: #c8e0b0;
+      color: #dcefc8;
       font-size: 0.78rem;
       letter-spacing: 1px;
     }
@@ -462,9 +470,20 @@
       .card .corner { font-size: 0.7rem; }
       .card .suit-center { font-size: 1.3rem; }
       .player-label { font-size: 0.7rem; letter-spacing: 1px; }
+      .war-pile { gap: 3px; }
+      .war-card-back { width: 16px; height: 22px; }
       .message-bar { font-size: 0.85rem; min-height: 40px; }
       button { padding: 10px 20px; min-height: 44px; }
       .game-over h2 { font-size: 1.7rem; }
+    }
+
+    /* Short screens (phones held sideways): smaller cards and gaps so Flip stays on screen */
+    @media (max-height: 520px) {
+      :root { --cw: 58px; --ch: 82px; --radius: 60px; }
+      body { padding: 6px 0; }
+      .table { min-height: 0; padding: 14px 40px; gap: 8px; }
+      h1 { font-size: 1.3rem; margin-bottom: 0; }
+      .player-zone { gap: 8px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -607,6 +626,9 @@
     btn.disabled = over;
     btn.textContent = auto ? 'Stop Auto' : 'Auto Play';
     btn.classList.toggle('active', auto);
+    // Auto Play can change the message 8 times a second; screen readers would lag or drop it.
+    // Keep the live region quiet while it runs: the game-over dialog still announces the result.
+    document.getElementById('message').setAttribute('aria-live', auto ? 'off' : 'polite');
   }
 
   // ── Card rendering ───────────────────────────────────────────────────────────
@@ -662,7 +684,7 @@
     }
     if (count > 12) {
       const d = document.createElement('div');
-      d.style.cssText = 'color:rgba(255,255,255,0.85);font-size:0.65rem;align-self:center;';
+      d.className = 'war-more';
       d.textContent = `+${count - 12}`;
       pile.appendChild(d);
     }
@@ -674,7 +696,6 @@
     busy = true;
     round++;
     clearWarPile();
-    updateCounts();
     updateButtons();
     battle([]);   // pot: cards up for grabs this round (grows with each WAR)
   }
@@ -686,7 +707,7 @@
 
     document.getElementById('p1-card-slot').innerHTML = cardHTML(c1);
     document.getElementById('p2-card-slot').innerHTML = cardHTML(c2);
-    updateCounts();
+    // Counts update once the round settles: finishRound() or the war branch below
     // Screen readers hear which cards were played along with the result
     const played = `<span class="sr-only">You: ${cardName(c1)}. CPU: ${cardName(c2)}. </span>`;
 
@@ -694,7 +715,7 @@
       const youWin = c1.val > c2.val;
       document.querySelector(`#${youWin ? 'p1' : 'p2'}-card-slot .card`).classList.add('winner-glow');
       document.querySelector(`#${youWin ? 'p2' : 'p1'}-card-slot .card`).classList.add('loser-dim');
-      setMessage(played + `<strong>${youWin ? 'You win' : 'CPU wins'}</strong> this round! +${pot.length} cards`);
+      setMessage(played + `<strong>${youWin ? 'You win' : 'CPU wins'}</strong> this round and ${youWin ? 'take' : 'takes'} ${pot.length} cards`);
       (youWin ? p1 : p2).push(...shuffle(pot));
       finishRound();
       return;
@@ -734,7 +755,7 @@
   }
 
   function speedDelay() {
-    const v = parseInt(document.getElementById('speed-slider').value);
+    const v = Number(document.getElementById('speed-slider').value);
     return Math.round(1200 / v);
   }
 
@@ -776,9 +797,11 @@
   document.getElementById('btn-new').addEventListener('click', newGame);
   document.getElementById('btn-auto').addEventListener('click', toggleAuto);
   document.getElementById('btn-again').addEventListener('click', newGame);
-  // Play Again is the dialog's only control, so Tab stays on it
+  // Play Again is the dialog's only control, so Tab stays on it. An Enter held down on Flip keeps
+  // repeating after focus moves here; ignore the repeats so the result is not dismissed unseen.
   document.getElementById('game-over').addEventListener('keydown', e => {
     if (e.key === 'Tab') { e.preventDefault(); document.getElementById('btn-again').focus(); }
+    else if (e.key === 'Enter' && e.repeat) e.preventDefault();
   });
 
   // ── Init ─────────────────────────────────────────────────────────────────────
