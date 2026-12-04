@@ -25,6 +25,14 @@ test('AS_BUILT takes the RULES object from the page', () => {
   for (const [k, v] of Object.entries(JSON.parse(PAGE_RULES))) assert.equal(AS_BUILT[k], v, k);
 });
 
+// Init copies RULE_SETS.standard into RULES, so only the source shows the literal; it must equal Standard
+test('the RULES literal in the page source equals the Standard set', () => {
+  const html = fs.readFileSync(process.env.WAR_HTML || path.join(__dirname, '..', 'warcardgame.html'), 'utf8');
+  const literal = html.match(/const RULES = (\{[^}]*\});/)[1];
+  const { name: _n, ...standard } = JSON.parse(loadGame({ seed: 1 }).run('JSON.stringify(RULE_SETS.standard)'));
+  assert.deepEqual(new Function(`return ${literal}`)(), standard);
+});
+
 // Every variant the page's RULES can express plays the same on the page and in the model
 const PAGE_VARIANTS = [
   ...['classic', 'high-first-1-down', 'pot-low-first', 'pot-high-first', 'war-1-down']
