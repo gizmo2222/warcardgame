@@ -5,10 +5,11 @@
 // rarer moments (wars, chained wars, short-handed wars, the "+N" war pile) turn up.
 //
 // Two engines:
-//   playPage(seed)        plays the real page script on Auto Play through tests\harness.js.
-//   playModel(seed, rules) a fast copy of the rules with switches for variants. With AS_BUILT it makes
-//                          the same Math.random calls in the same order as the page, so every seed gives
-//                          the same winner, round count and final counts; checkModel() proves it.
+//   playPage(seed, rules)  plays the real page script on Auto Play through tests\harness.js, with the
+//                          page's RULES fields overridden by `rules` (down, potOrder, maxRounds, overtime).
+//   playModel(seed, rules) a fast copy of the rules with switches for variants. For every variant the page
+//                          supports it makes the same Math.random calls in the same order as the page, so
+//                          every seed gives the same winner, round count and final counts; checkModel() proves it.
 //
 // CLI: node tests/simulate.js [--games N] [--page N] [--seed S] [--cap R] [--out file.md] [--json]
 //   --games  model games per variant (default 5000)
@@ -32,17 +33,21 @@ function makeDeck() {
   return deck;
 }
 
-// The rules as built in warcardgame.html.
-const AS_BUILT = {
-  down: 3,              // face-down cards per war: a number, or 'rank' (2-5: 1, 6-9: 2, 10-A: 3)
-  potOrder: 'shuffle',  // 'shuffle' | 'played' (as laid) | 'highFirst' / 'lowFirst' (sorted)
+// The keys the page's RULES object has, read from the page itself (B5a), so the model starts from the
+// same rules as built:
+//   down       face-down cards per war: a number, or 'rank' (2-5: 1, 6-9: 2, 10-A: 3; model only)
+//   potOrder   'shuffle' | 'highFirst' / 'lowFirst' (stable sort by value, pot order breaks ties) |
+//              'played' (as laid; model only)
+//   maxRounds  0: none. Otherwise the game ends after this round; more cards wins, equal is a draw
+//   overtime   with maxRounds: equal counts at the cap play on until a round ends with them unequal
+const PAGE_RULES = loadGame({ seed: 1 }).run('JSON.stringify(RULES)');
+// The rules as built: the page's RULES plus the switches only the model has.
+const AS_BUILT = Object.assign(JSON.parse(PAGE_RULES), {
   shortWar: 'keepOne',  // 'keepOne': lay what you can, keep one to flip | 'forfeit': too few cards loses the game
   bothOut: 'draw',      // both run out in one war: 'draw' | 'return' (each takes back their own cards)
   war: 'flip',          // 'flip': face-down cards then one face-up | 'sum': up to 3 face-up, higher total wins
   aceUpset: false,      // true: a 2 beats an Ace
-  maxRounds: 500,       // 0: none. Otherwise the game ends after this round; more cards wins, equal is a draw
-  overtime: true,       // with maxRounds: equal counts at the cap play on until a round ends with them unequal
-};
+});
 
 function compare(a, b, rules) {
   if (rules.aceUpset) {
@@ -80,13 +85,15 @@ function playModel(seed, rulesIn = {}, cap = 20000) {
   const take = (winnerDeck, pot) => {
     if (rules.potOrder === 'shuffle') winnerDeck.push(...shuffle(pot));
     else if (rules.potOrder === 'played') winnerDeck.push(...pot);
-    else if (rules.potOrder === 'highFirst') winnerDeck.push(...pot.slice().sort((a, b) => b.val - a.val || a.id - b.id));
-    else winnerDeck.push(...pot.slice().sort((a, b) => a.val - b.val || a.id - b.id));
+    else if (rules.potOrder === 'highFirst') winnerDeck.push(...pot.slice().sort((a, b) => b.val - a.val));
+    else winnerDeck.push(...pot.slice().sort((a, b) => a.val - b.val));
   };
 
   while (true) {
     if (s.rounds >= cap) { s.winner = 'stall'; s.end = 'cap'; break; }
-    if (seen) {
+    // A repeated position loops forever only with no round limit, or in overtime (every round since the
+    // limit ended level); before the limit a repeat still ends at the limit, as on the page
+    if (seen && (!rules.maxRounds || (rules.overtime && s.rounds >= rules.maxRounds))) {
       const k = key();
       if (seen.has(k)) { s.winner = 'stall'; s.end = 'cycle'; break; }
       seen.add(k);
@@ -168,9 +175,9 @@ function playModel(seed, rulesIn = {}, cap = 20000) {
   return s;
 }
 
-// Plays one game on the real page script (Auto Play, fake timers).
-function playPage(seed) {
-  const g = loadGame({ seed });
+// Plays one game on the real page script (Auto Play, fake timers). `rules` overrides RULES fields.
+function playPage(seed, rules) {
+  const g = loadGame({ seed, rules });
   g.click('btn-auto');
   g.runAll(1e6);
   const st = g.state;
@@ -179,11 +186,11 @@ function playPage(seed) {
   return { winner, rounds: st.round, p1: st.p1, p2: st.p2, over: st.over, wars: g.run('wars'), maxChain: g.run('longestChain') };
 }
 
-// Compares the model with the page on `count` seeds. Returns the seeds that differ.
-function checkModel(count, firstSeed = 1) {
+// Compares the model with the page on `count` seeds under `rules`. Returns the seeds that differ.
+function checkModel(count, firstSeed = 1, rules = {}) {
   const bad = [];
   for (let seed = firstSeed; seed < firstSeed + count; seed++) {
-    const a = playPage(seed), b = playModel(seed);
+    const a = playPage(seed, rules), b = playModel(seed, rules);
     if (!a.over || a.winner !== b.winner || a.rounds !== b.rounds || a.p1 !== b.p1 || a.p2 !== b.p2 ||
         a.wars !== b.wars || a.maxChain !== b.maxChain)
       bad.push({ seed, page: a, model: { winner: b.winner, rounds: b.rounds, p1: b.p1, p2: b.p2, wars: b.wars, maxChain: b.maxChain } });
@@ -271,7 +278,8 @@ function judge(base, v) {
   if (worse.length) return { verdict: 'reject', reasons: [`better ${better.join(', ')}, but worse ${worse.join(', ')}`] };
   const kept = [`better ${better.join(', ')}`];
   if (v.rules && v.rules.potOrder && v.rules.potOrder !== 'shuffle')
-    kept.push(`caveat: a fixed pot order can loop forever (no loop in ${v.games} games here, but pot-played-order looped in many)`);
+    kept.push(`caveat: a fixed pot order can loop forever without the round limit (pot-played-order does in classic play); ` +
+      `the limit ends those games, and overtime looped in none of ${v.games} games here`);
   return { verdict: 'keep', reasons: kept };
 }
 
@@ -349,4 +357,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { AS_BUILT, VARIANTS, playModel, playPage, checkModel, summarise, judge, run, markdown };
+module.exports = { AS_BUILT, PAGE_RULES, VARIANTS, playModel, playPage, checkModel, summarise, judge, run, markdown };

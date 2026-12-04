@@ -42,7 +42,7 @@ helpers to set decks (`setDecks`), click, press keys, run the pending timeout (`
 | `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners plus the speed slider's input |
 | `csp-hash.test.js` | The CSP hash tool (`csp-hash.js`) on scratch pages |
 | `mutate.test.js` | The mutation tool itself, and stale keys in `mutants-equivalent.txt` |
-| `simulate.test.js` | The balance model plays every seed like the page; as-built fairness; the judge and CLI |
+| `simulate.test.js` | The balance model plays every seed like the page, as built and in each variant `RULES` can express; as-built fairness; the judge and CLI |
 
 Layout, CSS and real focus behaviour need a browser. Serve the page and use the Playwright MCP or the
 desktop app's built-in browser (the MCP has timed out in some sessions). Page globals such as `p1`, `p2`,
@@ -86,7 +86,9 @@ Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check th
 - Tie: each lays up to 3 face-down, always keeping one to flip, then flips again. Wars chain.
 - A player with no card to flip loses the war; the pot goes to the other player unshuffled.
 - The game ends as soon as either deck is empty after a round. Both out at once: a draw.
-- Round limit (`MAX_ROUNDS = 500`, B1): from round 500 on, the first round that ends with unequal counts
+- Every rule choice is one object, `RULES = { down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true }`
+  (B5a), which `tests\simulate.js` reads as its as-built rules; `loadGame({ seed, rules })` overrides fields.
+- Round limit (`RULES.maxRounds`, B1): from round 500 on, the first round that ends with unequal counts
   ends the game and more cards wins; level counts play on (overtime). The cap never makes a draw. The
   dialog then shows "Round limit: most cards wins." (`#go-reason`, cleared by `newGame`).
 - Balance as built: fair (player wins about 50%), always ends, median about 200 rounds, never past

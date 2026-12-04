@@ -28,26 +28,27 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | deck | warcardgame.html | `RANKS` | 590-596 | Ranks, suits, values and spoken card names |
 | deck | warcardgame.html | `makeDeck` | 598-604 | Builds the 52 cards |
 | deck | warcardgame.html | `shuffle` | 606-612 | Fisher-Yates shuffle in place (uses `Math.random`) |
-| state | warcardgame.html | `p1` | 615-624 | Game state: decks `p1`/`p2`, round, busy, over, auto, timer; `MAX_ROUNDS` (500, B1); this game's stats `wars`, `longestChain`, `biggestPot` (B11) |
-| state | warcardgame.html | `schedule` | 626-630 | The single pending timeout; `pending` keeps its function so a speed change can re-arm it |
-| state | warcardgame.html | `cancelTimer` | 632-635 | Drops the pending timeout |
-| state | warcardgame.html | `newGame` | 637-654 | Shuffle, deal 26 each, reset the screen |
-| ui | warcardgame.html | `updateButtons` | 656-666 | Flip `aria-disabled`, Auto Play label, live region off during Auto Play |
-| ui | warcardgame.html | `cardHTML` | 669-683 | Card markup with its spoken name |
-| ui | warcardgame.html | `clearSlots` | 685-688 | Empty card slots |
-| ui | warcardgame.html | `updateCounts` | 694-705 | Card counts, round number, war counter `war-count` (B11), stack visibility |
-| ui | warcardgame.html | `setMessage` | 707-709 | Writes the live-region message (HTML) |
-| ui | warcardgame.html | `showWarPile` | 712-726 | Draws up to 12 face-down backs and a "+N" |
-| rules | warcardgame.html | `flip` | 729-737 | Starts a round |
-| rules | warcardgame.html | `battle` | 739-784 | One face-off: win, war, short-handed war, can't fight; counts wars, chain and biggest pot (B11) |
-| rules | warcardgame.html | `finishRound` | 786-796 | Ends a round; ends the game on an empty deck or at the round limit (uneven counts from round 500), else schedules the next auto round |
-| rules | warcardgame.html | `speedDelay` | 798-801 | Delay from the speed slider (1200 ms / speed) |
-| rules | warcardgame.html | `changeSpeed` | 804-807 | Shows the slider value and re-arms the pending timeout at the new speed (B3) |
-| rules | warcardgame.html | `endGame` | 810-823 | Win, lose or draw title; the round-limit line when the cap ended it; the stats line (B11) |
-| ui | warcardgame.html | `showGameOver` | 826-834 | Opens or closes the dialog, inert table, focus moves |
-| rules | warcardgame.html | `toggleAuto` | 837-844 | Auto play on and off, also mid-war |
-| events | warcardgame.html | `addEventListener` | 847-857 | Button handlers, the speed slider's `input` (B3) and the dialog's Tab trap |
-| tests | tests/harness.js | `loadGame` | 129-187 | Runs the page script in vm with a fake DOM and clock; test helpers |
+| state | warcardgame.html | `p1` | 615-628 | Game state: decks `p1`/`p2`, round, busy, over, auto, timer; `RULES`: down, potOrder, maxRounds, overtime (B5a); this game's stats `wars`, `longestChain`, `biggestPot` (B11) |
+| state | warcardgame.html | `schedule` | 630-634 | The single pending timeout; `pending` keeps its function so a speed change can re-arm it |
+| state | warcardgame.html | `cancelTimer` | 636-639 | Drops the pending timeout |
+| state | warcardgame.html | `newGame` | 641-658 | Shuffle, deal 26 each, reset the screen |
+| ui | warcardgame.html | `updateButtons` | 660-670 | Flip `aria-disabled`, Auto Play label, live region off during Auto Play |
+| ui | warcardgame.html | `cardHTML` | 673-687 | Card markup with its spoken name |
+| ui | warcardgame.html | `clearSlots` | 689-692 | Empty card slots |
+| ui | warcardgame.html | `updateCounts` | 698-709 | Card counts, round number, war counter `war-count` (B11), stack visibility |
+| ui | warcardgame.html | `setMessage` | 711-713 | Writes the live-region message (HTML) |
+| ui | warcardgame.html | `showWarPile` | 716-730 | Draws up to 12 face-down backs and a "+N" |
+| rules | warcardgame.html | `flip` | 733-741 | Starts a round |
+| rules | warcardgame.html | `battle` | 743-788 | One face-off: win, war (`RULES.down` face-down), short-handed war, can't fight; counts wars, chain and biggest pot (B11) |
+| rules | warcardgame.html | `orderPot` | 791-795 | How a won pot goes under the winner: shuffled, or sorted by `RULES.potOrder` (B5a) |
+| rules | warcardgame.html | `finishRound` | 797-808 | Ends a round; ends the game on an empty deck or at the round limit (`RULES.maxRounds`, `RULES.overtime`), else schedules the next auto round |
+| rules | warcardgame.html | `speedDelay` | 810-813 | Delay from the speed slider (1200 ms / speed) |
+| rules | warcardgame.html | `changeSpeed` | 816-819 | Shows the slider value and re-arms the pending timeout at the new speed (B3) |
+| rules | warcardgame.html | `endGame` | 822-835 | Win, lose or draw title; the round-limit line when the cap ended it; the stats line (B11) |
+| ui | warcardgame.html | `showGameOver` | 838-846 | Opens or closes the dialog, inert table, focus moves |
+| rules | warcardgame.html | `toggleAuto` | 849-856 | Auto play on and off, also mid-war |
+| events | warcardgame.html | `addEventListener` | 859-869 | Button handlers, the speed slider's `input` (B3) and the dialog's Tab trap |
+| tests | tests/harness.js | `loadGame` | 130-197 | Runs the page script in vm with a fake DOM and clock; test helpers |
 | tests | tests/mutate.js | `codeMask` | 41-67 | Marks the script's real code, skipping comments, strings and template text |
 | tests | tests/mutate.js | `makeMutants` | 87-127 | Builds every one-token mutant of the inline script and its equivalents-file key |
 | tests | tests/mutate.js | `isInside` | 150-154 | Guard that keeps `--out` and `--report` out of the repo |
@@ -55,6 +56,6 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | tests | tests/csp-hash.js | `scriptHash` | 26-28 | The CSP hash of the inline script, as the browser computes it |
 | tests | tests/csp-hash.js | `withHash` | 37-40 | Writes the current hash into the page's CSP `script-src` |
 | tests | tests/mutate.js | `main` | 156-201 | Runs the suite per mutant on a scratch copy, scores killed against survived |
-| tests | tests/simulate.js | `playModel` | 61-169 | Rule model of the page with variant switches; plays one seeded game |
-| tests | tests/simulate.js | `VARIANTS` | 228-248 | The rule variants the balance report compares |
-| tests | tests/simulate.js | `judge` | 252-276 | Keeps a variant only for a clear gain with no loss against as built |
+| tests | tests/simulate.js | `playModel` | 66-176 | Rule model of the page with variant switches; plays one seeded game |
+| tests | tests/simulate.js | `VARIANTS` | 235-255 | The rule variants the balance report compares |
+| tests | tests/simulate.js | `judge` | 259-284 | Keeps a variant only for a clear gain with no loss against as built |

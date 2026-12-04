@@ -7,16 +7,36 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { playModel, checkModel, summarise, judge, VARIANTS } = require('./simulate');
+const { playModel, checkModel, summarise, judge, VARIANTS, AS_BUILT, PAGE_RULES } = require('./simulate');
 
 const SIM = path.join(__dirname, 'simulate.js');
 const skipTool = process.env.WAR_HTML ? 'running against a mutant' : false;
 const games = (n, rules, from = 1) => Array.from({ length: n }, (_, i) => playModel(from + i, rules));
 
-// This one also runs against mutants: any change to the page's rules shows up as a disagreement.
+// These also run against mutants: any change to the page's rules shows up as a disagreement.
 test('the model plays every seed exactly like the page on Auto Play', () => {
   assert.deepEqual(checkModel(20, 1), []);
 });
+
+// B5a: the model takes the page's RULES as built, and those are the rules the docs describe
+test('AS_BUILT takes the RULES object from the page', () => {
+  assert.deepEqual(JSON.parse(PAGE_RULES), { down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true });
+  for (const [k, v] of Object.entries(JSON.parse(PAGE_RULES))) assert.equal(AS_BUILT[k], v, k);
+});
+
+// Every variant the page's RULES can express plays the same on the page and in the model
+const PAGE_VARIANTS = [
+  ...['classic', 'high-first-1-down', 'pot-low-first', 'pot-high-first', 'war-1-down']
+    .map(name => VARIANTS.find(v => v.name === name)),
+  { name: 'cap-500-overtime', rules: { maxRounds: 500, overtime: true } }, // the same as built, spelled out
+  { name: 'cap-50', rules: { maxRounds: 50, overtime: false } },
+  { name: 'cap-50-overtime', rules: { maxRounds: 50 } },
+];
+for (const v of PAGE_VARIANTS) {
+  test(`the model plays like the page with the ${v.name} rules`, () => {
+    assert.deepEqual(checkModel(12, 1, v.rules), []);
+  });
+}
 
 test('as built: fair, never stalls, and draws are vanishingly rare', { skip: skipTool }, () => {
   const all = games(2000, {});
@@ -37,7 +57,7 @@ test('classic (no round limit) has a long tail the limit cuts off', { skip: skip
 });
 
 test('shuffling the pot is what keeps games from looping forever', { skip: skipTool }, () => {
-  const s = summarise(games(300, { potOrder: 'played' }));
+  const s = summarise(games(300, { potOrder: 'played', maxRounds: 0 }));
   assert.ok(s.cycles > 0, 'an unshuffled pot should let some games repeat a position');
 });
 
