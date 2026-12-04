@@ -176,7 +176,7 @@ function playPage(seed) {
   const st = g.state;
   const title = g.el['go-title'].textContent;
   const winner = title === 'YOU WIN!' ? 'p1' : title === 'CPU WINS!' ? 'p2' : title === "IT'S A DRAW" ? 'draw' : 'stall';
-  return { winner, rounds: st.round, p1: st.p1, p2: st.p2, over: st.over };
+  return { winner, rounds: st.round, p1: st.p1, p2: st.p2, over: st.over, wars: g.run('wars'), maxChain: g.run('longestChain') };
 }
 
 // Compares the model with the page on `count` seeds. Returns the seeds that differ.
@@ -184,8 +184,9 @@ function checkModel(count, firstSeed = 1) {
   const bad = [];
   for (let seed = firstSeed; seed < firstSeed + count; seed++) {
     const a = playPage(seed), b = playModel(seed);
-    if (!a.over || a.winner !== b.winner || a.rounds !== b.rounds || a.p1 !== b.p1 || a.p2 !== b.p2)
-      bad.push({ seed, page: a, model: { winner: b.winner, rounds: b.rounds, p1: b.p1, p2: b.p2 } });
+    if (!a.over || a.winner !== b.winner || a.rounds !== b.rounds || a.p1 !== b.p1 || a.p2 !== b.p2 ||
+        a.wars !== b.wars || a.maxChain !== b.maxChain)
+      bad.push({ seed, page: a, model: { winner: b.winner, rounds: b.rounds, p1: b.p1, p2: b.p2, wars: b.wars, maxChain: b.maxChain } });
   }
   return bad;
 }

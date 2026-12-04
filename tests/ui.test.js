@@ -109,3 +109,63 @@ test('B3: a speed change re-arms a war battle waiting on the table', () => {
   assert.equal(g.state.busy, false);
   assert.equal(g.p1.length, 11, 'the war resolves for the player: the pot of 10 plus a card left');
 });
+
+// B11: game-over stats and a wars counter, kept in memory only
+const stats = g => g.el['go-stats'].textContent;
+const shownWars = g => String(g.el['war-count'].textContent);
+
+test('B11: a game with no war says so, and the counter stays at 0', () => {
+  const g = loadGame({ seed: 71 });
+  assert.equal(shownWars(g), '0');
+  g.setDecks(['K'], ['5']);
+  g.click('btn-flip');
+  assert.equal(g.state.over, true);
+  assert.equal(stats(g), 'Wars: 0. Longest war chain: 0. Biggest pot: 2 cards.');
+  assert.equal(shownWars(g), '0');
+});
+
+test('B11: a chained war counts each tie, live and at game over', () => {
+  const g = loadGame({ seed: 72 });
+  g.setDecks(['7', '2', '2', '2', '9', '3', '3', '3', 'A'], ['7♥', '3', '3', '3', '9♥', '4', '4', '4', 'K']);
+  g.click('btn-flip');
+  assert.equal(shownWars(g), '1', 'the counter moves as the war starts');
+  g.tick();
+  assert.equal(shownWars(g), '2');
+  g.tick();
+  assert.equal(g.state.over, true);
+  assert.equal(stats(g), 'Wars: 2. Longest war chain: 2. Biggest pot: 18 cards.');
+});
+
+test('B11: the chain starts again each round while wars add up', () => {
+  const g = loadGame({ seed: 73 });
+  g.setDecks(['7', '2', '2', '2', 'A', '5', '3', '3', '3', 'A'], ['7♥', '4', '4', '4', 'K', '5♥', '6', '6', '6', 'K']);
+  g.click('btn-auto');
+  g.runAll();
+  assert.equal(g.state.over, true);
+  assert.equal(stats(g), 'Wars: 2. Longest war chain: 1. Biggest pot: 10 cards.');
+});
+
+test('B11: a pot won because the other side cannot fight counts, a drawn one does not', () => {
+  const g = loadGame({ seed: 74 });
+  g.setDecks(['7', '2', '2', '2', '9', 'A'], ['7♥', '3', '3', '3', '9♥']);
+  g.click('btn-auto');
+  g.runAll();
+  assert.equal(stats(g), 'Wars: 2. Longest war chain: 2. Biggest pot: 10 cards.');
+  g.click('btn-again');
+  g.setDecks(['7'], ['7♥']);
+  g.click('btn-flip');
+  assert.equal(g.el['go-title'].textContent, "IT'S A DRAW");
+  assert.equal(stats(g), 'Wars: 1. Longest war chain: 1. Biggest pot: 0 cards.');
+});
+
+test('B11: New Game starts the stats again', () => {
+  const g = loadGame({ seed: 75 });
+  g.setDecks(['7', '2', '2', '2', '9', '3', '3', '3', 'A'], ['7♥', '3', '3', '3', '9♥', '4', '4', '4', 'K']);
+  g.click('btn-auto');
+  g.runAll();
+  g.click('btn-again');
+  assert.equal(shownWars(g), '0');
+  g.setDecks(['K'], ['5']);
+  g.click('btn-flip');
+  assert.equal(stats(g), 'Wars: 0. Longest war chain: 0. Biggest pot: 2 cards.');
+});
