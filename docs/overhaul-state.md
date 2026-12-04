@@ -11,7 +11,7 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 | 5 | Clean-up | done | overhaul/phase-5 |
 | 6 | UI | done | overhaul/phase-6 |
 | 7 | Simulation or game balance | done | overhaul/phase-7 |
-| 8 | Research | todo | |
+| 8 | Research | skipped | (run /research when Nick asks) |
 | 9 | Wrap-up | todo | |
 | 10 | Land | todo | |
 
