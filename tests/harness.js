@@ -42,7 +42,8 @@ class FakeElement {
     this.id = id;
     this.tagName = tag.toUpperCase();
     this.attrs = {};
-    this.style = {};
+    // setProperty stores custom properties (the deal animation's --deal) on the object itself
+    this.style = { setProperty(k, v) { this[k] = String(v); } };
     this.classList = new FakeClassList();
     this.className = '';
     this.textContent = '';

@@ -39,7 +39,7 @@ Cards rank from lowest to highest: 2 3 4 5 6 7 8 9 10 J Q K A
 |---|---|
 | **Flip Cards** | Play one round |
 | **Auto Play** | Play rounds automatically |
-| **Speed slider** | Adjust war and auto-play speed (1–10x) |
+| **Speed slider** | Adjust war and auto-play speed (1–10x); the deal animation keeps pace |
 | **New Game** | Shuffle and restart |
 | **Rules menu** | Pick a rule set (deals a new game) |
 
