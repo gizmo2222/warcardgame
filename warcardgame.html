@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i3ByYRh5WKYIPlY9e/TbgqvXtj3W04XYo6XkpJB9EOs='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+Nmp2FmdwXuW1MyCizKzEFCPQFAl+VsST4rFb2bm0uw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -90,6 +90,8 @@
 
     .score-label { font-weight: bold; letter-spacing: 1px; }
     .score-count { color: #faf3d8; }
+    .score-mid { display: inline-flex; flex-wrap: wrap; justify-content: center; column-gap: 0.8em; }
+    .score-mid > span { white-space: nowrap; }
 
     /* Play area */
     .play-area {
@@ -520,7 +522,7 @@
 
   <div class="scores">
     <div><span class="score-label">YOU</span> &nbsp;<span class="score-count" id="p1-count">26</span> cards</div>
-    <div>Round <span class="score-count" id="round-num">0</span></div>
+    <div class="score-mid"><span>Round <span class="score-count" id="round-num">0</span></span> <span>Wars <span class="score-count" id="war-count">0</span></span></div>
     <div><span class="score-count" id="p2-count">26</span> cards &nbsp;<span class="score-label">CPU</span></div>
   </div>
 
@@ -573,10 +575,11 @@
   <p class="fair-note" id="fair-note">Fair play: both decks are shuffled at random, won cards are shuffled under the winner's deck, and the CPU makes no choices. You win about half the games.</p>
 
   <!-- Game over overlay (hidden) -->
-  <div class="game-over" id="game-over" role="dialog" aria-modal="true" aria-labelledby="go-title" aria-describedby="go-subtitle go-reason" style="display:none">
+  <div class="game-over" id="game-over" role="dialog" aria-modal="true" aria-labelledby="go-title" aria-describedby="go-subtitle go-reason go-stats" style="display:none">
     <h2 id="go-title">YOU WIN!</h2>
     <p id="go-subtitle">Completed in <span id="go-rounds">0</span> <span id="go-rounds-word">rounds</span></p>
     <p id="go-reason"></p>
+    <p id="go-stats"></p>
     <button id="btn-again">Play Again</button>
   </div>
 
@@ -617,6 +620,8 @@
   let pending = null;  // what that timeout will run, so a speed change can re-arm it
   // From this round on, the first round to end with unequal counts ends the game: more cards wins
   const MAX_ROUNDS = 500;
+  // This game's stats, shown at game over and kept in memory only (B11): every tie is a war
+  let wars = 0, longestChain = 0, biggestPot = 0, chain = 0;
 
   function schedule(fn, ms) {
     clearTimeout(timer);
@@ -638,6 +643,7 @@
     p1 = deck.slice(0, 26);
     p2 = deck.slice(26);
     round = 0;
+    wars = longestChain = biggestPot = 0;
     showGameOver(false);
     document.getElementById('go-reason').textContent = '';
     clearSlots();
@@ -691,6 +697,7 @@
     document.getElementById('p1-stack-label').textContent = p1.length + ' left';
     document.getElementById('p2-stack-label').textContent = p2.length + ' left';
     document.getElementById('round-num').textContent = round;
+    document.getElementById('war-count').textContent = wars;
 
     // Hide/show stack visuals
     document.getElementById('p1-stack').style.visibility = p1.length > 0 ? 'visible' : 'hidden';
@@ -723,6 +730,7 @@
     if (busy || over) return;
     busy = true;
     round++;
+    chain = 0;
     clearWarPile();
     updateButtons();
     battle([]);   // pot: cards up for grabs this round (grows with each WAR)
@@ -745,17 +753,21 @@
       document.querySelector(`#${youWin ? 'p2' : 'p1'}-card-slot .card`).classList.add('loser-dim');
       setMessage(played + `<strong>${youWin ? 'You win' : 'CPU wins'}</strong> this round and ${youWin ? 'take' : 'takes'} ${pot.length} cards`);
       (youWin ? p1 : p2).push(...shuffle(pot));
+      biggestPot = Math.max(biggestPot, pot.length);
       finishRound();
       return;
     }
 
     // WAR — a player with no card left to flip can't fight and loses the pot
+    wars++;
+    longestChain = Math.max(longestChain, ++chain);
     if (p1.length === 0 || p2.length === 0) {
       if (p1.length === 0 && p2.length === 0) {
         setMessage(played + 'Both players are out of cards!');
       } else {
         const youWin = p2.length === 0;
         (youWin ? p1 : p2).push(...pot);
+        biggestPot = Math.max(biggestPot, pot.length);
         setMessage(played + `<strong>${youWin ? 'CPU' : 'You'}</strong> can't fight the war!`);
       }
       finishRound();
@@ -805,6 +817,8 @@
     document.getElementById('go-rounds').textContent = round;
     document.getElementById('go-rounds-word').textContent = round === 1 ? 'round' : 'rounds';
     if (capped) document.getElementById('go-reason').textContent = 'Round limit: most cards wins.';
+    document.getElementById('go-stats').textContent =
+      `Wars: ${wars}. Longest war chain: ${longestChain}. Biggest pot: ${biggestPot} cards.`;
     showGameOver(true);
   }
 

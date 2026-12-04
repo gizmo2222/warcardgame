@@ -5,6 +5,11 @@ number 0 -> 1 | let p1 = [], p2 = [], round = 0; | after: // ── State ──
 boolean false -> true | let busy = false;    // a round (possibly a chain of wars) is being resolved | after: let p1 = [], p2 = [], round = 0;
 boolean false -> true | let over = false;    // game has ended | after: let busy = false;    // a round (possibly a chain of wars) is being resolved
 boolean false -> true | let auto = false;    // auto play is on | after: let over = false;    // game has ended
+# chain is also set by flip() before battle() reads it:
+number 0 -> 1 | let wars = 0, longestChain = 0, biggestPot = 0, chain = 0; | after: // This game's stats, shown at game over and kept in memory only (B11): every tie is a war
+number 0 -> 1 | let wars = 0, longestChain = 0, biggestPot = 0, chain = 0; | after: // This game's stats, shown at game over and kept in memory only (B11): every tie is a war | #2
+number 0 -> 1 | let wars = 0, longestChain = 0, biggestPot = 0, chain = 0; | after: // This game's stats, shown at game over and kept in memory only (B11): every tie is a war | #3
+number 0 -> 1 | let wars = 0, longestChain = 0, biggestPot = 0, chain = 0; | after: // This game's stats, shown at game over and kept in memory only (B11): every tie is a war | #4
 # '>' after '!==' or a draw check, so '>=' never sees equal values:
 comparison > -> >= | const youWin = c1.val > c2.val; | after: if (c1.val !== c2.val) {
 comparison > -> >= | const title = p1.length === p2.length ? "IT'S A DRAW" : p1.length > p2.length ? 'YOU WIN!' : 'CPU WINS!'; | after: updateButtons();
