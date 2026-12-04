@@ -19,40 +19,42 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | css | warcardgame.html | `.auto-row` | 413-459 | Auto Play button and speed slider |
 | css | warcardgame.html | `.rules-menu` | 462-496 | Rules menu: summary with its disclosure arrow, select, hint, focus ring (B5b), the "Rules in use" list `.rules-head`/`.rules-text` (B12); closed by default, short-screen sizes in the max-height rows |
 | css | warcardgame.html | `.fair-note` | 499-506 | The fairness line under the controls (B10) |
-| css | warcardgame.html | `max-width` | 509-535 | Phone layout (560px breakpoint) |
-| css | warcardgame.html | `max-height` | 538-547 | Short screens (landscape phones): smaller cards so Flip stays on screen |
-| css | warcardgame.html | `prefers-reduced-motion` | 549-554 | Turns animations off |
-| markup | warcardgame.html | `play-area` | 568-600 | Both player zones and the centre (card slots, war pile, message) |
-| markup | warcardgame.html | `controls` | 602-612 | Flip, New Game, Auto Play, speed slider and its shown value `speed-value` (B3) |
-| markup | warcardgame.html | `rules-menu` | 614-625 | Rules menu: <details> with the rule-set select `rules-select` and the shown name `rules-name` (B5b), and the "Rules in use" list `rules-text` (B12) |
-| markup | warcardgame.html | `fair-note` | 627 | One plain line: fair shuffle, the CPU makes no choices (B10) |
-| markup | warcardgame.html | `game-over` | 630-636 | Game-over dialog markup, with the round-limit line `go-reason` and the stats line `go-stats` (B11) |
-| deck | warcardgame.html | `RANKS` | 642-648 | Ranks, suits, values and spoken card names |
-| deck | warcardgame.html | `makeDeck` | 650-656 | Builds the 52 cards |
-| deck | warcardgame.html | `shuffle` | 658-664 | Fisher-Yates shuffle in place (uses `Math.random`) |
-| state | warcardgame.html | `p1` | 667-688 | Game state: decks `p1`/`p2`, round, busy, over, auto, timer; `RULES`: down, potOrder, maxRounds, overtime (B5a); this game's stats `wars`, `longestChain`, `biggestPot` (B11) |
-| state | warcardgame.html | `RULE_SETS` | 680-686 | The rule sets the menu offers (standard, one-down, low-first) and `POT_TEXT` for the fair note (B5b) |
-| state | warcardgame.html | `schedule` | 690-694 | The single pending timeout; `pending` keeps its function so a speed change can re-arm it |
-| state | warcardgame.html | `cancelTimer` | 696-699 | Drops the pending timeout |
-| state | warcardgame.html | `newGame` | 701-719 | Shuffle, deal 26 each, reset the screen |
-| ui | warcardgame.html | `showRules` | 722-735 | Writes the "Rules in use" list from `RULES` (down count, pot order, round limit); `newGame` calls it (B12) |
-| rules | warcardgame.html | `changeRules` | 739-746 | Menu pick: copies the set into `RULES`, shows its name and fair note, deals a new game (B5b) |
-| ui | warcardgame.html | `updateButtons` | 748-758 | Flip `aria-disabled`, Auto Play label, live region off during Auto Play |
-| ui | warcardgame.html | `cardHTML` | 761-775 | Card markup with its spoken name |
-| ui | warcardgame.html | `clearSlots` | 777-780 | Empty card slots |
-| ui | warcardgame.html | `updateCounts` | 786-797 | Card counts, round number, war counter `war-count` (B11), stack visibility |
-| ui | warcardgame.html | `setMessage` | 799-801 | Writes the live-region message (HTML) |
-| ui | warcardgame.html | `showWarPile` | 804-818 | Draws up to 12 face-down backs and a "+N" |
-| rules | warcardgame.html | `flip` | 821-829 | Starts a round |
-| rules | warcardgame.html | `battle` | 831-876 | One face-off: win, war (`RULES.down` face-down), short-handed war, can't fight; counts wars, chain and biggest pot (B11) |
-| rules | warcardgame.html | `orderPot` | 879-883 | How a won pot goes under the winner: shuffled, or sorted by `RULES.potOrder` (B5a) |
-| rules | warcardgame.html | `finishRound` | 885-896 | Ends a round; ends the game on an empty deck or at the round limit (`RULES.maxRounds`, `RULES.overtime`), else schedules the next auto round |
-| rules | warcardgame.html | `speedDelay` | 898-901 | Delay from the speed slider (1200 ms / speed) |
-| rules | warcardgame.html | `changeSpeed` | 904-907 | Shows the slider value and re-arms the pending timeout at the new speed (B3) |
-| rules | warcardgame.html | `endGame` | 910-923 | Win, lose or draw title; the round-limit line when the cap ended it; the stats line (B11) |
-| ui | warcardgame.html | `showGameOver` | 926-934 | Opens or closes the dialog, inert table, focus moves |
-| rules | warcardgame.html | `toggleAuto` | 937-944 | Auto play on and off, also mid-war |
-| events | warcardgame.html | `addEventListener` | 947-958 | Button handlers, the speed slider's `input` (B3) and the dialog's Tab trap |
+| css | warcardgame.html | `.site-footer` | 509-514 | The footer line under the table (B16) |
+| css | warcardgame.html | `max-width` | 504-530 | Phone layout (560px breakpoint) |
+| css | warcardgame.html | `max-height` | 546-555 | Short screens (landscape phones): smaller cards so Flip stays on screen |
+| css | warcardgame.html | `prefers-reduced-motion` | 557-562 | Turns animations off |
+| markup | warcardgame.html | `play-area` | 576-608 | Both player zones and the centre (card slots, war pile, message) |
+| markup | warcardgame.html | `controls` | 610-620 | Flip, New Game, Auto Play, speed slider and its shown value `speed-value` (B3) |
+| markup | warcardgame.html | `rules-menu` | 622-633 | Rules menu: <details> with the rule-set select `rules-select` and the shown name `rules-name` (B5b), and the "Rules in use" list `rules-text` (B12) |
+| markup | warcardgame.html | `fair-note` | 635 | One plain line: fair shuffle, the CPU makes no choices (B10) |
+| markup | warcardgame.html | `game-over` | 638-644 | Game-over dialog markup, with the round-limit line `go-reason` and the stats line `go-stats` (B11) |
+| markup | warcardgame.html | `site-footer` | 648 | Footer under the table: "Free, no ads, no sign-up." (B16) |
+| deck | warcardgame.html | `RANKS` | 652-658 | Ranks, suits, values and spoken card names |
+| deck | warcardgame.html | `makeDeck` | 660-666 | Builds the 52 cards |
+| deck | warcardgame.html | `shuffle` | 668-674 | Fisher-Yates shuffle in place (uses `Math.random`) |
+| state | warcardgame.html | `p1` | 677-698 | Game state: decks `p1`/`p2`, round, busy, over, auto, timer; `RULES`: down, potOrder, maxRounds, overtime (B5a); this game's stats `wars`, `longestChain`, `biggestPot` (B11) |
+| state | warcardgame.html | `RULE_SETS` | 690-696 | The rule sets the menu offers (standard, one-down, low-first) and `POT_TEXT` for the fair note (B5b) |
+| state | warcardgame.html | `schedule` | 700-704 | The single pending timeout; `pending` keeps its function so a speed change can re-arm it |
+| state | warcardgame.html | `cancelTimer` | 706-709 | Drops the pending timeout |
+| state | warcardgame.html | `newGame` | 711-729 | Shuffle, deal 26 each, reset the screen |
+| ui | warcardgame.html | `showRules` | 727-740 | Writes the "Rules in use" list from `RULES` (down count, pot order, round limit); `newGame` calls it (B12) |
+| rules | warcardgame.html | `changeRules` | 749-756 | Menu pick: copies the set into `RULES`, shows its name and fair note, deals a new game (B5b) |
+| ui | warcardgame.html | `updateButtons` | 758-768 | Flip `aria-disabled`, Auto Play label, live region off during Auto Play |
+| ui | warcardgame.html | `cardHTML` | 771-785 | Card markup with its spoken name |
+| ui | warcardgame.html | `clearSlots` | 787-790 | Empty card slots |
+| ui | warcardgame.html | `updateCounts` | 796-807 | Card counts, round number, war counter `war-count` (B11), stack visibility |
+| ui | warcardgame.html | `setMessage` | 809-811 | Writes the live-region message (HTML) |
+| ui | warcardgame.html | `showWarPile` | 814-828 | Draws up to 12 face-down backs and a "+N" |
+| rules | warcardgame.html | `flip` | 831-839 | Starts a round |
+| rules | warcardgame.html | `battle` | 838-883 | One face-off: win, war (`RULES.down` face-down), short-handed war, can't fight; counts wars, chain and biggest pot (B11) |
+| rules | warcardgame.html | `orderPot` | 889-893 | How a won pot goes under the winner: shuffled, or sorted by `RULES.potOrder` (B5a) |
+| rules | warcardgame.html | `finishRound` | 875-886 | Ends a round; ends the game on an empty deck or at the round limit (`RULES.maxRounds`, `RULES.overtime`), else schedules the next auto round |
+| rules | warcardgame.html | `speedDelay` | 908-911 | Delay from the speed slider (1200 ms / speed) |
+| rules | warcardgame.html | `changeSpeed` | 914-917 | Shows the slider value and re-arms the pending timeout at the new speed (B3) |
+| rules | warcardgame.html | `endGame` | 901-914 | Win, lose or draw title; the round-limit line when the cap ended it; the stats line (B11) |
+| ui | warcardgame.html | `showGameOver` | 932-940 | Opens or closes the dialog, inert table, focus moves |
+| rules | warcardgame.html | `toggleAuto` | 947-954 | Auto play on and off, also mid-war |
+| events | warcardgame.html | `addEventListener` | 957-968 | Button handlers, the speed slider's `input` (B3) and the dialog's Tab trap |
 | tests | tests/harness.js | `loadGame` | 131-198 | Runs the page script in vm with a fake DOM and clock; test helpers |
 | tests | tests/mutate.js | `codeMask` | 41-67 | Marks the script's real code, skipping comments, strings and template text |
 | tests | tests/mutate.js | `makeMutants` | 87-127 | Builds every one-token mutant of the inline script and its equivalents-file key |
