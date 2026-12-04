@@ -61,6 +61,7 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | tests | tests/csp-hash.js | `scriptHash` | 26-28 | The CSP hash of the inline script, as the browser computes it |
 | tests | tests/csp-hash.js | `withHash` | 37-40 | Writes the current hash into the page's CSP `script-src` |
 | tests | tests/mutate.js | `main` | 156-201 | Runs the suite per mutant on a scratch copy, scores killed against survived |
-| tests | tests/simulate.js | `playModel` | 66-176 | Rule model of the page with variant switches; plays one seeded game |
-| tests | tests/simulate.js | `VARIANTS` | 235-255 | The rule variants the balance report compares |
-| tests | tests/simulate.js | `judge` | 259-284 | Keeps a variant only for a clear gain with no loss against as built |
+| tests | tests/simulate.js | `playModel` | 69-179 | Rule model of the page with variant switches; plays one seeded game |
+| tests | tests/simulate.js | `MENU_SETS` | 53 | The page's `RULE_SETS`, read from the page; `run` reports each set and checks it against the page (B5c) |
+| tests | tests/simulate.js | `VARIANTS` | 238-258 | The rule variants the balance report compares |
+| tests | tests/simulate.js | `judge` | 262-287 | Keeps a variant only for a clear gain with no loss against as built |

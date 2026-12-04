@@ -42,7 +42,7 @@ helpers to set decks (`setDecks`), click, press keys, run the pending timeout (`
 | `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners plus the speed slider's input and the rules select's change |
 | `csp-hash.test.js` | The CSP hash tool (`csp-hash.js`) on scratch pages |
 | `mutate.test.js` | The mutation tool itself, and stale keys in `mutants-equivalent.txt` |
-| `simulate.test.js` | The balance model plays every seed like the page, as built and in each variant `RULES` can express; as-built fairness; the judge and CLI |
+| `simulate.test.js` | The balance model plays every seed like the page, as built and in each variant `RULES` can express; as-built fairness; each menu set (`MENU_SETS`) against the page and its BALANCE row (B5c); the judge and CLI |
 
 Layout, CSS and real focus behaviour need a browser. Serve the page and use the Playwright MCP or the
 desktop app's built-in browser (the MCP has timed out in some sessions). Page globals such as `p1`, `p2`,
@@ -94,11 +94,11 @@ Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check th
 - Rules menu (B5b): `<details id="rules-menu">` with `#rules-select`, one option per `RULE_SETS` key (standard,
   one-down, low-first). `changeRules()` copies the set into `RULES`, sets `#rules-name` and the fair note, then deals
   a new game; init calls it in place of `newGame()`. `newGame` never touches `RULES`, so the set survives New Game
-  and Play Again. Memory only: no storage, no URL. Per-set balance (B5c) is not done.
+  and Play Again. Memory only: no storage, no URL. docs/BALANCE.md has a row per set (B5c): all three are fair.
 - Rules text (B12): `showRules()`, called by `newGame`, fills `#rules-text` inside the menu from `RULES`, so it
   always states the rules in play (war cards face down, pot order, round limit or none).
 - Balance as built: fair (player wins about 50%), always ends, median about 200 rounds, never past
-  round 501; see docs/BALANCE.md. Open for Nick: a rules menu for the kept variants (P7-7).
+  round 501; see docs/BALANCE.md.
 
 ## Docs
 
