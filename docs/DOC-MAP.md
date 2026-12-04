@@ -40,4 +40,5 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | rules | warcardgame.html | `endGame` | 741-751 | Win, lose or draw title |
 | ui | warcardgame.html | `showGameOver` | 754-762 | Opens or closes the dialog, inert table, focus moves |
 | rules | warcardgame.html | `toggleAuto` | 765-772 | Auto play on and off, also mid-war |
-| events | warcardgame.html | `addEventListener` | 775-782 | Button handlers and the dialog's Tab trap |
+| events | warcardgame.html | `addEventListener` | 775-784 | Button handlers and the dialog's Tab trap |
+| tests | tests/harness.js | `loadGame` | 128-186 | Runs the page script in vm with a fake DOM and clock; test helpers |

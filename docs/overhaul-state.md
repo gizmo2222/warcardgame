@@ -5,7 +5,7 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 | Phase | Name | Status | Branch |
 |---|---|---|---|
 | 1 | Map | done | overhaul/phase-1 |
-| 2 | Bug hunt | todo | |
+| 2 | Bug hunt | done | overhaul/phase-2 |
 | 3 | Tests | todo | |
 | 4 | Security | todo | |
 | 5 | Clean-up | todo | |
@@ -29,15 +29,13 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
   Python 3.14, npm. No global Playwright package; the Playwright MCP is available to sessions.
 - Serve for browser checks: `python -m http.server 8791 --bind 127.0.0.1`, then
   `http://127.0.0.1:8791/warcardgame.html`.
-- Tested areas: none have an automated harness. The November 2026 sweep (`docs/SWEEP-2026-11.md`) was
-  manual, in Playwright, forcing state through `browser_evaluate`.
-- No harness: deck, state, rules, ui, css, markup (all of it). Phase 2 builds the smallest one first:
-  a `tests/` folder with a `node --test` file that reads `warcardgame.html`, pulls out the `<script>`, and
-  runs it in `vm` with a tiny fake `document` and fake timers, exposing `p1`, `p2`, `flip`, `battle` and the
-  rest. No npm dependencies, so the game stays dependency-free. A `tests\Run-Tests.ps1` wrapper with a
-  `-Quiet` switch should run it.
-- Coverage: `node --test --experimental-test-coverage` works once the harness exists (it covers the `vm`
-  script only if the code is given a filename; check that it reports the inline script's lines).
+- Harness (built in phase 2): `tests\harness.js` + `tests\*.test.js`, run by `tests\Run-Tests.ps1 -Quiet`.
+  It runs the inline script in `vm` with a fake DOM (only the ids the script uses; `querySelector` handles
+  `#slot .card` only; keydown bubbles from Play Again to the dialog) and a fake clock (`tick`, `runAll`).
+  Seeded `Math.random` via `loadGame({ seed })`. Covers deck, state, rules, ui and events.
+- No harness: css and markup (layout, real focus, animation). Use the Playwright MCP against the served page.
+- Coverage: `tests\Run-Tests.ps1 -Quiet -Coverage` reports warcardgame.html lines correctly (the harness
+  blanks the non-script text so V8 offsets match the file). Phase 2 baseline: 100% line, 95% branch.
 - Mutation: no tool installed. Phase 3 should use a small script that mutates a scratch copy of
   `warcardgame.html` (operators, comparisons, constants) and runs the suite, rather than adding Stryker.
 - Line endings: `.gitattributes` added (LF, CRLF for .ps1 and .cmd); renormalising changed nothing.
@@ -50,11 +48,20 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
   order, war pile, speed label, shortcuts, screen-reader spam at 10x) are left for phases 2, 6 and 7 to judge;
   they are not logged as findings yet.
 
+- Phase 2: the code is about 240 script lines, so one read-only finder covered every area and bug class
+  in a single pass (plus my own read), and one skeptic judged all findings; no file-changing workers.
+- Phase 2: P2-2 (pot wording) and P2-3 (war pile left on screen) were refuted as bugs and left to phase 6
+  as copy and design, matching the sweep's design items 3 and 5.
+
 ## Notes for later phases
 
 - Phase 2: state is in script-level `let`s, so a `vm` harness can read them via `vm.runInContext('p1', ctx)`.
   `Math.random` drives `shuffle`; seed it in tests by replacing `Math.random` in the context.
-- Phase 7: there is no round cap, so a stalled game would run forever on Auto Play. Worth measuring.
+- Phase 3: 14 tests exist (`tests\game.test.js`, `tests\regressions.test.js`). Line coverage is already
+  100%, so phase 3 should aim at branches and at the mutation pass on a scratch copy.
+- Phase 6: open copy/design items from phase 2: P2-2, P2-3, P2-4 and the sweep's suggestions list.
+- Phase 7: `loadGame({ seed })` plus `click('btn-auto')` and `runAll()` plays a full game by script in
+  milliseconds; use it for the 200+ scenarios. There is no round cap, so a stalled game would run forever on Auto Play. Worth measuring.
 
 ## Deploy steps
 
@@ -65,3 +72,6 @@ None yet. The game is a static file; there is no deploy config in the repo.
 - Phase 1 (map): added CLAUDE.md, docs/DOC-MAP.md (36 rows, checker clean), .gitattributes and .gitignore.
   No code changed, no tests exist yet; phase 2 builds the harness described under "Environment".
   Phases 6 and 7 apply; 8 is skipped.
+- Phase 2 (bug hunt): built the `node --test` + `vm` harness (14 tests, no npm packages) and `tests\Run-Tests.ps1`.
+  Four findings: P2-1 fixed (a held Enter on Flip dismissed the game-over dialog via key repeat; regression
+  test seen failing first, fix checked in Chromium); P2-2 and P2-3 refuted; P2-4 declined. Rules logic is clean.

@@ -1,0 +1,188 @@
+'use strict';
+// Loads the inline <script> of warcardgame.html into a vm context with a tiny fake DOM and fake timers.
+// No npm dependencies: node:vm, node:fs and node:path only.
+
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const HTML_PATH = path.join(__dirname, '..', 'warcardgame.html');
+
+// Pull the one inline script out of the page, keeping its line offset so stack traces and coverage
+// point at warcardgame.html lines.
+function extractScript(html) {
+  const open = html.indexOf('<script>');
+  const close = html.indexOf('</script>', open);
+  if (open < 0 || close < 0) throw new Error('no inline <script> in warcardgame.html');
+  const start = open + '<script>'.length;
+  const lineOffset = html.slice(0, start).split('\n').length - 1;
+  // V8 coverage maps character offsets onto the file on disk, so blank out everything outside the
+  // script (keeping newlines) instead of using lineOffset: offsets then match warcardgame.html exactly.
+  const blank = s => s.replace(/[^\n]/g, ' ');
+  const padded = blank(html.slice(0, start)) + html.slice(start, close) + blank(html.slice(close));
+  return { code: html.slice(start, close), lineOffset, padded };
+}
+
+class FakeClassList {
+  constructor() { this.set = new Set(); }
+  add(...c) { c.forEach(x => this.set.add(x)); }
+  remove(...c) { c.forEach(x => this.set.delete(x)); }
+  contains(c) { return this.set.has(c); }
+  toggle(c, force) {
+    const on = force === undefined ? !this.set.has(c) : !!force;
+    if (on) this.set.add(c); else this.set.delete(c);
+    return on;
+  }
+}
+
+class FakeElement {
+  constructor(doc, id = '', tag = 'div') {
+    this.doc = doc;
+    this.id = id;
+    this.tagName = tag.toUpperCase();
+    this.attrs = {};
+    this.style = {};
+    this.classList = new FakeClassList();
+    this.className = '';
+    this.textContent = '';
+    this.children = [];
+    this.listeners = {};
+    this.disabled = false;
+    this.inert = false;
+    this.value = '';
+    this._html = '';
+    this.card = null;   // the .card element inside, when innerHTML holds one
+    this.parent = null;
+  }
+  get innerHTML() { return this._html; }
+  set innerHTML(v) {
+    this._html = String(v);
+    this.children = [];
+    this.card = /class="card[ "]/.test(this._html) ? new FakeElement(this.doc, '', 'div') : null;
+  }
+  setAttribute(k, v) { this.attrs[k] = String(v); }
+  getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+  appendChild(el) { this.children.push(el); return el; }
+  addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
+  // Bubbles up the parent chain (set only where the script listens on an ancestor). Returns false
+  // when a listener called preventDefault().
+  dispatch(type, init = {}) {
+    let prevented = false;
+    const e = Object.assign({ type, target: this, preventDefault() { prevented = true; } }, init);
+    for (let el = this; el; el = el.parent) for (const fn of el.listeners[type] || []) fn(e);
+    return !prevented;
+  }
+  focus() { this.doc.activeElement = this; }
+}
+
+// Ids the script touches. 'table' gets a few children so showGameOver can mark them inert.
+const IDS = ['table', 'p1-count', 'p2-count', 'round-num', 'p1-stack', 'p2-stack', 'p1-stack-label',
+  'p2-stack-label', 'p1-card-slot', 'p2-card-slot', 'war-pile', 'message', 'btn-flip', 'btn-new',
+  'btn-auto', 'speed-slider', 'game-over', 'go-title', 'go-subtitle', 'go-rounds', 'go-rounds-word',
+  'btn-again'];
+
+function makeDocument() {
+  const doc = { activeElement: null };
+  const byId = {};
+  for (const id of IDS) byId[id] = new FakeElement(doc, id, id.startsWith('btn-') ? 'button' : 'div');
+  byId['speed-slider'].value = '5';
+  byId['game-over'].style.display = 'none';
+  byId['btn-again'].parent = byId['game-over'];
+  byId.table.children = [new FakeElement(doc, 'scores'), new FakeElement(doc, 'play-area'),
+    new FakeElement(doc, 'controls'), new FakeElement(doc, 'auto-row'), byId['game-over']];
+  doc.activeElement = null;
+  doc.getElementById = id => byId[id] || null;
+  doc.createElement = tag => new FakeElement(doc, '', tag);
+  doc.querySelector = sel => {
+    const m = /^#([\w-]+) \.card$/.exec(sel);
+    if (!m) throw new Error('fake querySelector does not handle: ' + sel);
+    return byId[m[1]] ? byId[m[1]].card : null;
+  };
+  return { doc, byId };
+}
+
+// A fake clock: pending timeouts run only when the test calls tick() or runAll().
+function makeTimers() {
+  let nextId = 1;
+  const pending = new Map();
+  return {
+    pending,
+    setTimeout(fn, ms) { const id = nextId++; pending.set(id, { fn, ms }); return id; },
+    clearTimeout(id) { pending.delete(id); },
+  };
+}
+
+// Small seeded PRNG (mulberry32) so shuffles are repeatable.
+function seeded(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Load a fresh game. opts.seed seeds Math.random before the script's own newGame() runs.
+function loadGame(opts = {}) {
+  const html = fs.readFileSync(opts.htmlPath || HTML_PATH, 'utf8');
+  const { padded } = extractScript(html);
+  const { doc, byId } = makeDocument();
+  const timers = makeTimers();
+  const ctx = vm.createContext({
+    document: doc,
+    setTimeout: timers.setTimeout,
+    clearTimeout: timers.clearTimeout,
+    console,
+  });
+  if (opts.seed !== undefined) {
+    ctx.__rand = seeded(opts.seed);
+    vm.runInContext('Math.random = __rand;', ctx);
+  }
+  new vm.Script(padded, { filename: opts.htmlPath || HTML_PATH }).runInContext(ctx);
+
+  const run = src => vm.runInContext(src, ctx);
+  const game = {
+    ctx, doc, el: byId, timers, run,
+    get p1() { return run('p1'); },
+    get p2() { return run('p2'); },
+    get state() { return JSON.parse(run('JSON.stringify({ round, busy, over, auto, timer, p1: p1.length, p2: p2.length })')); },
+    // Cards as short strings such as 'A♠' or '10♥'.
+    card(s) { return run(`(() => { const r = ${JSON.stringify(s.slice(0, -1))}, u = ${JSON.stringify(s.slice(-1))};
+      return { rank: r, suit: u, val: RANK_VAL[r] }; })()`); },
+    // Replace both decks; ranks only ('A','10') get spades, or give full 'K♥'.
+    setDecks(a, b) {
+      const conv = x => (/[♠♥♦♣]$/.test(x) ? x : x + '♠');
+      ctx.__a = a.map(conv); ctx.__b = b.map(conv);
+      run(`p1 = __a.map(s => ({ rank: s.slice(0, -1), suit: s.slice(-1), val: RANK_VAL[s.slice(0, -1)] }));
+           p2 = __b.map(s => ({ rank: s.slice(0, -1), suit: s.slice(-1), val: RANK_VAL[s.slice(0, -1)] }));
+           updateCounts();`);
+    },
+    total() { return run('p1.length + p2.length'); },
+    // A click as a browser does it: nothing happens on a disabled button.
+    click(id) { const e = byId[id]; if (!e.disabled) e.dispatch('click'); },
+    key(id, key, extra = {}) { return byId[id].dispatch('keydown', Object.assign({ key }, extra)); },
+    // Enter on a focused button as Chromium does it: each keydown, key-repeats included, clicks the
+    // button unless a keydown listener calls preventDefault().
+    pressEnter(id, extra = {}) {
+      const e = byId[id];
+      if (game.key(id, 'Enter', extra) && !e.disabled) e.dispatch('click');
+    },
+    // Run the one pending timeout (the script only ever keeps one). Returns false when none is pending.
+    tick() {
+      const first = timers.pending.keys().next();
+      if (first.done) return false;
+      const { fn } = timers.pending.get(first.value);
+      timers.pending.delete(first.value);
+      fn();
+      return true;
+    },
+    // Run timeouts until none is left or the limit is hit. Returns how many ran.
+    runAll(limit = 100000) { let n = 0; while (n < limit && game.tick()) n++; return n; },
+    message() { return byId.message.innerHTML; },
+  };
+  return game;
+}
+
+module.exports = { loadGame, extractScript, seeded, HTML_PATH };

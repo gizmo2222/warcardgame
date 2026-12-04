@@ -22,10 +22,17 @@ Then open `http://127.0.0.1:8791/warcardgame.html`.
 
 ## Test
 
-There is no automated test suite yet (see "Environment" in `docs/overhaul-state.md`). Until one exists,
-checks are done in a browser with the Playwright MCP, against the served page. The game state (`p1`, `p2`,
-`round`, `busy`, `over`, `auto`) lives in script-level `let`s, so tests can read and force it with
-`browser_evaluate`. `docs/SWEEP-2026-11.md` lists the edge cases covered last time.
+The rules and state are tested with Node's built-in runner, no npm packages:
+
+```powershell
+& F:\dev\warcardgame\tests\Run-Tests.ps1 -Quiet
+```
+
+Add `-Coverage` for line coverage of `warcardgame.html`. `tests\harness.js` pulls the inline script out of
+the page and runs it in `vm` with a fake DOM and fake timers; `loadGame({ seed })` returns helpers to set
+decks (`setDecks`), click, press keys and run the pending timeout (`tick`). Layout, CSS and real focus
+behaviour still need a browser: serve the page and use the Playwright MCP, forcing state with
+`browser_evaluate` (the state lives in script-level `let`s). `docs/SWEEP-2026-11.md` lists earlier manual checks.
 
 ## Areas
 

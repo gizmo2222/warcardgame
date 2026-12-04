@@ -776,9 +776,11 @@
   document.getElementById('btn-new').addEventListener('click', newGame);
   document.getElementById('btn-auto').addEventListener('click', toggleAuto);
   document.getElementById('btn-again').addEventListener('click', newGame);
-  // Play Again is the dialog's only control, so Tab stays on it
+  // Play Again is the dialog's only control, so Tab stays on it. An Enter held down on Flip keeps
+  // repeating after focus moves here; ignore the repeats so the result is not dismissed unseen.
   document.getElementById('game-over').addEventListener('keydown', e => {
     if (e.key === 'Tab') { e.preventDefault(); document.getElementById('btn-again').focus(); }
+    else if (e.key === 'Enter' && e.repeat) e.preventDefault();
   });
 
   // ── Init ─────────────────────────────────────────────────────────────────────
