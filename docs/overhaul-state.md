@@ -12,7 +12,7 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 | 6 | UI | done | overhaul/phase-6 |
 | 7 | Simulation or game balance | done | overhaul/phase-7 |
 | 8 | Research | skipped | (run /research when Nick asks) |
-| 9 | Wrap-up | todo | |
+| 9 | Wrap-up | done | overhaul/phase-9 |
 | 10 | Land | todo | |
 
 ## Which phases apply
@@ -82,6 +82,8 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
   no stalls, draws at most 1%, a 20% gain on length, wars or lead changes with no 20% loss), not by taste.
 - Phase 7: no rule changed in `warcardgame.html`. The as-built rules are fair and always end; the kept variants
   (P7-4, P7-7) are rule changes, so they wait for Nick.
+- Phase 9: no workers and no code change. The summary's top-ten list is ranked by what unblocks most: Nick's two rule
+  decisions first, then the CSP hash and browser automation.
 
 ## Notes for later phases
 
@@ -116,7 +118,8 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 
 ## Deploy steps
 
-None yet. The game is a static file; there is no deploy config in the repo.
+None. The game is a static file and the repo has no deploy config; a deploy is copying `warcardgame.html` and
+`index.html` to wherever it is hosted. /land must ask Nick where that is.
 
 ## Phase log
 
@@ -142,3 +145,6 @@ None yet. The game is a static file; there is no deploy config in the repo.
 - Phase 7 (balance): 5000-game simulator with a rule model proven equal to the page, 17 rule variants, and a scripted
   judge; report in docs/BALANCE.md. As built is fair (50.3%), never stalls and never drew in 100,000 games; no code
   change. Kept variants (round cap with overtime, and two pot orders) are P7-4 and P7-7 for Nick. 64 tests, mutation 100%.
+- Phase 9 (wrap-up): refreshed CLAUDE.md (test-file table, browser checks incl. the built-in browser and console globals,
+  docs table, game-end rule, open decisions P7-4/P7-7) and wrote docs/overhaul-summary.md (per phase, what was left, top ten).
+  No code change; 64 tests pass, 100/100 coverage, mutation 100%, doc map clean. For /land: merge overhaul/phase-9 (it holds 1-9).
