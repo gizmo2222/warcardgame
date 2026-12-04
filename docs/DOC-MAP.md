@@ -7,7 +7,7 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 |---|---|---|---|---|
 | entry | index.html | `Content-Security-Policy` | 5 | Meta CSP: the redirect page loads nothing |
 | entry | index.html | `refresh` | 6 | Meta refresh that opens `warcardgame.html` |
-| security | warcardgame.html | `Content-Security-Policy` | 7 | Meta CSP: nothing loads from outside the file (guarded by tests/security.test.js) |
+| security | warcardgame.html | `Content-Security-Policy` | 7 | Meta CSP: nothing loads from outside the file; the script runs by its sha256 hash (guarded by tests/security.test.js) |
 | css | warcardgame.html | `:root` | 13-18 | Colour custom properties |
 | css | warcardgame.html | `.table` | 44-72 | Felt table panel |
 | css | warcardgame.html | `.card-stack` | 119-174 | Face-down deck and its count |
@@ -50,7 +50,9 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | tests | tests/mutate.js | `codeMask` | 41-67 | Marks the script's real code, skipping comments, strings and template text |
 | tests | tests/mutate.js | `makeMutants` | 87-127 | Builds every one-token mutant of the inline script and its equivalents-file key |
 | tests | tests/mutate.js | `isInside` | 150-154 | Guard that keeps `--out` and `--report` out of the repo |
-| tests | tests/security.test.js | `csp` | 15-20 | Parses a page's meta CSP for the security guard tests |
+| tests | tests/security.test.js | `csp` | 16-21 | Parses a page's meta CSP for the security guard tests |
+| tests | tests/csp-hash.js | `scriptHash` | 26-28 | The CSP hash of the inline script, as the browser computes it |
+| tests | tests/csp-hash.js | `withHash` | 37-40 | Writes the current hash into the page's CSP `script-src` |
 | tests | tests/mutate.js | `main` | 156-201 | Runs the suite per mutant on a scratch copy, scores killed against survived |
 | tests | tests/simulate.js | `playModel` | 61-169 | Rule model of the page with variant switches; plays one seeded game |
 | tests | tests/simulate.js | `VARIANTS` | 227-247 | The rule variants the balance report compares |

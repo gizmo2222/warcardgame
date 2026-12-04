@@ -39,7 +39,8 @@ helpers to set decks (`setDecks`), click, press keys, run the pending timeout (`
 | `paths.test.js` | Every branch: short-handed wars, draws, auto play, keys, dialog |
 | `regressions.test.js` | One test per fixed bug (P2-1: held Enter on Flip) |
 | `ui.test.js` | Live region off during Auto Play, round copy |
-| `security.test.js` | CSP present, no outside URLs, no outside input, only click and keydown listeners |
+| `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners |
+| `csp-hash.test.js` | The CSP hash tool (`csp-hash.js`) on scratch pages |
 | `mutate.test.js` | The mutation tool itself, and stale keys in `mutants-equivalent.txt` |
 | `simulate.test.js` | The balance model plays every seed like the page; as-built fairness; the judge and CLI |
 
@@ -107,6 +108,9 @@ Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check th
 - Keep it one file with no dependencies. No frameworks, no CDN links. A meta Content-Security-Policy
   (`default-src 'none'`) enforces this in the browser; `tests\security.test.js` checks it and that the
   script reads no outside input (URL, storage, messages, network).
+- The CSP allows the inline script by its sha256 hash, not `'unsafe-inline'`. After any script edit run
+  `& F:\dev\warcardgame\tests\Update-CspHash.ps1`, or the browser refuses the script and
+  `tests\security.test.js` fails.
 - Flip uses `aria-disabled`, not `disabled`, so keyboard focus survives a war.
 - Only one timeout is ever pending (`schedule` replaces it); `newGame` and `endGame` cancel it.
 - Docs and commands use PowerShell 5.1 syntax.
