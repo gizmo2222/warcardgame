@@ -60,6 +60,28 @@ test('--out inside the repo is refused', { skip }, () => {
   assert.equal(fs.existsSync(path.join(__dirname, 'mutants-here')), false);
 });
 
+test('P4-4: a repo folder whose name starts with .. is still inside the repo', { skip }, () => {
+  const inside = path.join(__dirname, '..', '..war-mutants-here');
+  const r = run(['--out', inside, '--limit', '1']);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /outside the repo/);
+  assert.equal(fs.existsSync(inside), false);
+});
+
+test('P4-4: --report inside the repo is refused before anything runs', { skip }, () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'war-mutate-'));
+  const report = path.join(__dirname, 'report-here.json');
+  try {
+    const r = run(['--out', out, '--report', report, '--limit', '1']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /--report must be outside the repo/);
+    assert.equal(fs.existsSync(report), false);
+    assert.deepEqual(fs.readdirSync(out), []);
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
+});
+
 test('a limited run writes only to the scratch folder and reports each mutant', { skip }, () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'war-mutate-'));
   const before = sha(HTML_PATH);

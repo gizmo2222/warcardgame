@@ -67,7 +67,9 @@ Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check th
 
 ## Conventions
 
-- Keep it one file with no dependencies. No frameworks, no CDN links.
+- Keep it one file with no dependencies. No frameworks, no CDN links. A meta Content-Security-Policy
+  (`default-src 'none'`) enforces this in the browser; `tests\security.test.js` checks it and that the
+  script reads no outside input (URL, storage, messages, network).
 - Flip uses `aria-disabled`, not `disabled`, so keyboard focus survives a war.
 - Only one timeout is ever pending (`schedule` replaces it); `newGame` and `endGame` cancel it.
 - Docs and commands use PowerShell 5.1 syntax.

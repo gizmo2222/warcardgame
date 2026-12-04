@@ -7,7 +7,7 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 | 1 | Map | done | overhaul/phase-1 |
 | 2 | Bug hunt | done | overhaul/phase-2 |
 | 3 | Tests | done | overhaul/phase-3 |
-| 4 | Security | todo | |
+| 4 | Security | done | overhaul/phase-4 |
 | 5 | Clean-up | todo | |
 | 6 | UI | todo | |
 | 7 | Simulation or game balance | todo | |
@@ -20,7 +20,7 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 - Phase 6 (UI) applies: the whole project is a browser front end.
 - Phase 7 (simulation or game balance) applies: it is a game. War has no player decisions, so balance
   means game length, draws, stalls and the rule variants (pot order, short-handed wars), run by script.
-- Phase 8 (research) does not run in this overhaul; `/research` does it when Nick asks. Mark it skipped.
+- Phase 8 (research) does not run in this overhaul; `/research` does it when asked. Mark it skipped.
 
 ## Environment
 
@@ -63,6 +63,11 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
   Equivalent mutants are kept in a file keyed by source text, not by line number, so they survive line moves;
   `tests/mutate.test.js` fails when a key goes stale.
 
+- Phase 4: the repo is one static page and two test tools, so I reviewed it myself and one read-only Opus
+  skeptic tried to disprove every verdict (it corrected P4-4 and found P4-7). No file-changing workers.
+- Phase 4: the CSP keeps `script-src 'unsafe-inline'` rather than a sha256 hash: a stale hash silently kills the
+  page in the browser while every node test still passes. It still blocks every outside load.
+
 ## Notes for later phases
 
 - Phase 2: state is in script-level `let`s, so a `vm` harness can read them via `vm.runInContext('p1', ctx)`.
@@ -79,6 +84,11 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
   any code change; a new survivor means a missing test.
 - Phases 5-7: after changing `warcardgame.html`, run the doc-map check, since the line ranges shift.
 
+- Phases 5-7: both pages now carry a meta CSP with `default-src 'none'`. Anything that loads from outside
+  (fonts, images by URL, fetch) is blocked by design, and `tests\security.test.js` fails on outside URLs,
+  on new input sources (location, storage, message listeners) and on listeners other than click and keydown.
+  Inline styles and `el.style` still work. Keep the CSP meta ahead of the icon link and the styles.
+
 ## Deploy steps
 
 None yet. The game is a static file; there is no deploy config in the repo.
@@ -94,3 +104,6 @@ None yet. The game is a static file; there is no deploy config in the repo.
 - Phase 3 (tests): 31 new tests (`tests/paths.test.js` 25, `tests/mutate.test.js` 6; 45 in all), so branch
   coverage went from 95% to 100%. Built a no-dependency mutation tool (`tests/Invoke-Mutation.ps1` + `tests/mutate.js`).
   The first run had 20 survivors: 10 real gaps, each now killed by a test, and 10 equivalent (logged as P3-1). Score: 100%. No bugs found.
+- Phase 4 (security): no exploitable path in the game: it reads no outside input, so the innerHTML sinks only
+  get constants (P4-1, 3, 5, 6 refuted). Fixed: a meta CSP on both pages (P4-2, checked in Chromium), mutate.js
+  writing into the repo via a `..x` folder or `--report` (P4-4), a name in the state doc (P4-7). 51 tests, mutation 100%.

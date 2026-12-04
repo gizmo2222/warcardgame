@@ -149,7 +149,8 @@ function runSuite(htmlFile) {
 
 function isInside(child, parent) {
   const rel = path.relative(parent, child);
-  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  // '..war' is a folder inside parent; only '..' itself or '..\' leaves it
+  return rel === '' || (rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel));
 }
 
 async function main() {
@@ -165,6 +166,7 @@ async function main() {
   }
   if (!o.out) throw new Error('--out <scratch dir> is required');
   if (isInside(o.out, REPO)) throw new Error(`--out must be outside the repo (${REPO}): mutants never go in the checkout`);
+  if (o.report && isInside(o.report, REPO)) throw new Error(`--report must be outside the repo (${REPO}): it could overwrite a tracked file`);
   fs.mkdirSync(o.out, { recursive: true });
 
   const base = path.join(o.out, 'baseline.html');

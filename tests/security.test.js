@@ -1,0 +1,59 @@
+'use strict';
+// Security guards from overhaul phase 4 (ids in docs/overhaul-findings.md). The page takes no input from
+// outside itself: no URL, storage, messages or network. These tests keep it that way, so the innerHTML
+// sinks only ever see constants (P4-1), and check the page's Content-Security-Policy (P4-2).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const page = fs.readFileSync(path.join(ROOT, 'warcardgame.html'), 'utf8');
+const redirect = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const script = page.slice(page.indexOf('<script>'), page.indexOf('</script>'));
+
+function csp(html) {
+  const m = /<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i.exec(html);
+  if (!m) return null;
+  return Object.fromEntries(m[1].split(';').map(d => d.trim()).filter(Boolean)
+    .map(d => { const [name, ...vals] = d.split(/\s+/); return [name, vals]; }));
+}
+
+test('P4-2: the page sets a CSP that loads nothing from outside the file', () => {
+  const p = csp(page);
+  assert.ok(p, 'no Content-Security-Policy meta tag in warcardgame.html');
+  // A meta CSP only governs what is parsed after it
+  assert.ok(page.indexOf('Content-Security-Policy') < page.indexOf('<link'), 'the CSP must come before the icon link');
+  assert.ok(page.indexOf('Content-Security-Policy') < page.indexOf('<style>'), 'the CSP must come before the styles');
+  assert.deepEqual(p['default-src'], ["'none'"]);
+  assert.deepEqual(p['script-src'], ["'unsafe-inline'"]);
+  assert.deepEqual(p['style-src'], ["'unsafe-inline'"]);
+  assert.deepEqual(p['img-src'], ['data:']);
+  assert.deepEqual(p['base-uri'], ["'none'"]);
+  assert.deepEqual(p['form-action'], ["'none'"]);
+});
+
+test('P4-2: the redirect page sets a CSP too', () => {
+  const p = csp(redirect);
+  assert.ok(p, 'no Content-Security-Policy meta tag in index.html');
+  assert.deepEqual(p['default-src'], ["'none'"]);
+  assert.deepEqual(p['img-src'], ['data:']);
+});
+
+test('P4-2: neither page links to another host', () => {
+  for (const [name, html] of [['warcardgame.html', page], ['index.html', redirect]]) {
+    for (const m of html.matchAll(/\b(?:src|href)\s*=\s*["']([^"']*)["']/gi))
+      assert.match(m[1], /^(data:|#|warcardgame\.html$)/, `${name} loads ${m[1]}`);
+    assert.doesNotMatch(html, /@import|url\(|https?:\/\//i, `${name} refers to an outside resource`);
+  }
+});
+
+test('P4-1: the script reads no input from outside the page and runs no strings as code', () => {
+  const banned = ['location', 'document.cookie', 'localStorage', 'sessionStorage', 'indexedDB', 'postMessage',
+    'onmessage', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'eval(', 'Function(', 'document.write',
+    'window.open', 'import('];
+  for (const word of banned) assert.ok(!script.includes(word), `the script uses ${word}`);
+  // Only the page's own controls are listened to: no 'message', 'hashchange', 'storage' or 'popstate'
+  for (const m of script.matchAll(/addEventListener\(\s*'([^']+)'/g))
+    assert.ok(['click', 'keydown'].includes(m[1]), `the script listens for ${m[1]}`);
+});

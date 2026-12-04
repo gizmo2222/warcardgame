@@ -23,7 +23,7 @@ How many suites run at once. Default: 8, or fewer on a smaller machine.
 Exit 1 when the mutation score (killed out of killed + survived, in percent) is below this.
 
 .PARAMETER Report
-Optional path for a JSON report of every mutant and its status.
+Optional path for a JSON report of every mutant and its status. Must be outside the repo.
 
 .PARAMETER ListKeys
 With -WhatIf, print each mutant's key (the line format of tests\mutants-equivalent.txt).
