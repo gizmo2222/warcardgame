@@ -50,5 +50,5 @@ workers, 1 Opus writer - about 26 in all. No paid scrapers (no Apify).
 
 ## Notes format
 One file per worker at `docs/research/<angle>.md`, in the format of
-`C:\Users\User1\.claude\skills\research\references\researcher.md`; sources per
-`C:\Users\User1\.claude\skills\research\references\sources.md`.
+`$HOME\.claude\skills\research\references\researcher.md`; sources per
+`$HOME\.claude\skills\research\references\sources.md`.
