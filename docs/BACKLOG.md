@@ -31,8 +31,8 @@ struck; `/research` (B9) runs before the batches, and its findings land here as 
 | B7 | Label the war pile "cards at stake" while it stays on the table | P6-9, top ten 7 | S | 1 | struck (Nick, 2026-12-04) |
 | B8 | Refresh README.md for players after the rule and control changes above | top ten 10 | S | 1 | struck (Nick, 2026-12-04) |
 | B9 | Run `/research` (overhaul phase 8 was skipped) before features such as stats or saved settings | Deferred, top ten 8 | L | 1 | done 2026-12-04: docs/research.md, new rows B10-B19 |
-| B16 | Short footer: "Free, no ads, no sign-up" | R10 | S | 1 | todo |
-| B17 | Scale the 0.25 s deal animation with the speed slider, so 5x and up do not cut it short (pair with B3) | R11 | S | 1 | todo |
+| B16 | Short footer: "Free, no ads, no sign-up" | R10 | S | 1 | done 2026-12-04: `<footer class="site-footer">` under the table reads "Free, no ads, no sign-up." (markup and CSS only, script untouched). ui.test.js pins the text and that it says nothing about saving ("nothing saved" was not confirmed in research). Short screens: Flip stays in view, the footer scrolls below. |
+| B17 | Scale the 0.25 s deal animation with the speed slider, so 5x and up do not cut it short (pair with B3) | R11 | S | 1 | done 2026-12-04: `dealMs()` = half of `speedDelay()`, at most 250 ms; `changeSpeed` (also run at init) sets `--deal` on `#table`, and `.card` uses `animation: deal var(--deal, 0.25s)`. 5x 120 ms, 10x 60 ms, 1-2x 250 ms; reduced motion still off. For B19: sound timing can reuse `dealMs()`. |
 | B18 | Win/loss tally: for this visit only (in memory, S), or saved across visits (relaxes the no-storage guard in `tests\security.test.js`, M) | R13 | S | 1 | needs-decision: save stats across visits? Recommend no; in memory only after B11, since 3 of 999 reviews ask |
 | B19 | Opt-in sound: 2-3 synthesized Web Audio sounds under 0.3 s, off by default, one visible switch, not saved | R17 | M | 1 | needs-decision: add sound at all? Recommend yes, but only after B3 and B17, and test it under the CSP first |
 
