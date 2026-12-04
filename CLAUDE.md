@@ -38,7 +38,7 @@ helpers to set decks (`setDecks`), click, press keys, run the pending timeout (`
 | `game.test.js` | Deck, deal, rounds, wars, game end |
 | `paths.test.js` | Every branch: short-handed wars, draws, auto play, keys, dialog |
 | `regressions.test.js` | One test per fixed bug (P2-1: held Enter on Flip) |
-| `ui.test.js` | Live region off during Auto Play, round copy, speed slider, war counter and game-over stats |
+| `ui.test.js` | Live region off during Auto Play, round copy, speed slider, war counter and game-over stats, rules menu and its "Rules in use" text (B12) |
 | `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners plus the speed slider's input and the rules select's change |
 | `csp-hash.test.js` | The CSP hash tool (`csp-hash.js`) on scratch pages |
 | `mutate.test.js` | The mutation tool itself, and stale keys in `mutants-equivalent.txt` |
@@ -94,7 +94,9 @@ Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check th
 - Rules menu (B5b): `<details id="rules-menu">` with `#rules-select`, one option per `RULE_SETS` key (standard,
   one-down, low-first). `changeRules()` copies the set into `RULES`, sets `#rules-name` and the fair note, then deals
   a new game; init calls it in place of `newGame()`. `newGame` never touches `RULES`, so the set survives New Game
-  and Play Again. Memory only: no storage, no URL. Rules text (B12) and per-set balance (B5c) are not done.
+  and Play Again. Memory only: no storage, no URL. Per-set balance (B5c) is not done.
+- Rules text (B12): `showRules()`, called by `newGame`, fills `#rules-text` inside the menu from `RULES`, so it
+  always states the rules in play (war cards face down, pot order, round limit or none).
 - Balance as built: fair (player wins about 50%), always ends, median about 200 rounds, never past
   round 501; see docs/BALANCE.md. Open for Nick: a rules menu for the kept variants (P7-7).
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2wok+0X+ANsE6BL114ehS8Lq5QdIUSe0y6zhklCTdro='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3vVlQJi5GSBbVCIqoJR7Wy8ngMZXFLUVmjnoL1LsOEY='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -466,7 +466,8 @@
       max-width: 100%;
     }
     .rules-menu summary {
-      display: inline-block;
+      display: list-item;   /* keeps the open/closed triangle */
+      list-style-position: inside;
       cursor: pointer;
       padding: 6px 4px;
     }
@@ -484,6 +485,15 @@
       max-width: 100%;
     }
     .rules-hint { margin: 4px 0 0; font-size: 0.75rem; }
+    /* Rules in use (B12): the exact rules of the chosen set */
+    .rules-head { margin: 8px 0 2px; font-weight: bold; }
+    .rules-text {
+      text-align: left;
+      max-width: 30rem;
+      margin: 0 auto;
+      padding-left: 1.2em;
+      line-height: 1.35;
+    }
 
     /* One plain line on fairness (backlog B10) */
     .fair-note {
@@ -610,6 +620,8 @@
       <option value="low-first">Low cards first</option>
     </select>
     <p class="rules-hint">Changing the rules starts a new game.</p>
+    <p class="rules-head" id="rules-head">Rules in use</p>
+    <ul class="rules-text" id="rules-text" aria-labelledby="rules-head"></ul>
   </details>
 
   <p class="fair-note" id="fair-note">Fair play: both decks are shuffled at random, won cards are shuffled under the winner's deck, and the CPU makes no choices. You win about half the games.</p>
@@ -702,7 +714,24 @@
     clearWarPile();
     updateCounts();
     updateButtons();
+    showRules();
     setMessage('Press <em>Flip</em> to deal!');
+  }
+
+  // Rules in use (B12): the exact rules, written from RULES into the menu at every deal
+  function showRules() {
+    const d = RULES.down;
+    const cap = !RULES.maxRounds ? 'No round limit: play until a deck runs out.'
+      : RULES.overtime ? `Round limit: from round ${RULES.maxRounds} on, the first round that leaves the counts unequal ends the game, and more cards wins.`
+      : `Round limit: the game ends after round ${RULES.maxRounds}; more cards wins, and level counts draw.`;
+    document.getElementById('rules-text').innerHTML = [
+      'Each player gets 26 cards. Both flip their top card, and the higher card takes both.',
+      `A tie starts a war: each lays up to ${d} card${d === 1 ? '' : 's'} face down, always keeping one to flip, then flips again. Wars can chain.`,
+      'A player with no card left to flip loses the war.',
+      `Won cards are ${POT_TEXT[RULES.potOrder]}.`,
+      'A player whose deck runs out loses; both out at once is a draw.',
+      cap,
+    ].map(s => `<li>${s}</li>`).join('');
   }
 
   // Menu pick: copy the set into RULES, show its name and fair note, deal a new game. newGame leaves
