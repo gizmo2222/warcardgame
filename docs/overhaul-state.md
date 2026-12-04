@@ -9,7 +9,7 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 | 3 | Tests | done | overhaul/phase-3 |
 | 4 | Security | done | overhaul/phase-4 |
 | 5 | Clean-up | done | overhaul/phase-5 |
-| 6 | UI | todo | |
+| 6 | UI | done | overhaul/phase-6 |
 | 7 | Simulation or game balance | todo | |
 | 8 | Research | todo | |
 | 9 | Wrap-up | todo | |
@@ -72,6 +72,11 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 - Phase 5: of P3-1's redundant code I removed only the two `updateCounts()` calls; `return;` and the initial
   `let` values stay because they make intent and types plain (P5-2, P5-3).
 
+- Phase 6: the page is one screen plus the dialog, so I ran the audit myself in the desktop app's built-in
+  browser (the Playwright MCP timed out again); no workers. States were forced from the page console.
+- Phase 6: declined sweep items 3, 6 and 7 and a draw subtitle as low-value (P6-9..P6-12); the draw rule and
+  pot order (sweep items 1-2) are rules, left to phase 7.
+
 ## Notes for later phases
 
 - Phase 2: state is in script-level `let`s, so a `vm` harness can read them via `vm.runInContext('p1', ctx)`.
@@ -92,6 +97,12 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
   (fonts, images by URL, fetch) is blocked by design, and `tests\security.test.js` fails on outside URLs,
   on new input sources (location, storage, message listeners) and on listeners other than click and keydown.
   Inline styles and `el.style` still work. Keep the CSP meta ahead of the icon link and the styles.
+
+- Phase 7: 56 tests now (`tests/ui.test.js` is new); mutation 146 mutants, 0 survivors, 8 equivalent. Round copy is
+  now "You win this round and take N cards"; tests match it with regexes, so a copy change breaks them on purpose.
+- Phase 7: to force states in the browser, page globals (`p1`, `p2`, `round`, `flip`, `newGame`, `makeDeck`,
+  `RANK_VAL`) are reachable from the console; set `speedDelay = () => 1e7` to freeze a war on screen.
+- Phase 7: sweep items 1 (draw: pot vanishes) and 2 (pot shuffled on a win, unshuffled on "can't fight") are open rules.
 
 ## Deploy steps
 
@@ -115,3 +126,6 @@ None yet. The game is a static file; there is no deploy config in the repo.
   -> `Number` (P5-4), the "+N" label's inline style -> `.war-more` CSS (P5-5, checked in the browser), unused harness
   exports (P5-6); fixed README's end rule (P5-7) and four wrong doc-map ranges (P5-8). 51 tests, 100/100 coverage, mutation 100% (145 mutants, 8 equivalent).
 - For phase 6: the Playwright MCP did not connect in phase 5; the desktop app's built-in browser previewed the file and ran `showWarPile` fine.
+- Phase 6 (UI): screenshots at 320, 375x812, 812x375, 768x1024 and desktop, in play, war and game-over states. Fixed eight
+  issues (P6-1..P6-8): text contrast to WCAG AA, solid dimmed loser card, opaque end backdrop, 320px war pile, landscape
+  fit, live region off during Auto Play, "take N cards" copy, empty-slot hint. 56 tests, 100/100 coverage, mutation 100%.

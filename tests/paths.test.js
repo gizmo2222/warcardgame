@@ -44,7 +44,7 @@ test('the CPU takes the round when its card is higher', () => {
   g.click('btn-flip');
   assert.equal(g.p1.length, 1);
   assert.equal(g.p2.length, 3);
-  assert.match(g.message(), /<strong>CPU wins<\/strong> this round! \+2 cards/);
+  assert.match(g.message(), /<strong>CPU wins<\/strong> this round and takes 2 cards/);
   assert.ok(g.el['p2-card-slot'].card.classList.contains('winner-glow'));
   assert.ok(g.el['p1-card-slot'].card.classList.contains('loser-dim'));
 });
@@ -139,7 +139,7 @@ test('a war shows the face-down pile, the war waits speedDelay, and the win coun
   assert.equal(g.state.timer !== null, true);
   g.tick();
   assert.equal(g.state.timer, null);
-  assert.match(g.message(), /\+10 cards/);
+  assert.match(g.message(), /You win<\/strong> this round and take 10 cards/);
   // The next flip clears the old pile.
   g.click('btn-flip');
   assert.equal(g.el['war-pile'].children.length, 0);
