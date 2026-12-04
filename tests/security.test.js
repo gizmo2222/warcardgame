@@ -57,9 +57,13 @@ test('P4-1: the script reads no input from outside the page and runs no strings 
   for (const word of banned) assert.ok(!script.includes(word), `the script uses ${word}`);
   // Only the page's own controls are listened to: no 'message', 'hashchange', 'storage' or 'popstate'
   for (const m of script.matchAll(/addEventListener\(\s*'([^']+)'/g))
-    assert.ok(['click', 'keydown', 'input'].includes(m[1]), `the script listens for ${m[1]}`);
+    assert.ok(['click', 'keydown', 'input', 'change'].includes(m[1]), `the script listens for ${m[1]}`);
   // B3: the one 'input' listener is the speed slider's
   const inputs = [...script.matchAll(/getElementById\('([^']+)'\)\.addEventListener\(\s*'input'/g)].map(m => m[1]);
   assert.deepEqual(inputs, ['speed-slider']);
   assert.equal([...script.matchAll(/addEventListener\(\s*'input'/g)].length, 1);
+  // B5b: the one 'change' listener is the rules menu's select
+  const changes = [...script.matchAll(/getElementById\('([^']+)'\)\.addEventListener\(\s*'change'/g)].map(m => m[1]);
+  assert.deepEqual(changes, ['rules-select']);
+  assert.equal([...script.matchAll(/addEventListener\(\s*'change'/g)].length, 1);
 });

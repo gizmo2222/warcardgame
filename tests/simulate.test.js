@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { loadGame } = require('./harness');
 const { playModel, checkModel, summarise, judge, VARIANTS, AS_BUILT, PAGE_RULES } = require('./simulate');
 
 const SIM = path.join(__dirname, 'simulate.js');
@@ -116,4 +117,102 @@ test('Invoke-Simulation.ps1: -WhatIf writes nothing and a wrong extension is ref
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// ---- B5b: the Rules menu ----
+const html = fs.readFileSync(require('./harness').HTML_PATH, 'utf8');
+const SETS = ['standard', 'one-down', 'low-first'];
+const rulesNow = g => g.run('JSON.stringify(RULES)');
+const reseed = (g, seed) => { g.ctx.__rand = require('./harness').seeded(seed); g.run('Math.random = __rand;'); };
+
+test('B5b: the menu options match RULE_SETS keys and names, and standard equals RULES as built', () => {
+  const g = loadGame({ seed: 71 });
+  const sets = JSON.parse(g.run('JSON.stringify(RULE_SETS)'));
+  const opts = [...html.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)].map(m => [m[1], m[2]]);
+  assert.deepEqual(opts, Object.keys(sets).map(k => [k, sets[k].name]));
+  assert.deepEqual(Object.keys(sets), SETS);
+  const { name, ...std } = sets.standard;
+  assert.equal(name, 'Standard');
+  assert.deepEqual(std, JSON.parse(rulesNow(g)));
+  assert.deepEqual(Object.keys(std), Object.keys(JSON.parse(rulesNow(g))));
+});
+
+test('B5b: each set applies its RULES fields and deals a new game, mid-war and during Auto Play', () => {
+  for (const key of SETS) {
+    for (const mode of ['idle', 'war', 'auto']) {
+      const g = loadGame({ seed: 72 });
+      if (mode === 'war') { g.setDecks(['5', '2', '2', '2', '2', '9'], ['5', '3', '3', '3', '3', '4']); g.click('btn-flip'); }
+      if (mode === 'auto') { g.click('btn-auto'); g.tick(); }
+      g.pickRules(key);
+      const want = JSON.parse(g.run(`JSON.stringify(RULE_SETS['${key}'])`));
+      const got = JSON.parse(rulesNow(g));
+      for (const k of Object.keys(got)) assert.equal(got[k], want[k], `${key} ${k}`);
+      const st = g.state;
+      assert.equal(st.round, 0);
+      assert.equal(st.p1, 26); assert.equal(st.p2, 26);
+      assert.equal(st.timer, null);
+      assert.equal(st.auto, false);
+      assert.equal(g.timers.pending.size, 0);
+      assert.equal(g.el['rules-name'].textContent, want.name);
+    }
+  }
+});
+
+test('B5b: the set survives New Game and Play Again', () => {
+  const g = loadGame({ seed: 73 });
+  g.pickRules('one-down');
+  g.click('btn-new');
+  assert.equal(JSON.parse(rulesNow(g)).down, 1);
+  g.click('btn-auto');
+  g.runAll(1e6);
+  assert.equal(g.state.over, true);
+  g.click('btn-again');
+  assert.equal(JSON.parse(rulesNow(g)).potOrder, 'highFirst');
+  assert.equal(g.el['rules-name'].textContent, 'One-down wars');
+});
+
+test('B5b: the fair note follows the set and the static markup equals the Standard text', () => {
+  const g = loadGame({ seed: 74 });
+  const staticText = /<p class="fair-note" id="fair-note">([^<]*)<\/p>/.exec(html)[1].replace(/&#39;/g, "'");
+  g.pickRules('standard');
+  assert.equal(g.el['fair-note'].textContent, staticText);
+  g.pickRules('one-down');
+  assert.match(g.el['fair-note'].textContent, /won cards are put under the winner's deck highest first, and the CPU/);
+  g.pickRules('low-first');
+  assert.match(g.el['fair-note'].textContent, /won cards are put under the winner's deck lowest first, and the CPU/);
+  g.pickRules('standard');
+  assert.match(g.el['fair-note'].textContent, /won cards are shuffled under the winner's deck/);
+  assert.match(g.el['fair-note'].textContent, /You win about half the games\.$/);
+});
+
+test('B5b: the menu goes inert with the game-over dialog', () => {
+  const g = loadGame({ seed: 75 });
+  g.click('btn-auto');
+  g.runAll(1e6);
+  assert.equal(g.el['rules-menu'].inert, true);
+  g.click('btn-again');
+  assert.equal(g.el['rules-menu'].inert, false);
+});
+
+test('B5b: picking one-down in the menu then playing matches the model', () => {
+  for (const seed of [3, 11]) {
+    const g = loadGame({ seed });
+    reseed(g, seed);
+    g.pickRules('one-down');
+    g.click('btn-auto');
+    g.runAll(1e6);
+    const m = playModel(seed, { down: 1, potOrder: 'highFirst' });
+    assert.equal(g.state.round, m.rounds, `seed ${seed} rounds`);
+    const title = g.el['go-title'].textContent;
+    assert.equal(title === 'YOU WIN!' ? 'p1' : title === 'CPU WINS!' ? 'p2' : 'draw', m.winner, `seed ${seed} winner`);
+  }
+});
+test('B5b: each rule set holds exactly its rules', () => {
+  const g = loadGame({ seed: 76 });
+  const sets = JSON.parse(g.run('JSON.stringify(RULE_SETS)'));
+  assert.deepEqual(sets, {
+    standard: { name: 'Standard', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true },
+    'one-down': { name: 'One-down wars', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true },
+    'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true },
+  });
 });
