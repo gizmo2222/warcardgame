@@ -19,11 +19,21 @@ test('the model plays every seed exactly like the page on Auto Play', () => {
 });
 
 test('as built: fair, never stalls, and draws are vanishingly rare', { skip: skipTool }, () => {
-  const s = summarise(games(2000, {}));
+  const all = games(2000, {});
+  const s = summarise(all);
   assert.equal(s.stallRate, 0);
   assert.equal(s.drawRate, 0);
   assert.ok(Math.abs(s.p1Share - 0.5) < 0.04, `player share ${s.p1Share}`);
   assert.ok(s.rounds.median > 100 && s.rounds.median < 400, `median ${s.rounds.median}`);
+  // The round limit: some games reach it, and none runs far past it (overtime ends on the first uneven round)
+  assert.ok(all.some(g => g.end === 'maxRounds'));
+  assert.ok(s.rounds.max < 510, `max ${s.rounds.max}`);
+});
+
+test('classic (no round limit) has a long tail the limit cuts off', { skip: skipTool }, () => {
+  const s = summarise(games(2000, { maxRounds: 0 }));
+  assert.equal(s.stallRate, 0);
+  assert.ok(s.rounds.max > 500, `max ${s.rounds.max}`);
 });
 
 test('shuffling the pot is what keeps games from looping forever', { skip: skipTool }, () => {
@@ -32,7 +42,7 @@ test('shuffling the pot is what keeps games from looping forever', { skip: skipT
 });
 
 test('round caps: level counts at the cap draw, overtime plays on', { skip: skipTool }, () => {
-  const capped = games(400, { maxRounds: 50 });
+  const capped = games(400, { maxRounds: 50, overtime: false });
   assert.ok(capped.some(g => g.winner === 'draw' && g.end === 'maxRounds'));
   const overtime = games(400, { maxRounds: 50, overtime: true });
   assert.ok(overtime.every(g => g.winner !== 'draw'));

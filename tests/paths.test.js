@@ -305,3 +305,86 @@ test('New Game clears a war pile left on the table', () => {
   g.click('btn-new');
   assert.equal(g.el['war-pile'].children.length, 0);
 });
+
+// B1: the round limit. From round MAX_ROUNDS (500) on, a round that ends with unequal counts ends the game.
+const reason = g => g.el['go-reason'].textContent;
+const atRound = (g, r) => g.run(`round = ${r}`);
+
+test('the round limit ends the game at round 500 when the counts differ, and says why', () => {
+  const g = loadGame({ seed: 40 });
+  g.setDecks(['A', '5', '6'], ['K', '7']);
+  atRound(g, 499);
+  g.click('btn-flip');
+  assert.deepEqual([g.state.round, g.state.over, g.state.p1, g.state.p2], [500, true, 4, 1]);
+  assert.equal(g.el['go-title'].textContent, 'YOU WIN!');
+  assert.equal(g.el['go-rounds'].textContent, 500);
+  assert.equal(reason(g), 'Round limit: most cards wins.');
+  assert.equal(g.el['game-over'].style.display, 'flex');
+
+  const h = loadGame({ seed: 41 });
+  h.setDecks(['K', '5'], ['A', '7', '8']);
+  atRound(h, 499);
+  h.click('btn-flip');
+  assert.deepEqual([h.state.over, h.state.p1, h.state.p2], [true, 1, 4]);
+  assert.equal(h.el['go-title'].textContent, 'CPU WINS!');
+  assert.equal(reason(h), 'Round limit: most cards wins.');
+});
+
+test('the round limit does not end the game at round 499', () => {
+  const g = loadGame({ seed: 42 });
+  g.setDecks(['A', '5', '6'], ['K', '7']);
+  atRound(g, 498);
+  g.click('btn-flip');
+  assert.deepEqual([g.state.round, g.state.over, g.state.p1, g.state.p2], [499, false, 4, 1]);
+  assert.equal(reason(g), '');
+});
+
+test('overtime: level counts at the limit play on and the first uneven round ends the game', () => {
+  const g = loadGame({ seed: 43 });
+  g.setDecks(['A', '2'], ['K', '3', '4', '5']);
+  atRound(g, 499);
+  g.click('btn-flip');                               // round 500: A takes K, 3 cards each
+  assert.deepEqual([g.state.round, g.state.over, g.state.p1, g.state.p2], [500, false, 3, 3]);
+  assert.equal(g.el['btn-flip'].getAttribute('aria-disabled'), 'false');
+  g.click('btn-flip');                               // round 501: 3 takes 2, 2 against 4
+  assert.deepEqual([g.state.round, g.state.over, g.state.p1, g.state.p2], [501, true, 2, 4]);
+  assert.equal(g.el['go-title'].textContent, 'CPU WINS!');
+  assert.equal(reason(g), 'Round limit: most cards wins.');
+});
+
+test('an empty deck past the limit is an ordinary ending, with no round-limit line', () => {
+  const g = loadGame({ seed: 44 });
+  g.setDecks(['A'], ['K']);
+  atRound(g, 599);
+  g.click('btn-flip');
+  assert.deepEqual([g.state.round, g.state.over, g.state.p1, g.state.p2], [600, true, 2, 0]);
+  assert.equal(g.el['go-title'].textContent, 'YOU WIN!');
+  assert.equal(reason(g), '');
+});
+
+test('New Game clears the round-limit line, and an ordinary ending never shows it', () => {
+  const g = loadGame({ seed: 45 });
+  g.setDecks(['A', '5', '6'], ['K', '7']);
+  atRound(g, 499);
+  g.click('btn-flip');
+  assert.equal(reason(g), 'Round limit: most cards wins.');
+  g.click('btn-again');
+  assert.equal(g.state.over, false);
+  assert.equal(reason(g), '');
+  g.setDecks(['A'], ['K']);
+  g.click('btn-flip');
+  assert.deepEqual([g.state.round, g.state.over], [1, true]);
+  assert.equal(reason(g), '');
+});
+
+test('Auto Play stops at the round limit and leaves no timer', () => {
+  const g = loadGame({ seed: 46 });
+  g.setDecks(['A', 'A', 'A', 'A', 'A', 'A', '2', '2'], ['K', 'K', 'K', 'K', 'K', 'K']);
+  atRound(g, 495);
+  g.click('btn-auto');
+  g.runAll(100);
+  const st = g.state;
+  assert.deepEqual([st.round, st.over, st.auto, st.timer, st.p1, st.p2], [500, true, false, null, 13, 1]);
+  assert.equal(g.el['btn-auto'].textContent, 'Auto Play');
+  assert.equal(reason(g), 'Round limit: most cards wins.');
+});

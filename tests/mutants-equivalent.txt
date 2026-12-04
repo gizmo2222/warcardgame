@@ -9,4 +9,4 @@ boolean false -> true | let auto = false;    // auto play is on | after: let ove
 comparison > -> >= | const youWin = c1.val > c2.val; | after: if (c1.val !== c2.val) {
 comparison > -> >= | const title = p1.length === p2.length ? "IT'S A DRAW" : p1.length > p2.length ? 'YOU WIN!' : 'CPU WINS!'; | after: updateButtons();
 # Redundant: endGame() leaves the buttons as updateButtons() would:
-statement return; ->  | return; | after: endGame();
+statement return; ->  | return; | after: endGame(!out);
