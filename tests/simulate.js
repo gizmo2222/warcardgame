@@ -40,8 +40,8 @@ const AS_BUILT = {
   bothOut: 'draw',      // both run out in one war: 'draw' | 'return' (each takes back their own cards)
   war: 'flip',          // 'flip': face-down cards then one face-up | 'sum': up to 3 face-up, higher total wins
   aceUpset: false,      // true: a 2 beats an Ace
-  maxRounds: 0,         // 0: none. Otherwise the game ends after this round; more cards wins, equal is a draw
-  overtime: false,      // with maxRounds: equal counts at the cap play on until a round ends with them unequal
+  maxRounds: 500,       // 0: none. Otherwise the game ends after this round; more cards wins, equal is a draw
+  overtime: true,       // with maxRounds: equal counts at the cap play on until a round ends with them unequal
 };
 
 function compare(a, b, rules) {
@@ -225,7 +225,8 @@ function summarise(games) {
 
 // Candidate variants. The first is the game as built; the judge compares the rest with it.
 const VARIANTS = [
-  { name: 'as-built', rules: {}, idea: 'The rules in warcardgame.html.' },
+  { name: 'as-built', rules: {}, idea: 'The rules in warcardgame.html: round limit 500 with overtime.' },
+  { name: 'classic', rules: { maxRounds: 0 }, idea: 'No round limit: play until a deck runs out (the rules before B1).' },
   { name: 'war-1-down', rules: { down: 1 }, idea: 'One face-down card per war instead of three.' },
   { name: 'war-2-down', rules: { down: 2 }, idea: 'Two face-down cards per war.' },
   { name: 'rank-stakes', rules: { down: 'rank' }, idea: 'Low ties (2-5) lay 1, middle (6-9) lay 2, high (10-A) lay 3: the stakes rise with the tie.' },
@@ -235,12 +236,11 @@ const VARIANTS = [
   { name: 'short-war-forfeit', rules: { shortWar: 'forfeit' }, idea: 'A player without cards for a full war loses the game.' },
   { name: 'both-out-return', rules: { bothOut: 'return' }, idea: 'Both out in one war: each takes back their own cards and play goes on, so no draws.' },
   { name: 'sum-war', rules: { war: 'sum' }, idea: 'In a war each lays up to 3 cards face up; the higher total takes the pot.' },
-  { name: 'cap-300', rules: { maxRounds: 300 }, idea: 'Sudden death: after round 300 the player with more cards wins.' },
-  { name: 'cap-500', rules: { maxRounds: 500 }, idea: 'Sudden death after round 500.' },
+  { name: 'cap-300', rules: { maxRounds: 300, overtime: false }, idea: 'Sudden death: after round 300 the player with more cards wins; level counts draw.' },
+  { name: 'cap-500', rules: { maxRounds: 500, overtime: false }, idea: 'Sudden death after round 500; level counts draw.' },
   // Second batch, built from what the first batch showed: caps cut the tail but add draws; high-first
   // halves the length but flattens the swings; one face-down card adds swings but lengthens the game.
-  { name: 'cap-300-overtime', rules: { maxRounds: 300, overtime: true }, idea: 'After round 300 the player with more cards wins; level counts play on until they differ.' },
-  { name: 'cap-500-overtime', rules: { maxRounds: 500, overtime: true }, idea: 'The same after round 500.' },
+  { name: 'cap-300-overtime', rules: { maxRounds: 300 }, idea: 'The round limit as built, but at round 300.' },
   { name: 'high-first-1-down', rules: { potOrder: 'highFirst', down: 1 }, idea: 'Pot sorted high to low under the winner, one face-down card per war.' },
   { name: 'high-first-rank-stakes', rules: { potOrder: 'highFirst', down: 'rank' }, idea: 'Pot sorted high to low, face-down count rises with the tied rank.' },
   { name: 'pot-low-first', rules: { potOrder: 'lowFirst' }, idea: 'The pot goes under the winner sorted low to high.' },

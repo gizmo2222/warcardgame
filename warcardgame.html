@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D1hrtWjOprIhai8uJyp4Xw6JPRSA0QO027xjLL7n0aE='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQLES2wM3S2ZdO/jAvcPT1j9ElzkkyecKe9n6I0++oY='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -395,6 +395,8 @@
       letter-spacing: 2px;
     }
 
+    .game-over p:empty { display: none; }
+
     .game-over button {
       margin-top: 8px;
       padding: 12px 36px;
@@ -564,9 +566,10 @@
   <p class="fair-note" id="fair-note">Fair play: both decks are shuffled at random, won cards are shuffled under the winner's deck, and the CPU makes no choices. You win about half the games.</p>
 
   <!-- Game over overlay (hidden) -->
-  <div class="game-over" id="game-over" role="dialog" aria-modal="true" aria-labelledby="go-title" aria-describedby="go-subtitle" style="display:none">
+  <div class="game-over" id="game-over" role="dialog" aria-modal="true" aria-labelledby="go-title" aria-describedby="go-subtitle go-reason" style="display:none">
     <h2 id="go-title">YOU WIN!</h2>
     <p id="go-subtitle">Completed in <span id="go-rounds">0</span> <span id="go-rounds-word">rounds</span></p>
+    <p id="go-reason"></p>
     <button id="btn-again">Play Again</button>
   </div>
 
@@ -604,6 +607,8 @@
   let over = false;    // game has ended
   let auto = false;    // auto play is on
   let timer = null;    // the single pending timeout: next war battle or next auto round
+  // From this round on, the first round to end with unequal counts ends the game: more cards wins
+  const MAX_ROUNDS = 500;
 
   function schedule(fn, ms) {
     clearTimeout(timer);
@@ -625,6 +630,7 @@
     p2 = deck.slice(26);
     round = 0;
     showGameOver(false);
+    document.getElementById('go-reason').textContent = '';
     clearSlots();
     clearWarPile();
     updateCounts();
@@ -759,8 +765,9 @@
   function finishRound() {
     busy = false;
     updateCounts();
-    if (p1.length === 0 || p2.length === 0) {
-      endGame();
+    const out = p1.length === 0 || p2.length === 0;
+    if (out || (round >= MAX_ROUNDS && p1.length !== p2.length)) {
+      endGame(!out);
       return;
     }
     updateButtons();
@@ -772,7 +779,8 @@
     return Math.round(1200 / v);
   }
 
-  function endGame() {
+  // capped: the round limit ended the game, not an empty deck
+  function endGame(capped) {
     cancelTimer();
     over = true;
     auto = false;
@@ -781,6 +789,7 @@
     document.getElementById('go-title').textContent = title;
     document.getElementById('go-rounds').textContent = round;
     document.getElementById('go-rounds-word').textContent = round === 1 ? 'round' : 'rounds';
+    if (capped) document.getElementById('go-reason').textContent = 'Round limit: most cards wins.';
     showGameOver(true);
   }
 

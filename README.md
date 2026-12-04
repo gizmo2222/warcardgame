@@ -13,6 +13,7 @@ Open `warcardgame.html` in any web browser.
 - **War:** If both cards are equal, each player places 3 cards face-down and flips a 4th. The higher face-up card wins all cards in the pot. Wars can chain if the flipped cards tie again.
 - A player with fewer than 4 cards places as many face-down as they can, keeping their last card to flip. A player with no card left to flip loses the war and the pot.
 - The game ends when a player runs out of cards; the other player wins. If both run out in the same war, it is a draw.
+- Round limit: from round 500 on, the game ends after the first round that leaves the counts unequal, and the player with more cards wins.
 
 ### Card Values
 

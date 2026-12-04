@@ -9,7 +9,7 @@ The model matched the page on all 300 seeds (winner, rounds, final counts), so t
 
 | Rules | You win | Draw | Stall | Rounds median / mean / p90 / p99 / max | p90 minutes at 5x | Wars per 100 rounds | Games with a double war | Short-handed war | "+N" pile | Lead changes | Comebacks from 16 down |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| page seeds | 50.7% | 0.0% | 0.0% | 232 / 291 / 637 / 1062 / 1204 | 2.7 | 6.4 | 58.7% | 46.7% | 55.0% | 7.7 | 52.3% |
+| page seeds | 48.7% | 0.0% | 0.0% | 232 / 256 / 500 / 500 / 501 | 2.1 | 6.3 | 56.7% | 42.3% | 53.0% | 6.7 | 52.0% |
 
 ## Rare moments, as built
 
@@ -21,23 +21,23 @@ A draw needs eight ties in a row in one round (the bigger stack holds 26+ cards 
 
 | Rules | You win | Draw | Stall | Rounds median / mean / p90 / p99 / max | p90 minutes at 5x | Wars per 100 rounds | Games with a double war | Short-handed war | "+N" pile | Lead changes | Comebacks from 16 down |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| as-built | 50.3% | 0.0% | 0.0% | 202 / 271 / 564 / 1060 / 1978 | 2.4 | 6.3 | 54.9% | 46.1% | 51.2% | 7.3 | 49.3% |
-| war-1-down | 50.7% | 0.0% | 0.0% | 342 / 452 / 932 / 1782 / 3216 | 4.0 | 6.3 | 70.0% | 17.8% | 0.4% | 10.3 | 51.0% |
-| war-2-down | 50.1% | 0.0% | 0.0% | 269 / 354 / 731 / 1377 / 2456 | 3.1 | 6.3 | 62.2% | 33.6% | 6.7% | 8.7 | 50.8% |
-| rank-stakes | 49.7% | 0.0% | 0.0% | 251 / 324 / 656 / 1235 / 1932 | 2.8 | 6.3 | 62.3% | 37.0% | 16.6% | 8.0 | 50.7% |
-| ace-upset | 50.6% | 0.0% | 0.0% | 201 / 263 / 546 / 960 / 1648 | 2.3 | 6.3 | 55.3% | 46.2% | 51.1% | 7.2 | 49.6% |
-| pot-played-order | 50.4% | 0.0% | 10.0% | 441 / 581 / 1244 / 2358 / 4898 | 5.2 | 3.8 | 52.7% | 53.5% | 48.3% | 6.8 | 49.2% |
-| pot-high-first | 49.3% | 0.0% | 0.0% | 123 / 149 / 280 / 514 / 993 | 1.2 | 7.1 | 51.8% | 29.6% | 49.5% | 4.8 | 46.4% |
-| short-war-forfeit | 50.1% | 0.0% | 0.0% | 180 / 237 / 492 / 886 / 1978 | 2.1 | 6.3 | 50.6% | 46.1% | 47.2% | 6.7 | 46.4% |
-| both-out-return | 50.3% | 0.0% | 0.0% | 202 / 271 / 564 / 1060 / 1978 | 2.4 | 6.3 | 54.9% | 46.1% | 51.2% | 7.3 | 49.3% |
-| sum-war | 51.6% | 0.0% | 0.0% | 249 / 334 / 703 / 1338 / 2842 | 3.0 | 6.2 | 50.3% | 34.3% | 0.0% | 8.5 | 49.6% |
+| as-built | 50.6% | 0.0% | 0.0% | 202 / 242 / 500 / 500 / 501 | 2.1 | 6.3 | 53.7% | 41.7% | 50.0% | 6.7 | 48.8% |
+| classic | 50.3% | 0.0% | 0.0% | 202 / 271 / 564 / 1060 / 1978 | 2.4 | 6.3 | 54.9% | 46.1% | 51.2% | 7.3 | 49.3% |
+| war-1-down | 49.6% | 0.0% | 0.0% | 342 / 332 / 500 / 501 / 501 | 2.1 | 6.3 | 66.3% | 12.5% | 0.3% | 8.1 | 48.2% |
+| war-2-down | 50.6% | 0.0% | 0.0% | 269 / 290 / 500 / 500 / 501 | 2.1 | 6.3 | 59.5% | 26.9% | 5.6% | 7.4 | 49.6% |
+| rank-stakes | 49.2% | 0.0% | 0.0% | 251 / 277 / 500 / 500 / 501 | 2.1 | 6.3 | 60.4% | 31.5% | 15.0% | 7.1 | 49.9% |
+| ace-upset | 50.6% | 0.0% | 0.0% | 201 / 238 / 500 / 500 / 501 | 2.1 | 6.3 | 54.0% | 42.1% | 49.9% | 6.6 | 49.3% |
+| pot-played-order | 52.5% | 0.0% | 5.5% | 465 / 367 / 500 / 501 / 501 | 2.1 | 3.9 | 43.4% | 34.2% | 40.0% | 5.1 | 44.3% |
+| pot-high-first | 49.1% | 0.0% | 0.0% | 123 / 148 / 280 / 500 / 501 | 1.2 | 7.1 | 51.8% | 29.4% | 49.5% | 4.7 | 46.4% |
+| short-war-forfeit | 50.3% | 0.0% | 0.0% | 180 / 221 / 492 / 500 / 501 | 2.1 | 6.3 | 49.7% | 41.7% | 46.3% | 6.4 | 46.2% |
+| both-out-return | 50.6% | 0.0% | 0.0% | 202 / 242 / 500 / 500 / 501 | 2.1 | 6.3 | 53.7% | 41.7% | 50.0% | 6.7 | 48.8% |
+| sum-war | 51.3% | 0.0% | 0.0% | 249 / 279 / 500 / 500 / 501 | 2.1 | 6.1 | 47.4% | 27.6% | 0.0% | 7.3 | 48.6% |
 | cap-300 | 50.0% | 2.0% | 0.0% | 202 / 199 / 300 / 300 / 300 | 1.3 | 6.3 | 48.4% | 33.7% | 45.1% | 5.7 | 45.3% |
 | cap-500 | 50.5% | 0.9% | 0.0% | 202 / 242 / 500 / 500 / 500 | 2.1 | 6.3 | 53.7% | 41.7% | 50.0% | 6.7 | 48.4% |
 | cap-300-overtime | 50.1% | 0.0% | 0.0% | 202 / 199 / 300 / 301 / 301 | 1.3 | 6.3 | 48.4% | 33.7% | 45.1% | 5.7 | 46.1% |
-| cap-500-overtime | 50.6% | 0.0% | 0.0% | 202 / 242 / 500 / 500 / 501 | 2.1 | 6.3 | 53.7% | 41.7% | 50.0% | 6.7 | 48.8% |
-| high-first-1-down | 49.5% | 0.0% | 0.0% | 194 / 240 / 454 / 868 / 2302 | 2.0 | 7.7 | 67.9% | 9.4% | 1.0% | 6.3 | 50.8% |
-| high-first-rank-stakes | 50.5% | 0.0% | 0.0% | 136 / 166 / 311 / 549 / 1150 | 1.3 | 7.3 | 57.5% | 22.3% | 24.7% | 5.0 | 45.4% |
-| pot-low-first | 49.2% | 0.0% | 0.0% | 168 / 217 / 432 / 824 / 1360 | 1.9 | 7.1 | 61.4% | 47.8% | 57.3% | 6.3 | 53.8% |
+| high-first-1-down | 49.4% | 0.0% | 0.0% | 194 / 227 / 454 / 500 / 501 | 2.0 | 7.6 | 67.7% | 8.7% | 0.9% | 6.0 | 50.6% |
+| high-first-rank-stakes | 50.6% | 0.0% | 0.0% | 136 / 164 / 311 / 500 / 501 | 1.3 | 7.3 | 57.4% | 22.1% | 24.6% | 4.9 | 45.4% |
+| pot-low-first | 49.4% | 0.0% | 0.0% | 168 / 205 / 432 / 500 / 501 | 1.9 | 7.1 | 61.1% | 46.5% | 57.0% | 6.1 | 53.6% |
 
 ## Judge
 
@@ -46,20 +46,20 @@ game as built by 20% on median length, p99 length, wars per 100 rounds or lead c
 
 | Variant | Idea | Verdict | Why |
 |---|---|---|---|
-| war-1-down | One face-down card per war instead of three. | reject | better lead changes, but worse median length, long tail (p99) |
+| classic | No round limit: play until a deck runs out (the rules before B1). | reject | no clear gain over the game as built |
+| war-1-down | One face-down card per war instead of three. | reject | better lead changes, but worse median length |
 | war-2-down | Two face-down cards per war. | reject | no clear gain over the game as built |
 | rank-stakes | Low ties (2-5) lay 1, middle (6-9) lay 2, high (10-A) lay 3: the stakes rise with the tie. | reject | no clear gain over the game as built |
 | ace-upset | A 2 beats an Ace (a common house rule). | reject | no clear gain over the game as built |
-| pot-played-order | The pot goes under the winner in the order played, unshuffled. | reject | can stall (10.0% of games never end) |
-| pot-high-first | The pot goes under the winner sorted high to low. | reject | better median length, long tail (p99), but worse lead changes |
+| pot-played-order | The pot goes under the winner in the order played, unshuffled. | reject | can stall (5.5% of games never end) |
+| pot-high-first | The pot goes under the winner sorted high to low. | reject | better median length, but worse lead changes |
 | short-war-forfeit | A player without cards for a full war loses the game. | reject | no clear gain over the game as built |
 | both-out-return | Both out in one war: each takes back their own cards and play goes on, so no draws. | reject | no clear gain over the game as built |
 | sum-war | In a war each lays up to 3 cards face up; the higher total takes the pot. | reject | no clear gain over the game as built |
-| cap-300 | Sudden death: after round 300 the player with more cards wins. | reject | too many draws (2.0%) |
-| cap-500 | Sudden death after round 500. | reject | better long tail (p99), but worse draws |
-| cap-300-overtime | After round 300 the player with more cards wins; level counts play on until they differ. | reject | better long tail (p99), but worse lead changes |
-| cap-500-overtime | The same after round 500. | keep | better long tail (p99) |
+| cap-300 | Sudden death: after round 300 the player with more cards wins; level counts draw. | reject | too many draws (2.0%) |
+| cap-500 | Sudden death after round 500; level counts draw. | reject | no clear gain over the game as built |
+| cap-300-overtime | The round limit as built, but at round 300. | keep | better long tail (p99) |
 | high-first-1-down | Pot sorted high to low under the winner, one face-down card per war. | keep | better wars per 100 rounds; caveat: a fixed pot order can loop forever (no loop in 5000 games here, but pot-played-order looped in many) |
-| high-first-rank-stakes | Pot sorted high to low, face-down count rises with the tied rank. | reject | better median length, long tail (p99), but worse lead changes |
-| pot-low-first | The pot goes under the winner sorted low to high. | keep | better long tail (p99); caveat: a fixed pot order can loop forever (no loop in 5000 games here, but pot-played-order looped in many) |
+| high-first-rank-stakes | Pot sorted high to low, face-down count rises with the tied rank. | reject | better median length, but worse lead changes |
+| pot-low-first | The pot goes under the winner sorted low to high. | reject | no clear gain over the game as built |
 

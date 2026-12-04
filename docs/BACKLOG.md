@@ -15,7 +15,7 @@ struck; `/research` (B9) runs before the batches, and its findings land here as 
 | id | item | source | size | value | status |
 |---|---|---|---|---|---|
 | B10 | One plain line by the table: the shuffle is fair and the computer does not cheat (true today: pot shuffle, no CPU edge, 50% wins in docs/BALANCE.md) | R1 | S | 3 | todo |
-| B1 | Round cap with overtime: stop at round 500, then play on while the counts are level; mirror it in `tests\simulate.js` and regenerate docs/BALANCE.md | P7-4, top ten 1 | M | 3 | todo (Nick: yes, make it the default rule) |
+| B1 | Round cap with overtime: stop at round 500, then play on while the counts are level; mirror it in `tests\simulate.js` and regenerate docs/BALANCE.md | P7-4, top ten 1 | M | 3 | done (Nick: yes, make it the default rule) |
 | B2 | Swap CSP `script-src 'unsafe-inline'` for a sha256 hash, with a node test that recomputes it from the page | Deferred, P4-2, top ten 3 | S | 2 | todo |
 | B3 | Speed slider acts at once (re-arm the pending timer) and shows its value; allow that one `input` listener in `tests\security.test.js` | P2-4, P6-10, top ten 5 | S | 2 | todo |
 | B11 | Game-over stats kept in memory (wars, longest war chain, biggest pot) and a wars counter during play; nothing saved | R7 | S | 2 | todo |

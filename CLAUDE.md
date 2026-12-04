@@ -86,9 +86,11 @@ Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check th
 - Tie: each lays up to 3 face-down, always keeping one to flip, then flips again. Wars chain.
 - A player with no card to flip loses the war; the pot goes to the other player unshuffled.
 - The game ends as soon as either deck is empty after a round. Both out at once: a draw.
-- Balance as built: fair (player wins about 50%), always ends, median about 200 rounds; see docs/BALANCE.md.
-  Two rule changes are open for Nick: a round cap with overtime (P7-4) and a rules menu for the kept
-  variants (P7-7).
+- Round limit (`MAX_ROUNDS = 500`, B1): from round 500 on, the first round that ends with unequal counts
+  ends the game and more cards wins; level counts play on (overtime). The cap never makes a draw. The
+  dialog then shows "Round limit: most cards wins." (`#go-reason`, cleared by `newGame`).
+- Balance as built: fair (player wins about 50%), always ends, median about 200 rounds, never past
+  round 501; see docs/BALANCE.md. Open for Nick: a rules menu for the kept variants (P7-7).
 
 ## Docs
 
