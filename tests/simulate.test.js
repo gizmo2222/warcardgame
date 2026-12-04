@@ -224,3 +224,40 @@ test('B5b: each rule set holds exactly its rules', () => {
     'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true },
   });
 });
+
+// ---- B5c: balance per menu set ----
+test('B5c: MENU_SETS equals the page RULE_SETS and standard equals the model rules as built', () => {
+  const { MENU_SETS, AS_BUILT } = require('./simulate');
+  const sets = JSON.parse(loadGame({ seed: 77 }).run('JSON.stringify(RULE_SETS)'));
+  assert.deepEqual(MENU_SETS, sets);
+  assert.deepEqual(Object.keys(MENU_SETS), ['standard', 'one-down', 'low-first']);
+  const { name, ...std } = MENU_SETS.standard;
+  for (const k of Object.keys(std)) assert.equal(std[k], AS_BUILT[k], k);
+});
+
+test('B5c: the model matches the page on 20 seeds for every menu set', () => {
+  const { MENU_SETS, checkModel } = require('./simulate');
+  for (const key of Object.keys(MENU_SETS)) {
+    const { name, ...rules } = MENU_SETS[key];
+    assert.deepEqual(checkModel(20, 1, rules), [], key);
+  }
+});
+
+test('B5c: run gives one menu row per set and markdown prints the section', () => {
+  const { MENU_SETS, run, markdown } = require('./simulate');
+  const rep = run({ games: 10, page: 2, menuPage: 2 });
+  assert.deepEqual(rep.menu.map(r => r.key), Object.keys(MENU_SETS));
+  for (const r of rep.menu) {
+    assert.equal(r.games, 10);
+    assert.equal(r.pageCount, 2);
+    assert.deepEqual(r.mismatches, []);
+  }
+  const md = markdown(rep);
+  assert.match(md, /## Rule sets in the menu, 10 model games each/);
+  for (const k of Object.keys(MENU_SETS)) assert.ok(md.includes(`| ${MENU_SETS[k].name} |`), k);
+  assert.match(md, /2 of 2 seeds/);
+  assert.match(md, /Every set is fair|Not fair/);
+  const unfair = markdown({ ...rep, menu: rep.menu.map(r => ({ ...r, p1Share: 0.9 })) });
+  assert.match(unfair, /Not fair \(player share outside 50% ± 3 points\): Standard, One-down wars, Low cards first\./);
+  assert.match(markdown({ ...rep, menu: rep.menu.map(r => ({ ...r, p1Share: 0.5 })) }), /Every set is fair/);
+});

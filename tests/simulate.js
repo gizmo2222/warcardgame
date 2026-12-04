@@ -49,6 +49,9 @@ const AS_BUILT = Object.assign(JSON.parse(PAGE_RULES), {
   aceUpset: false,      // true: a 2 beats an Ace
 });
 
+// The sets in the page's Rules menu (B5b), read from the page: key -> { name, down, potOrder, maxRounds, overtime }.
+const MENU_SETS = JSON.parse(loadGame({ seed: 1 }).run('JSON.stringify(RULE_SETS)'));
+
 function compare(a, b, rules) {
   if (rules.aceUpset) {
     if (a.val === 2 && b.val === 14) return 1;
@@ -295,7 +298,16 @@ function run(opts) {
   });
   const base = results[0];
   for (const r of results.slice(1)) r.judge = judge(base, r);
-  return { pageCount, mismatches, page: summarise(pageGames), results };
+  // Every set in the page's Rules menu: model games, plus model against page on the same seeds.
+  const menuPage = opts.menuPage ?? 100;
+  const menu = Object.keys(MENU_SETS).map(key => {
+    const { name, ...rules } = MENU_SETS[key];
+    const games = [];
+    for (let i = 0; i < (opts.games ?? 5000); i++) games.push(playModel(100000 + i, rules, opts.cap ?? 20000));
+    const bad = checkModel(menuPage, opts.seed ?? 1, rules);
+    return Object.assign({ key, name, rules, pageCount: menuPage, mismatches: bad }, summarise(games));
+  });
+  return { pageCount, mismatches, page: summarise(pageGames), results, menu };
 }
 
 const f1 = x => (x * 100).toFixed(1) + '%';
@@ -318,6 +330,13 @@ function markdown(rep) {
     `A draw needs eight ties in a row in one round (the bigger stack holds 26+ cards and a war uses at most 4), and a 1-round win needs seven, so the draw screen and the "1 round" wording are practically never seen.`, '');
   L.push(`## Variants, ${rep.results[0].games} model games each`, '');
   L.push(...head, ...rep.results.map(row), '');
+  L.push(`## Rule sets in the menu, ${rep.menu[0].games} model games each`, '');
+  L.push('| Rule set | War cards down | Pot order | You win | Draw | Stall | Rounds median / p90 / p99 / max | Page matches model |', '|---|---|---|---|---|---|---|---|');
+  for (const r of rep.menu)
+    L.push(`| ${r.name} | ${r.rules.down} | ${r.rules.potOrder} | ${f1(r.p1Share)} | ${f1(r.drawRate)} | ${f1(r.stallRate)} | ${r.rounds ? `${r.rounds.median} / ${r.rounds.p90} / ${r.rounds.p99} / ${r.rounds.max}` : '-'} | ${r.pageCount - r.mismatches.length} of ${r.pageCount} seeds |`);
+  const unfair = rep.menu.filter(r => Math.abs(r.p1Share - 0.5) > 0.03);
+  L.push('', unfair.length ? `Not fair (player share outside 50% ± 3 points): ${unfair.map(r => r.name).join(', ')}.` :
+    'Every set is fair: the player share is within 50% ± 3 points.', '');
   L.push('## Judge', '', 'Gates: never stalls, at most 1% draws, player share within 50% ± 3 points. Then a variant must beat the',
     'game as built by 20% on median length, p99 length, wars per 100 rounds or lead changes, and be 20% worse on none.', '');
   L.push('| Variant | Idea | Verdict | Why |', '|---|---|---|---|');
@@ -357,4 +376,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { AS_BUILT, PAGE_RULES, VARIANTS, playModel, playPage, checkModel, summarise, judge, run, markdown };
+module.exports = { MENU_SETS, AS_BUILT, PAGE_RULES, VARIANTS, playModel, playPage, checkModel, summarise, judge, run, markdown };

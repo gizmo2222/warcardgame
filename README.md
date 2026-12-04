@@ -15,6 +15,20 @@ Open `warcardgame.html` in any web browser.
 - The game ends when a player runs out of cards; the other player wins. If both run out in the same war, it is a draw.
 - Round limit: from round 500 on, the game ends after the first round that leaves the counts unequal, and the player with more cards wins.
 
+### Rule sets
+
+The **Rules** menu under the controls picks one of three sets:
+
+- **Standard**: the rules above. Won cards are shuffled under the winner's deck. You win 50.6% of games, median 202 rounds.
+- **One-down wars**: 1 card face down in a war instead of 3, and won cards go under the deck highest first. You win 49.4%, median 194 rounds.
+- **Low cards first**: 3 down as usual, and won cards go under the deck lowest first. You win 49.4%, median 168 rounds.
+
+Changing the set deals a new game. The choice lasts until the page is closed; it is not saved. The "Rules in use" list in the menu states the exact rules. Shares and lengths come from the simulator ([docs/BALANCE.md](docs/BALANCE.md)); regenerate them with:
+
+```powershell
+& .\tests\Invoke-Simulation.ps1 -OutFile .\docs\BALANCE.md
+```
+
 ### Card Values
 
 Cards rank from lowest to highest: 2 3 4 5 6 7 8 9 10 J Q K A
@@ -27,6 +41,7 @@ Cards rank from lowest to highest: 2 3 4 5 6 7 8 9 10 J Q K A
 | **Auto Play** | Play rounds automatically |
 | **Speed slider** | Adjust war and auto-play speed (1–10x) |
 | **New Game** | Shuffle and restart |
+| **Rules menu** | Pick a rule set (deals a new game) |
 
 ## Features
 

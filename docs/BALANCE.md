@@ -39,6 +39,16 @@ A draw needs eight ties in a row in one round (the bigger stack holds 26+ cards 
 | high-first-rank-stakes | 50.6% | 0.0% | 0.0% | 136 / 164 / 311 / 500 / 501 | 1.3 | 7.3 | 57.4% | 22.1% | 24.6% | 4.9 | 45.4% |
 | pot-low-first | 49.4% | 0.0% | 0.0% | 168 / 205 / 432 / 500 / 501 | 1.9 | 7.1 | 61.1% | 46.5% | 57.0% | 6.1 | 53.6% |
 
+## Rule sets in the menu, 5000 model games each
+
+| Rule set | War cards down | Pot order | You win | Draw | Stall | Rounds median / p90 / p99 / max | Page matches model |
+|---|---|---|---|---|---|---|---|
+| Standard | 3 | shuffle | 50.6% | 0.0% | 0.0% | 202 / 500 / 500 / 501 | 100 of 100 seeds |
+| One-down wars | 1 | highFirst | 49.4% | 0.0% | 0.0% | 194 / 454 / 500 / 501 | 100 of 100 seeds |
+| Low cards first | 3 | lowFirst | 49.4% | 0.0% | 0.0% | 168 / 432 / 500 / 501 | 100 of 100 seeds |
+
+Every set is fair: the player share is within 50% ± 3 points.
+
 ## Judge
 
 Gates: never stalls, at most 1% draws, player share within 50% ± 3 points. Then a variant must beat the
