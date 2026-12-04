@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQLES2wM3S2ZdO/jAvcPT1j9ElzkkyecKe9n6I0++oY='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i3ByYRh5WKYIPlY9e/TbgqvXtj3W04XYo6XkpJB9EOs='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -439,6 +439,12 @@
       letter-spacing: 1px;
     }
 
+    .speed-value {
+      color: #dcefc8;
+      font-size: 0.78rem;
+      min-width: 2.6em;         /* "10x" does not shift the row */
+    }
+
     input[type=range] {
       width: 80px;
       height: 28px;            /* taller hit area for touch (WCAG 2.5.8) */
@@ -561,6 +567,7 @@
     <button id="btn-auto">Auto Play</button>
     <label class="speed-label" for="speed-slider">Speed</label>
     <input type="range" id="speed-slider" min="1" max="10" value="5">
+    <output class="speed-value" id="speed-value" for="speed-slider">5x</output>
   </div>
 
   <p class="fair-note" id="fair-note">Fair play: both decks are shuffled at random, won cards are shuffled under the winner's deck, and the CPU makes no choices. You win about half the games.</p>
@@ -607,11 +614,13 @@
   let over = false;    // game has ended
   let auto = false;    // auto play is on
   let timer = null;    // the single pending timeout: next war battle or next auto round
+  let pending = null;  // what that timeout will run, so a speed change can re-arm it
   // From this round on, the first round to end with unequal counts ends the game: more cards wins
   const MAX_ROUNDS = 500;
 
   function schedule(fn, ms) {
     clearTimeout(timer);
+    pending = fn;
     timer = setTimeout(() => { timer = null; fn(); }, ms);
   }
 
@@ -779,6 +788,12 @@
     return Math.round(1200 / v);
   }
 
+  // The slider shows its value and acts at once: a pending war battle or auto round is re-armed
+  function changeSpeed() {
+    document.getElementById('speed-value').textContent = document.getElementById('speed-slider').value + 'x';
+    if (timer) schedule(pending, speedDelay());
+  }
+
   // capped: the round limit ended the game, not an empty deck
   function endGame(capped) {
     cancelTimer();
@@ -819,6 +834,7 @@
   document.getElementById('btn-new').addEventListener('click', newGame);
   document.getElementById('btn-auto').addEventListener('click', toggleAuto);
   document.getElementById('btn-again').addEventListener('click', newGame);
+  document.getElementById('speed-slider').addEventListener('input', changeSpeed);
   // Play Again is the dialog's only control, so Tab stays on it. An Enter held down on Flip keeps
   // repeating after focus moves here; ignore the repeats so the result is not dismissed unseen.
   document.getElementById('game-over').addEventListener('keydown', e => {
@@ -828,6 +844,7 @@
 
   // ── Init ─────────────────────────────────────────────────────────────────────
   newGame();
+  changeSpeed();   // a reload can restore the slider's last value; show it
 </script>
 </body>
 </html>

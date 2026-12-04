@@ -39,7 +39,7 @@ helpers to set decks (`setDecks`), click, press keys, run the pending timeout (`
 | `paths.test.js` | Every branch: short-handed wars, draws, auto play, keys, dialog |
 | `regressions.test.js` | One test per fixed bug (P2-1: held Enter on Flip) |
 | `ui.test.js` | Live region off during Auto Play, round copy |
-| `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners |
+| `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners plus the speed slider's input |
 | `csp-hash.test.js` | The CSP hash tool (`csp-hash.js`) on scratch pages |
 | `mutate.test.js` | The mutation tool itself, and stale keys in `mutants-equivalent.txt` |
 | `simulate.test.js` | The balance model plays every seed like the page; as-built fairness; the judge and CLI |
