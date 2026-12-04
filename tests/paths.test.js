@@ -306,7 +306,7 @@ test('New Game clears a war pile left on the table', () => {
   assert.equal(g.el['war-pile'].children.length, 0);
 });
 
-// B1: the round limit. From round MAX_ROUNDS (500) on, a round that ends with unequal counts ends the game.
+// B1: the round limit. From round RULES.maxRounds (500) on, a round that ends with unequal counts ends the game.
 const reason = g => g.el['go-reason'].textContent;
 const atRound = (g, r) => g.run(`round = ${r}`);
 

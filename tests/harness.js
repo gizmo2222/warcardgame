@@ -125,7 +125,8 @@ function seeded(seed) {
   };
 }
 
-// Load a fresh game. opts.seed seeds Math.random before the script's own newGame() runs.
+// Load a fresh game. opts.seed seeds Math.random before the script's own newGame() runs; opts.rules
+// (fields of the page's RULES) applies before a second deal from the same seed.
 function loadGame(opts = {}) {
   const html = fs.readFileSync(opts.htmlPath || HTML_PATH, 'utf8');
   const { padded } = extractScript(html);
@@ -142,6 +143,15 @@ function loadGame(opts = {}) {
     vm.runInContext('Math.random = __rand;', ctx);
   }
   new vm.Script(padded, { filename: opts.htmlPath || HTML_PATH }).runInContext(ctx);
+  // opts.rules overrides fields of the page's RULES, then deals again from the same seed
+  if (opts.rules) {
+    ctx.__rules = opts.rules;
+    if (opts.seed !== undefined) {
+      ctx.__rand = seeded(opts.seed);
+      vm.runInContext('Math.random = __rand;', ctx);
+    }
+    vm.runInContext('Object.assign(RULES, __rules); newGame();', ctx);
+  }
 
   const run = src => vm.runInContext(src, ctx);
   const game = {

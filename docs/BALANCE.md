@@ -27,7 +27,7 @@ A draw needs eight ties in a row in one round (the bigger stack holds 26+ cards 
 | war-2-down | 50.6% | 0.0% | 0.0% | 269 / 290 / 500 / 500 / 501 | 2.1 | 6.3 | 59.5% | 26.9% | 5.6% | 7.4 | 49.6% |
 | rank-stakes | 49.2% | 0.0% | 0.0% | 251 / 277 / 500 / 500 / 501 | 2.1 | 6.3 | 60.4% | 31.5% | 15.0% | 7.1 | 49.9% |
 | ace-upset | 50.6% | 0.0% | 0.0% | 201 / 238 / 500 / 500 / 501 | 2.1 | 6.3 | 54.0% | 42.1% | 49.9% | 6.6 | 49.3% |
-| pot-played-order | 52.5% | 0.0% | 5.5% | 465 / 367 / 500 / 501 / 501 | 2.1 | 3.9 | 43.4% | 34.2% | 40.0% | 5.1 | 44.3% |
+| pot-played-order | 55.1% | 0.0% | 0.0% | 500 / 374 / 500 / 501 / 501 | 2.1 | 3.7 | 43.4% | 34.2% | 40.0% | 5.1 | 44.3% |
 | pot-high-first | 49.1% | 0.0% | 0.0% | 123 / 148 / 280 / 500 / 501 | 1.2 | 7.1 | 51.8% | 29.4% | 49.5% | 4.7 | 46.4% |
 | short-war-forfeit | 50.3% | 0.0% | 0.0% | 180 / 221 / 492 / 500 / 501 | 2.1 | 6.3 | 49.7% | 41.7% | 46.3% | 6.4 | 46.2% |
 | both-out-return | 50.6% | 0.0% | 0.0% | 202 / 242 / 500 / 500 / 501 | 2.1 | 6.3 | 53.7% | 41.7% | 50.0% | 6.7 | 48.8% |
@@ -51,7 +51,7 @@ game as built by 20% on median length, p99 length, wars per 100 rounds or lead c
 | war-2-down | Two face-down cards per war. | reject | no clear gain over the game as built |
 | rank-stakes | Low ties (2-5) lay 1, middle (6-9) lay 2, high (10-A) lay 3: the stakes rise with the tie. | reject | no clear gain over the game as built |
 | ace-upset | A 2 beats an Ace (a common house rule). | reject | no clear gain over the game as built |
-| pot-played-order | The pot goes under the winner in the order played, unshuffled. | reject | can stall (5.5% of games never end) |
+| pot-played-order | The pot goes under the winner in the order played, unshuffled. | reject | unfair (player wins 55.1%) |
 | pot-high-first | The pot goes under the winner sorted high to low. | reject | better median length, but worse lead changes |
 | short-war-forfeit | A player without cards for a full war loses the game. | reject | no clear gain over the game as built |
 | both-out-return | Both out in one war: each takes back their own cards and play goes on, so no draws. | reject | no clear gain over the game as built |
@@ -59,7 +59,7 @@ game as built by 20% on median length, p99 length, wars per 100 rounds or lead c
 | cap-300 | Sudden death: after round 300 the player with more cards wins; level counts draw. | reject | too many draws (2.0%) |
 | cap-500 | Sudden death after round 500; level counts draw. | reject | no clear gain over the game as built |
 | cap-300-overtime | The round limit as built, but at round 300. | keep | better long tail (p99) |
-| high-first-1-down | Pot sorted high to low under the winner, one face-down card per war. | keep | better wars per 100 rounds; caveat: a fixed pot order can loop forever (no loop in 5000 games here, but pot-played-order looped in many) |
+| high-first-1-down | Pot sorted high to low under the winner, one face-down card per war. | keep | better wars per 100 rounds; caveat: a fixed pot order can loop forever without the round limit (pot-played-order does in classic play); the limit ends those games, and overtime looped in none of 5000 games here |
 | high-first-rank-stakes | Pot sorted high to low, face-down count rises with the tied rank. | reject | better median length, but worse lead changes |
 | pot-low-first | The pot goes under the winner sorted low to high. | reject | no clear gain over the game as built |
 
