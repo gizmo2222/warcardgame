@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gyxqN7UXohLGiyF9FibTTerHyeqFe4dZxhd94T7ju7k='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2wok+0X+ANsE6BL114ehS8Lq5QdIUSe0y6zhklCTdro='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -458,6 +458,33 @@
       cursor: not-allowed;
     }
 
+    /* Rules menu (B5b): one select, closed by default so Flip stays on screen */
+    .rules-menu {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #e6dfc2;
+      max-width: 100%;
+    }
+    .rules-menu summary {
+      display: inline-block;
+      cursor: pointer;
+      padding: 6px 4px;
+    }
+    .rules-menu summary:focus-visible, .rules-menu select:focus-visible {
+      outline: 3px solid #f5d76e;
+      outline-offset: 2px;
+    }
+    .rules-menu select {
+      font: inherit;
+      color: #f0f8e8;
+      background: #2e5a28;
+      border: 1px solid #4a7a3a;
+      border-radius: 6px;
+      padding: 4px 8px;
+      max-width: 100%;
+    }
+    .rules-hint { margin: 4px 0 0; font-size: 0.75rem; }
+
     /* One plain line on fairness (backlog B10) */
     .fair-note {
       text-align: center;
@@ -505,6 +532,8 @@
       h1 { font-size: 1.3rem; margin-bottom: 0; }
       .player-zone { gap: 8px; }
       .fair-note { font-size: 0.7rem; max-width: none; }
+      .rules-menu { font-size: 0.75rem; }
+      .rules-menu summary { padding: 2px 4px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -572,6 +601,17 @@
     <output class="speed-value" id="speed-value" for="speed-slider">5x</output>
   </div>
 
+  <details class="rules-menu" id="rules-menu">
+    <summary>Rules: <span id="rules-name">Standard</span></summary>
+    <label for="rules-select">Rule set</label>
+    <select id="rules-select">
+      <option value="standard">Standard</option>
+      <option value="one-down">One-down wars</option>
+      <option value="low-first">Low cards first</option>
+    </select>
+    <p class="rules-hint">Changing the rules starts a new game.</p>
+  </details>
+
   <p class="fair-note" id="fair-note">Fair play: both decks are shuffled at random, won cards are shuffled under the winner's deck, and the CPU makes no choices. You win about half the games.</p>
 
   <!-- Game over overlay (hidden) -->
@@ -624,6 +664,14 @@
   //   maxRounds: from this round on, a round that ends with unequal counts ends the game, more cards wins
   //     (0: no limit); without overtime the first round from then on ends it, level counts draw
   const RULES = { down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true };
+  // The rule sets the menu offers (B5b); each carries every RULES key plus its menu name.
+  const RULE_SETS = {
+    standard: { name: 'Standard', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true },
+    'one-down': { name: 'One-down wars', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true },
+    'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true }
+  };
+  const POT_TEXT = { shuffle: 'shuffled under the winner\'s deck', highFirst: 'put under the winner\'s deck highest first',
+    lowFirst: 'put under the winner\'s deck lowest first' };
   // This game's stats, shown at game over and kept in memory only (B11): every tie is a war
   let wars = 0, longestChain = 0, biggestPot = 0, chain = 0;
 
@@ -655,6 +703,17 @@
     updateCounts();
     updateButtons();
     setMessage('Press <em>Flip</em> to deal!');
+  }
+
+  // Menu pick: copy the set into RULES, show its name and fair note, deal a new game. newGame leaves
+  // RULES alone, so the set survives New Game and Play Again (memory only: no storage, no URL).
+  function changeRules() {
+    const set = RULE_SETS[document.getElementById('rules-select').value];
+    for (const k of Object.keys(RULES)) RULES[k] = set[k];
+    document.getElementById('rules-name').textContent = set.name;
+    document.getElementById('fair-note').textContent = 'Fair play: both decks are shuffled at random, won cards are ' +
+      POT_TEXT[RULES.potOrder] + ', and the CPU makes no choices. You win about half the games.';
+    newGame();
   }
 
   function updateButtons() {
@@ -861,6 +920,7 @@
   document.getElementById('btn-auto').addEventListener('click', toggleAuto);
   document.getElementById('btn-again').addEventListener('click', newGame);
   document.getElementById('speed-slider').addEventListener('input', changeSpeed);
+  document.getElementById('rules-select').addEventListener('change', changeRules);
   // Play Again is the dialog's only control, so Tab stays on it. An Enter held down on Flip keeps
   // repeating after focus moves here; ignore the repeats so the result is not dismissed unseen.
   document.getElementById('game-over').addEventListener('keydown', e => {
@@ -869,7 +929,7 @@
   });
 
   // ── Init ─────────────────────────────────────────────────────────────────────
-  newGame();
+  changeRules();   // a reload can restore the select; apply it, then deal
   changeSpeed();   // a reload can restore the slider's last value; show it
 </script>
 </body>

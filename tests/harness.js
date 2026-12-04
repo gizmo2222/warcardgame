@@ -80,17 +80,18 @@ class FakeElement {
 const IDS = ['table', 'p1-count', 'p2-count', 'round-num', 'war-count', 'p1-stack', 'p2-stack', 'p1-stack-label',
   'p2-stack-label', 'p1-card-slot', 'p2-card-slot', 'war-pile', 'message', 'btn-flip', 'btn-new',
   'btn-auto', 'speed-slider', 'speed-value', 'game-over', 'go-title', 'go-subtitle', 'go-rounds', 'go-rounds-word',
-  'go-reason', 'go-stats', 'btn-again'];
+  'go-reason', 'go-stats', 'btn-again', 'rules-menu', 'rules-name', 'rules-select', 'fair-note'];
 
 function makeDocument() {
   const doc = { activeElement: null };
   const byId = {};
   for (const id of IDS) byId[id] = new FakeElement(doc, id, id.startsWith('btn-') ? 'button' : 'div');
   byId['speed-slider'].value = '5';
+  byId['rules-select'].value = 'standard';
   byId['game-over'].style.display = 'none';
   byId['btn-again'].parent = byId['game-over'];
   byId.table.children = [new FakeElement(doc, 'scores'), new FakeElement(doc, 'play-area'),
-    new FakeElement(doc, 'controls'), new FakeElement(doc, 'auto-row'), byId['game-over']];
+    new FakeElement(doc, 'controls'), new FakeElement(doc, 'auto-row'), byId['rules-menu'], byId['game-over']];
   doc.activeElement = null;
   doc.getElementById = id => byId[id] || null;
   doc.createElement = tag => new FakeElement(doc, '', tag);
@@ -173,6 +174,8 @@ function loadGame(opts = {}) {
     total() { return run('p1.length + p2.length'); },
     // A click as a browser does it: nothing happens on a disabled button.
     click(id) { const e = byId[id]; if (!e.disabled) e.dispatch('click'); },
+    // Pick a rule set in the menu as a browser does: set the select's value, then fire 'change'.
+    pickRules(key) { byId['rules-select'].value = key; byId['rules-select'].dispatch('change'); },
     key(id, key, extra = {}) { return byId[id].dispatch('keydown', Object.assign({ key }, extra)); },
     // Enter on a focused button as Chromium does it: each keydown, key-repeats included, clicks the
     // button unless a keydown listener calls preventDefault().
