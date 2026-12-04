@@ -13,7 +13,7 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 | 7 | Simulation or game balance | done | overhaul/phase-7 |
 | 8 | Research | skipped | (run /research when Nick asks) |
 | 9 | Wrap-up | done | overhaul/phase-9 |
-| 10 | Land | todo | |
+| 10 | Land | done | main (merge 29cc277) |
 
 ## Which phases apply
 
@@ -118,8 +118,9 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 
 ## Deploy steps
 
-None. The game is a static file and the repo has no deploy config; a deploy is copying `warcardgame.html` and
-`index.html` to wherever it is hosted. /land must ask Nick where that is.
+GitHub Pages serves the repo from `main` at the root (https://gizmo2222.github.io/warcardgame/, legacy build).
+Pushing `main` is the deploy: `git push origin main`, then wait for the Pages build
+(`gh api repos/gizmo2222/warcardgame/pages/builds/latest`) and open the live page. There is no deploy config to keep.
 
 ## Phase log
 
@@ -148,3 +149,31 @@ None. The game is a static file and the repo has no deploy config; a deploy is c
 - Phase 9 (wrap-up): refreshed CLAUDE.md (test-file table, browser checks incl. the built-in browser and console globals,
   docs table, game-end rule, open decisions P7-4/P7-7) and wrote docs/overhaul-summary.md (per phase, what was left, top ten).
   No code change; 64 tests pass, 100/100 coverage, mutation 100%, doc map clean. For /land: merge overhaul/phase-9 (it holds 1-9).
+
+- Phase 10 (land): Nick chose to merge as is and leave every open item for /backlog. Suite green on phase-9 and on
+  main (64 tests, doc map clean). `main` had not moved; merged overhaul/phase-9 with `--no-ff` (29cc277), deleted the
+  local phase branches 1-7 and 9 (none were pushed; no worktrees or worker branches existed), pushed `main`
+  (a7c6be9..29cc277). Pages built 29cc277; smoke check on the live site: index redirects, CSP meta present, a
+  round plays with the new "takes 2 cards" copy, no console errors.
+
+## Deferred
+
+Nick left these for /backlog on 2026-12-04. Line numbers are in `warcardgame.html` unless named; see
+docs/overhaul-findings.md for the full rows and docs/overhaul-summary.md for the top-ten list.
+
+- **P7-4 Round cap with overtime** (rule change, :703). Stop at round 500, then play on while level. It cuts the
+  long tail (p99 about 1060 rounds, the longest 2667) with no draws. Touches `battle`/`finishRound`; mirror it in
+  `tests\simulate.js` (the model-vs-page test fails otherwise) and regenerate docs/BALANCE.md.
+- **P7-7 Rules menu** (`tests/simulate.js:227`). Offer the three variants that passed the judge: `cap-500-overtime`,
+  `high-first-1-down` and `pot-low-first`. Needs markup, a setting that survives New Game, and the variants wired
+  through the same model. This is the larger change, and design comes first.
+- **CSP hash.** Swap `script-src 'unsafe-inline'` for a sha256 hash, with a node test that recomputes the hash from
+  the page so a stale hash fails the suite (the P4-2 trade-off).
+- **Scripted browser checks.** A Playwright pass at 320, 375x812, 812x375, 768x1024 and desktop. Layout, focus
+  and animation are still checked by hand.
+- **Speed slider** (P2-4, P6-10, declined as low-value but in the top ten). Make it act at once and show its value.
+  Both need an `input` listener, so `tests\security.test.js` must allow that one listener.
+- **Draw-screen reason** (P6-12) and a **"cards at stake" war-pile label** (P6-9). Optional copy polish.
+- **Research** (phase 8 skipped). Run `/research` before features such as stats or saved settings. Saving anything
+  means relaxing the "no storage" guard on purpose.
+- Declined and staying declined unless Nick reopens them: P5-2, P5-3, P5-9, P6-11, P7-2, P7-6.
