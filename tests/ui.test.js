@@ -169,3 +169,49 @@ test('B11: New Game starts the stats again', () => {
   g.click('btn-flip');
   assert.equal(stats(g), 'Wars: 0. Longest war chain: 0. Biggest pot: 2 cards.');
 });
+
+// ---- B12: Rules in use, inside the rules menu ----
+const rulesText = g => [...g.el['rules-text'].innerHTML.matchAll(/<li>([^<]*)<\/li>/g)].map(m => m[1]);
+
+test('B12: the Standard rules are stated in full', () => {
+  assert.deepEqual(rulesText(loadGame({ seed: 71 })), [
+    'Each player gets 26 cards. Both flip their top card, and the higher card takes both.',
+    'A tie starts a war: each lays up to 3 cards face down, always keeping one to flip, then flips again. Wars can chain.',
+    'A player with no card left to flip loses the war.',
+    "Won cards are shuffled under the winner's deck.",
+    'A player whose deck runs out loses; both out at once is a draw.',
+    'Round limit: from round 500 on, the first round that leaves the counts unequal ends the game, and more cards wins.',
+  ]);
+});
+
+test('B12: the text follows the chosen set and survives New Game', () => {
+  const g = loadGame({ seed: 72 });
+  g.pickRules('one-down');
+  let t = rulesText(g);
+  assert.equal(t[1], 'A tie starts a war: each lays up to 1 card face down, always keeping one to flip, then flips again. Wars can chain.');
+  assert.equal(t[3], "Won cards are put under the winner's deck highest first.");
+  g.click('btn-new');
+  assert.deepEqual(rulesText(g), t);
+  g.pickRules('low-first');
+  t = rulesText(g);
+  assert.match(t[1], /up to 3 cards face down/);
+  assert.equal(t[3], "Won cards are put under the winner's deck lowest first.");
+  g.pickRules('standard');
+  assert.deepEqual(rulesText(g), rulesText(loadGame({ seed: 73 })));
+});
+
+test('B12: the round-limit line states every limit RULES can express', () => {
+  const last = rules => rulesText(loadGame({ seed: 74, rules })).at(-1);
+  assert.equal(last({ maxRounds: 0 }), 'No round limit: play until a deck runs out.');
+  assert.equal(last({ maxRounds: 300, overtime: false }), 'Round limit: the game ends after round 300; more cards wins, and level counts draw.');
+  assert.equal(last({ maxRounds: 300 }), 'Round limit: from round 300 on, the first round that leaves the counts unequal ends the game, and more cards wins.');
+});
+
+test('B12: the rules list sits inside the rules menu, labelled "Rules in use"', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'warcardgame.html'), 'utf8');
+  const menu = /<details class="rules-menu" id="rules-menu">([\s\S]*?)<\/details>/.exec(page)[1];
+  assert.match(menu, /<p class="rules-head" id="rules-head">Rules in use<\/p>/);
+  assert.match(menu, /<ul class="rules-text" id="rules-text" aria-labelledby="rules-head"><\/ul>/);
+});
