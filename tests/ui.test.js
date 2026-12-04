@@ -230,3 +230,38 @@ test('B16: one footer line under the table says free, no ads, no sign-up and cla
   assert.ok(at > page.indexOf('id="game-over"'), 'after the table and its dialog');
   assert.ok(at < page.indexOf('<script>'), 'markup, not written by the script');
 });
+
+// B17: the 0.25 s deal animation follows the speed slider
+const dealOf = g => g.el.table.style['--deal'];
+
+test('B17: the deal time is set from the start and follows the slider', () => {
+  const g = loadGame({ seed: 68 });
+  assert.equal(dealOf(g), '120ms', '5x at load');
+  const want = { 1: 250, 2: 250, 3: 200, 4: 150, 5: 120, 6: 100, 7: 86, 8: 75, 9: 67, 10: 60 };
+  for (const [v, ms] of Object.entries(want)) {
+    slide(g, v);
+    assert.equal(dealOf(g), ms + 'ms', `deal time at ${v}x`);
+  }
+});
+
+test('B17: at every speed the deal ends before the next auto round is due', () => {
+  const g = loadGame({ seed: 69 });
+  g.setDecks(['K', '2', '2'], ['5', '3', '3']);
+  g.click('btn-auto');
+  for (let v = 1; v <= 10; v++) {
+    slide(g, v);
+    const deal = parseInt(dealOf(g), 10);
+    assert.ok(deal > 0 && deal <= 250, `${deal}ms is within 0.25 s`);
+    assert.ok(deal * 2 <= waits(g)[0] + 1, `at ${v}x the deal (${deal}ms) takes at most half the wait (${waits(g)[0]}ms)`);
+  }
+});
+
+test('B17: the card animation reads --deal, falls back to 0.25 s, and reduced motion still turns it off', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'warcardgame.html'), 'utf8');
+  const card = /\n    \.card \{([\s\S]*?)\n    \}/.exec(page)[1];
+  assert.match(card, /animation: deal var\(--deal, 0\.25s\) ease-out;/);
+  assert.equal(page.match(/animation: deal /g).length, 1, 'one deal animation rule');
+  assert.match(page, /prefers-reduced-motion: reduce\) \{\s*\.card, \.message-bar \.war-text \{ animation: none; \}/);
+});

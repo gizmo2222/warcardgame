@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3vVlQJi5GSBbVCIqoJR7Wy8ngMZXFLUVmjnoL1LsOEY='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wdu6yZagacVqLPWHChnDvaLbUj0HTdTB5DEwIP6cJok='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -202,7 +202,7 @@
       font-family: 'Georgia', serif;
       position: relative;
       transition: transform 0.3s ease, box-shadow 0.3s ease;
-      animation: deal 0.25s ease-out;
+      animation: deal var(--deal, 0.25s) ease-out; /* --deal follows the speed slider (B17) */
     }
 
     /* Uses translate/opacity (not transform) so it doesn't fight the winner-glow transition */
@@ -910,9 +910,16 @@
     return Math.round(1200 / v);
   }
 
-  // The slider shows its value and acts at once: a pending war battle or auto round is re-armed
+  // The deal animation takes half the wait, at most 0.25 s, so it ends before the next auto round
+  function dealMs() {
+    return Math.min(250, Math.round(speedDelay() / 2));
+  }
+
+  // The slider shows its value and acts at once: the deal animation follows it, and a pending war
+  // battle or auto round is re-armed
   function changeSpeed() {
     document.getElementById('speed-value').textContent = document.getElementById('speed-slider').value + 'x';
+    document.getElementById('table').style.setProperty('--deal', dealMs() + 'ms');
     if (timer) schedule(pending, speedDelay());
   }
 

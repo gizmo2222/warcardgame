@@ -50,12 +50,13 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | rules | warcardgame.html | `orderPot` | 889-893 | How a won pot goes under the winner: shuffled, or sorted by `RULES.potOrder` (B5a) |
 | rules | warcardgame.html | `finishRound` | 875-886 | Ends a round; ends the game on an empty deck or at the round limit (`RULES.maxRounds`, `RULES.overtime`), else schedules the next auto round |
 | rules | warcardgame.html | `speedDelay` | 908-911 | Delay from the speed slider (1200 ms / speed) |
-| rules | warcardgame.html | `changeSpeed` | 914-917 | Shows the slider value and re-arms the pending timeout at the new speed (B3) |
+| rules | warcardgame.html | `dealMs` | 914-916 | Deal animation length: half the speed delay, at most 250 ms (B17) |
+| rules | warcardgame.html | `changeSpeed` | 920-924 | Shows the slider value, sets the deal time `--deal` on `#table` (B17) and re-arms the pending timeout at the new speed (B3) |
 | rules | warcardgame.html | `endGame` | 901-914 | Win, lose or draw title; the round-limit line when the cap ended it; the stats line (B11) |
-| ui | warcardgame.html | `showGameOver` | 932-940 | Opens or closes the dialog, inert table, focus moves |
-| rules | warcardgame.html | `toggleAuto` | 947-954 | Auto play on and off, also mid-war |
-| events | warcardgame.html | `addEventListener` | 957-968 | Button handlers, the speed slider's `input` (B3) and the dialog's Tab trap |
-| tests | tests/harness.js | `loadGame` | 131-198 | Runs the page script in vm with a fake DOM and clock; test helpers |
+| ui | warcardgame.html | `showGameOver` | 939-947 | Opens or closes the dialog, inert table, focus moves |
+| rules | warcardgame.html | `toggleAuto` | 954-961 | Auto play on and off, also mid-war |
+| events | warcardgame.html | `addEventListener` | 964-975 | Button handlers, the speed slider's `input` (B3) and the dialog's Tab trap |
+| tests | tests/harness.js | `loadGame` | 132-199 | Runs the page script in vm with a fake DOM and clock; test helpers |
 | tests | tests/mutate.js | `codeMask` | 41-67 | Marks the script's real code, skipping comments, strings and template text |
 | tests | tests/mutate.js | `makeMutants` | 87-127 | Builds every one-token mutant of the inline script and its equivalents-file key |
 | tests | tests/mutate.js | `isInside` | 150-154 | Guard that keeps `--out` and `--report` out of the repo |
