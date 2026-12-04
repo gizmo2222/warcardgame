@@ -215,3 +215,18 @@ test('B12: the rules list sits inside the rules menu, labelled "Rules in use"', 
   assert.match(menu, /<p class="rules-head" id="rules-head">Rules in use<\/p>/);
   assert.match(menu, /<ul class="rules-text" id="rules-text" aria-labelledby="rules-head"><\/ul>/);
 });
+
+test('B16: one footer line under the table says free, no ads, no sign-up and claims nothing else', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'warcardgame.html'), 'utf8');
+  const footers = [...page.matchAll(/<footer class="site-footer">([^<]*)<\/footer>/g)];
+  assert.equal(footers.length, 1, 'exactly one footer');
+  assert.equal(page.match(/<footer/g).length, 1, 'no other footer element');
+  assert.equal(footers[0][1], 'Free, no ads, no sign-up.');
+  // "Nothing saved" was not confirmed in research, so the line must not say it.
+  assert.doesNotMatch(footers[0][1], /saved|stor|track|privacy/i);
+  const at = footers[0].index;
+  assert.ok(at > page.indexOf('id="game-over"'), 'after the table and its dialog');
+  assert.ok(at < page.indexOf('<script>'), 'markup, not written by the script');
+});
