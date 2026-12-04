@@ -79,7 +79,7 @@ class FakeElement {
 // Ids the script touches. 'table' gets a few children so showGameOver can mark them inert.
 const IDS = ['table', 'p1-count', 'p2-count', 'round-num', 'p1-stack', 'p2-stack', 'p1-stack-label',
   'p2-stack-label', 'p1-card-slot', 'p2-card-slot', 'war-pile', 'message', 'btn-flip', 'btn-new',
-  'btn-auto', 'speed-slider', 'game-over', 'go-title', 'go-subtitle', 'go-rounds', 'go-rounds-word',
+  'btn-auto', 'speed-slider', 'speed-value', 'game-over', 'go-title', 'go-subtitle', 'go-rounds', 'go-rounds-word',
   'go-reason', 'btn-again'];
 
 function makeDocument() {

@@ -69,3 +69,43 @@ test('B10: one plain fairness line sits on the table, outside the dialog and the
   assert.ok(at > page.indexOf('id="speed-slider"'), 'below the controls');
   assert.ok(at < page.indexOf('id="game-over"'), 'not inside the game-over dialog');
 });
+
+// B3: the speed slider shows its value and acts at once
+const slide = (g, v) => { g.el['speed-slider'].value = String(v); g.el['speed-slider'].dispatch('input'); };
+const waits = g => [...g.timers.pending.values()].map(t => t.ms);
+
+test('B3: the speed value shows from the start and follows the slider', () => {
+  const g = loadGame({ seed: 66 });
+  assert.equal(g.el['speed-value'].textContent, '5x');
+  slide(g, 10);
+  assert.equal(g.el['speed-value'].textContent, '10x');
+  slide(g, 1);
+  assert.equal(g.el['speed-value'].textContent, '1x');
+  assert.deepEqual(waits(g), [], 'nothing pending, nothing armed');
+  assert.equal(g.state.timer, null);
+});
+
+test('B3: a speed change re-arms the pending auto round at the new speed', () => {
+  const g = loadGame({ seed: 67 });
+  g.setDecks(['K', '2', '2'], ['5', '3', '3']);
+  g.click('btn-auto');
+  assert.deepEqual(waits(g), [240]);
+  slide(g, 10);
+  assert.deepEqual(waits(g), [120], 'one timeout, re-armed');
+  const before = g.state.round;
+  g.tick();
+  assert.equal(g.state.round, before + 1, 'the re-armed timeout still plays the next round');
+});
+
+test('B3: a speed change re-arms a war battle waiting on the table', () => {
+  const g = loadGame({ seed: 68 });
+  g.setDecks(['7', '2', '2', '2', 'A', '3'], ['7♥', '3', '3', '3', 'K', '4']);
+  g.click('btn-flip');
+  assert.equal(g.state.busy, true);
+  assert.deepEqual(waits(g), [240]);
+  slide(g, 2);
+  assert.deepEqual(waits(g), [600]);
+  g.tick();
+  assert.equal(g.state.busy, false);
+  assert.equal(g.p1.length, 11, 'the war resolves for the player: the pot of 10 plus a card left');
+});
