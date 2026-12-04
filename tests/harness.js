@@ -186,4 +186,4 @@ function loadGame(opts = {}) {
   return game;
 }
 
-module.exports = { loadGame, extractScript, seeded, HTML_PATH };
+module.exports = { loadGame, HTML_PATH };

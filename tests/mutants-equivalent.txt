@@ -10,7 +10,5 @@ comparison > -> >= | for (let i = arr.length - 1; i > 0; i--) { | after: functio
 # '>' after '!==' or a draw check, so '>=' never sees equal values:
 comparison > -> >= | const youWin = c1.val > c2.val; | after: if (c1.val !== c2.val) {
 comparison > -> >= | const title = p1.length === p2.length ? "IT'S A DRAW" : p1.length > p2.length ? 'YOU WIN!' : 'CPU WINS!'; | after: updateButtons();
-# Redundant: battle() and finishRound() update the counts again before anything renders; endGame() leaves the buttons as updateButtons() would:
-statement updateCounts(); ->  | updateCounts(); | after: clearWarPile(); | #2
-statement updateCounts(); ->  | updateCounts(); | after: document.getElementById('p2-card-slot').innerHTML = cardHTML(c2);
+# Redundant: endGame() leaves the buttons as updateButtons() would:
 statement return; ->  | return; | after: endGame();

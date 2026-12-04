@@ -279,6 +279,11 @@
       border: 1px solid #5c6bc0;
       box-shadow: 1px 1px 3px rgba(0,0,0,0.3);
     }
+    .war-more {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.65rem;
+      align-self: center;
+    }
 
     /* Message */
     .message-bar {
@@ -664,7 +669,7 @@
     }
     if (count > 12) {
       const d = document.createElement('div');
-      d.style.cssText = 'color:rgba(255,255,255,0.85);font-size:0.65rem;align-self:center;';
+      d.className = 'war-more';
       d.textContent = `+${count - 12}`;
       pile.appendChild(d);
     }
@@ -676,7 +681,6 @@
     busy = true;
     round++;
     clearWarPile();
-    updateCounts();
     updateButtons();
     battle([]);   // pot: cards up for grabs this round (grows with each WAR)
   }
@@ -688,7 +692,7 @@
 
     document.getElementById('p1-card-slot').innerHTML = cardHTML(c1);
     document.getElementById('p2-card-slot').innerHTML = cardHTML(c2);
-    updateCounts();
+    // Counts update once the round settles: finishRound() or the war branch below
     // Screen readers hear which cards were played along with the result
     const played = `<span class="sr-only">You: ${cardName(c1)}. CPU: ${cardName(c2)}. </span>`;
 
@@ -736,7 +740,7 @@
   }
 
   function speedDelay() {
-    const v = parseInt(document.getElementById('speed-slider').value);
+    const v = Number(document.getElementById('speed-slider').value);
     return Math.round(1200 / v);
   }
 

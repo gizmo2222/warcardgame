@@ -8,7 +8,7 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
 | 2 | Bug hunt | done | overhaul/phase-2 |
 | 3 | Tests | done | overhaul/phase-3 |
 | 4 | Security | done | overhaul/phase-4 |
-| 5 | Clean-up | todo | |
+| 5 | Clean-up | done | overhaul/phase-5 |
 | 6 | UI | todo | |
 | 7 | Simulation or game balance | todo | |
 | 8 | Research | todo | |
@@ -67,6 +67,10 @@ Round 1, branch prefix overhaul/phase-. Base branch: `main`. Each phase branches
   skeptic tried to disprove every verdict (it corrected P4-4 and found P4-7). No file-changing workers.
 - Phase 4: the CSP keeps `script-src 'unsafe-inline'` rather than a sha256 hash: a stale hash silently kills the
   page in the browser while every node test still passes. It still blocks every outside load.
+- Phase 5: the code is one 245-line script plus two test tools, so I did the review myself with scripted checks
+  (CSS classes and ids used nowhere, harness exports used nowhere); no workers. There are no dependencies to update.
+- Phase 5: of P3-1's redundant code I removed only the two `updateCounts()` calls; `return;` and the initial
+  `let` values stay because they make intent and types plain (P5-2, P5-3).
 
 ## Notes for later phases
 
@@ -107,3 +111,7 @@ None yet. The game is a static file; there is no deploy config in the repo.
 - Phase 4 (security): no exploitable path in the game: it reads no outside input, so the innerHTML sinks only
   get constants (P4-1, 3, 5, 6 refuted). Fixed: a meta CSP on both pages (P4-2, checked in Chromium), mutate.js
   writing into the repo via a `..x` folder or `--report` (P4-4), a name in the state doc (P4-7). 51 tests, mutation 100%.
+- Phase 5 (clean-up): no dead CSS, ids or dependencies. Removed two redundant `updateCounts()` calls (P5-1), `parseInt`
+  -> `Number` (P5-4), the "+N" label's inline style -> `.war-more` CSS (P5-5, checked in the browser), unused harness
+  exports (P5-6); fixed README's end rule (P5-7) and four wrong doc-map ranges (P5-8). 51 tests, 100/100 coverage, mutation 100% (145 mutants, 8 equivalent).
+- For phase 6: the Playwright MCP did not connect in phase 5; the desktop app's built-in browser previewed the file and ran `showWarPile` fine.

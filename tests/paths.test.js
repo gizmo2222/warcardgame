@@ -272,8 +272,8 @@ test('a stack shows while it holds one card and hides only when it is empty', ()
 test('exactly 13 face-down cards show 12 backs and "+1"', () => {
   const g = loadGame({ seed: 43 });
   const kids = g.run(`(() => { showWarPile(13); return document.getElementById('war-pile').children
-    .map(c => c.className || c.textContent).join(','); })()`);
-  assert.equal(kids, Array(12).fill('war-card-back').concat('+1').join(','));
+    .map(c => c.className + (c.textContent ? ':' + c.textContent : '')).join(','); })()`);
+  assert.equal(kids, Array(12).fill('war-card-back').concat('war-more:+1').join(','));
 });
 
 test('a short-handed CPU keeps one card to flip in a war', () => {
