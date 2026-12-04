@@ -99,6 +99,7 @@ Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check th
 | [docs/overhaul-findings.md](docs/overhaul-findings.md) | Every overhaul finding with its status |
 | [docs/overhaul-state.md](docs/overhaul-state.md) | Overhaul ledger: phases, choices made, deploy steps |
 | [docs/SWEEP-2026-11.md](docs/SWEEP-2026-11.md) | Earlier manual browser sweep and design suggestions |
+| [docs/research.md](docs/research.md) | Product research: comparables, user voice, ranked features (R ids), do not build; evidence and run log under docs/research/ |
 | [tools/README.md](tools/README.md) | Script index |
 
 ## Conventions

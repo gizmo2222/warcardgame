@@ -10,19 +10,31 @@ the first "todo" rows in order.
 Decisions (Nick, 2026-12-04): B1 becomes the default rule; B5 is built in three steps; B4, B6, B7 and B8 are
 struck; `/research` (B9) runs before the batches, and its findings land here as new rows.
 
+2026-12-04: B10-B19 added by /research, see docs/research/log.md (evidence and R ids in docs/research.md).
+
 | id | item | source | size | value | status |
 |---|---|---|---|---|---|
+| B10 | One plain line by the table: the shuffle is fair and the computer does not cheat (true today: pot shuffle, no CPU edge, 50% wins in docs/BALANCE.md) | R1 | S | 3 | todo |
 | B1 | Round cap with overtime: stop at round 500, then play on while the counts are level; mirror it in `tests\simulate.js` and regenerate docs/BALANCE.md | P7-4, top ten 1 | M | 3 | todo (Nick: yes, make it the default rule) |
 | B2 | Swap CSP `script-src 'unsafe-inline'` for a sha256 hash, with a node test that recomputes it from the page | Deferred, P4-2, top ten 3 | S | 2 | todo |
 | B3 | Speed slider acts at once (re-arm the pending timer) and shows its value; allow that one `input` listener in `tests\security.test.js` | P2-4, P6-10, top ten 5 | S | 2 | todo |
+| B11 | Game-over stats kept in memory (wars, longest war chain, biggest pot) and a wars counter during play; nothing saved | R7 | S | 2 | todo |
 | B4 | Scripted browser checks at 320, 375x812, 812x375, 768x1024 and desktop (layout, focus, animation), run by a PowerShell wrapper | Deferred, top ten 4 | M | 2 | struck (Nick, 2026-12-04) |
 | B5a | Rules menu step 1: one rules object shared by the page and `tests\simulate.js`, model-vs-page test per variant; no visible change | P7-7, top ten 2 | M | 2 | todo |
 | B5b | Rules menu step 2: menu markup and a setting that survives New Game (in memory only), with tests and the CSP/security check | P7-7 | M | 2 | todo |
+| B12 | "Rules in use" text inside the rules menu, stating the exact rules of the chosen variant (needs B5b) | R5 | S | 2 | todo |
 | B5c | Rules menu step 3: wire `cap-500-overtime`, `high-first-1-down` and `pot-low-first`, regenerate docs/BALANCE.md per variant, update README.md | P7-7 | M | 2 | todo |
+| B13 | Name an uncapped "Classic (play to the last card)" choice beside the 500-round cap in the rules menu (needs B5c) | R4 | S | 2 | needs-decision: add a fourth choice that opts out of the B1 default? Recommend yes; 5 of 46 Play reviews ask for unlimited wars |
+| B14 | Quick game on a 32-card deck in the rules menu: median about 52 rounds against 204 (needs B5a; add the deck size to `tests\simulate.js`) | R6 | M | 2 | needs-decision: add a deck-size variant beyond the three agreed? Recommend yes; two War apps ship a short mode |
+| B15 | Math War variant: two cards each, higher sum takes all, faces removed, ace = 1, equation shown | R15 | L | 2 | needs-decision: new audience (classrooms, homeschool)? Recommend defer until B5a-c land, then the sum version only |
 | B6 | Draw screen says why the game drew ("both ran out of cards in a war") | P6-12, top ten 6 | S | 1 | struck (Nick, 2026-12-04) |
 | B7 | Label the war pile "cards at stake" while it stays on the table | P6-9, top ten 7 | S | 1 | struck (Nick, 2026-12-04) |
 | B8 | Refresh README.md for players after the rule and control changes above | top ten 10 | S | 1 | struck (Nick, 2026-12-04) |
-| B9 | Run `/research` (overhaul phase 8 was skipped) before features such as stats or saved settings | Deferred, top ten 8 | L | 1 | in-progress: Nick chose to run `/research` first, in its own session |
+| B9 | Run `/research` (overhaul phase 8 was skipped) before features such as stats or saved settings | Deferred, top ten 8 | L | 1 | done 2026-12-04: docs/research.md, new rows B10-B19 |
+| B16 | Short footer: "Free, no ads, no sign-up" | R10 | S | 1 | todo |
+| B17 | Scale the 0.25 s deal animation with the speed slider, so 5x and up do not cut it short (pair with B3) | R11 | S | 1 | todo |
+| B18 | Win/loss tally: for this visit only (in memory, S), or saved across visits (relaxes the no-storage guard in `tests\security.test.js`, M) | R13 | S | 1 | needs-decision: save stats across visits? Recommend no; in memory only after B11, since 3 of 999 reviews ask |
+| B19 | Opt-in sound: 2-3 synthesized Web Audio sounds under 0.3 s, off by default, one visible switch, not saved | R17 | M | 1 | needs-decision: add sound at all? Recommend yes, but only after B3 and B17, and test it under the CSP first |
 
 ## How the L items split
 
@@ -32,4 +44,8 @@ markup and a setting that survives New Game (in memory only, unless research and
 tests and a CSP/security check. (3) Wire the three variants, regenerate docs/BALANCE.md per variant, and update
 the README. If B1 lands first, step 1 starts from its cap code.
 
-**B9 Research.** Not split here: `/research` runs its own rounds and adds its findings to this table as new rows.
+**B9 Research.** Done 2026-12-04; its findings are B10-B19.
+
+**B15 Math War** (if Nick says yes). (1) Add the sum rule and a 1-10 deck to the B5a rules object and
+`tests\simulate.js`, with the model-vs-page test. (2) Show the equation on the table and in the live region, and
+add the variant to the menu with its rules text (B12).
