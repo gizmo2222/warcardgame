@@ -11,6 +11,7 @@ const ROOT = path.join(__dirname, '..');
 const page = fs.readFileSync(path.join(ROOT, 'warcardgame.html'), 'utf8');
 const redirect = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const script = page.slice(page.indexOf('<script>'), page.indexOf('</script>'));
+const { scriptHash } = require('./csp-hash');
 
 function csp(html) {
   const m = /<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i.exec(html);
@@ -26,7 +27,8 @@ test('P4-2: the page sets a CSP that loads nothing from outside the file', () =>
   assert.ok(page.indexOf('Content-Security-Policy') < page.indexOf('<link'), 'the CSP must come before the icon link');
   assert.ok(page.indexOf('Content-Security-Policy') < page.indexOf('<style>'), 'the CSP must come before the styles');
   assert.deepEqual(p['default-src'], ["'none'"]);
-  assert.deepEqual(p['script-src'], ["'unsafe-inline'"]);
+  // B2: the one inline script runs by its hash, so an injected script would not (tests\Update-CspHash.ps1)
+  assert.deepEqual(p['script-src'], [`'${scriptHash(page)}'`], 'stale script hash: run tests\\Update-CspHash.ps1');
   assert.deepEqual(p['style-src'], ["'unsafe-inline'"]);
   assert.deepEqual(p['img-src'], ['data:']);
   assert.deepEqual(p['base-uri'], ["'none'"]);
