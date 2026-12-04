@@ -52,3 +52,20 @@ test('a round win says who takes how many cards, with the verb agreeing', () => 
   g.click('btn-flip');
   assert.match(g.message(), /<strong>CPU wins<\/strong> this round and takes 2 cards$/);
 });
+
+test('B10: one plain fairness line sits on the table, outside the dialog and the live region', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'warcardgame.html'), 'utf8');
+  const notes = [...page.matchAll(/<p class="fair-note" id="fair-note">([^<]+)<\/p>/g)];
+  assert.equal(notes.length, 1, 'exactly one fairness line');
+  const text = notes[0][1];
+  // Each claim is backed elsewhere: shuffle (paths.test.js), pot shuffle and 50% wins (simulate.test.js).
+  assert.match(text, /shuffled at random/);
+  assert.match(text, /won cards are shuffled/);
+  assert.match(text, /CPU makes no choices/);
+  assert.doesNotMatch(text, /audited|tested|certified/i, 'no claim the page cannot back with a link');
+  const at = notes[0].index;
+  assert.ok(at > page.indexOf('id="speed-slider"'), 'below the controls');
+  assert.ok(at < page.indexOf('id="game-over"'), 'not inside the game-over dialog');
+});

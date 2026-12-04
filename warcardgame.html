@@ -448,6 +448,16 @@
       cursor: not-allowed;
     }
 
+    /* One plain line on fairness (backlog B10) */
+    .fair-note {
+      text-align: center;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: #e6dfc2;
+      max-width: 46ch;
+      margin: 0 auto;
+    }
+
     /* Phones */
     @media (max-width: 560px) {
       :root {
@@ -484,6 +494,7 @@
       .table { min-height: 0; padding: 14px 40px; gap: 8px; }
       h1 { font-size: 1.3rem; margin-bottom: 0; }
       .player-zone { gap: 8px; }
+      .fair-note { font-size: 0.7rem; max-width: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -549,6 +560,8 @@
     <label class="speed-label" for="speed-slider">Speed</label>
     <input type="range" id="speed-slider" min="1" max="10" value="5">
   </div>
+
+  <p class="fair-note" id="fair-note">Fair play: both decks are shuffled at random, won cards are shuffled under the winner's deck, and the CPU makes no choices. You win about half the games.</p>
 
   <!-- Game over overlay (hidden) -->
   <div class="game-over" id="game-over" role="dialog" aria-modal="true" aria-labelledby="go-title" aria-describedby="go-subtitle" style="display:none">
