@@ -17,9 +17,10 @@ Open `warcardgame.html` in any web browser.
 
 ### Rule sets
 
-The **Rules** menu under the controls picks one of three sets:
+The **Rules** menu under the controls picks one of four sets:
 
 - **Standard**: the rules above. Won cards are shuffled under the winner's deck. You win 50.6% of games, median 202 rounds.
+- **Classic (play to the last card)**: the standard rules with no round limit; the game goes on until a deck runs out. You win 50.3%, median 202 rounds, but one game in ten passes 564 rounds and the longest seen ran 1978.
 - **One-down wars**: 1 card face down in a war instead of 3, and won cards go under the deck highest first. You win 49.4%, median 194 rounds.
 - **Low cards first**: 3 down as usual, and won cards go under the deck lowest first. You win 49.4%, median 168 rounds.
 

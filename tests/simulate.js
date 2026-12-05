@@ -331,9 +331,10 @@ function markdown(rep) {
   L.push(`## Variants, ${rep.results[0].games} model games each`, '');
   L.push(...head, ...rep.results.map(row), '');
   L.push(`## Rule sets in the menu, ${rep.menu[0].games} model games each`, '');
-  L.push('| Rule set | War cards down | Pot order | You win | Draw | Stall | Rounds median / p90 / p99 / max | Page matches model |', '|---|---|---|---|---|---|---|---|');
+  L.push('| Rule set | War cards down | Pot order | Round limit | You win | Draw | Stall | Rounds median / p90 / p99 / max | Page matches model |', '|---|---|---|---|---|---|---|---|---|');
+  const limit = r => (!r.maxRounds ? 'none' : `${r.maxRounds}${r.overtime ? ', overtime' : ''}`);
   for (const r of rep.menu)
-    L.push(`| ${r.name} | ${r.rules.down} | ${r.rules.potOrder} | ${f1(r.p1Share)} | ${f1(r.drawRate)} | ${f1(r.stallRate)} | ${r.rounds ? `${r.rounds.median} / ${r.rounds.p90} / ${r.rounds.p99} / ${r.rounds.max}` : '-'} | ${r.pageCount - r.mismatches.length} of ${r.pageCount} seeds |`);
+    L.push(`| ${r.name} | ${r.rules.down} | ${r.rules.potOrder} | ${limit(r.rules)} | ${f1(r.p1Share)} | ${f1(r.drawRate)} | ${f1(r.stallRate)} | ${r.rounds ? `${r.rounds.median} / ${r.rounds.p90} / ${r.rounds.p99} / ${r.rounds.max}` : '-'} | ${r.pageCount - r.mismatches.length} of ${r.pageCount} seeds |`);
   const unfair = rep.menu.filter(r => Math.abs(r.p1Share - 0.5) > 0.03);
   L.push('', unfair.length ? `Not fair (player share outside 50% ± 3 points): ${unfair.map(r => r.name).join(', ')}.` :
     'Every set is fair: the player share is within 50% ± 3 points.', '');

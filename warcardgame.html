@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wdu6yZagacVqLPWHChnDvaLbUj0HTdTB5DEwIP6cJok='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0moqS+6+ulIp0gpz0XMn4MmOnPhj7stNETtl5CKePpk='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -624,6 +624,7 @@
     <label for="rules-select">Rule set</label>
     <select id="rules-select">
       <option value="standard">Standard</option>
+      <option value="classic">Classic (play to the last card)</option>
       <option value="one-down">One-down wars</option>
       <option value="low-first">Low cards first</option>
     </select>
@@ -686,9 +687,11 @@
   //   maxRounds: from this round on, a round that ends with unequal counts ends the game, more cards wins
   //     (0: no limit); without overtime the first round from then on ends it, level counts draw
   const RULES = { down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true };
-  // The rule sets the menu offers (B5b); each carries every RULES key plus its menu name.
+  // The rule sets the menu offers (B5b); each carries every RULES key plus its menu name. Classic has no
+  // round limit (B13), so its overtime is never read.
   const RULE_SETS = {
     standard: { name: 'Standard', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true },
+    classic: { name: 'Classic (play to the last card)', down: 3, potOrder: 'shuffle', maxRounds: 0, overtime: false },
     'one-down': { name: 'One-down wars', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true },
     'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true }
   };
