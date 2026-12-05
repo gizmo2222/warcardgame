@@ -84,7 +84,8 @@ class FakeElement {
 const IDS = ['table', 'p1-count', 'p2-count', 'round-num', 'war-count', 'p1-stack', 'p2-stack', 'p1-stack-label',
   'p2-stack-label', 'p1-card-slot', 'p2-card-slot', 'war-pile', 'message', 'btn-flip', 'btn-new',
   'btn-auto', 'speed-slider', 'speed-value', 'game-over', 'go-title', 'go-subtitle', 'go-rounds', 'go-rounds-word',
-  'go-reason', 'go-stats', 'go-tally', 'btn-again', 'rules-menu', 'rules-name', 'rules-select', 'fair-note', 'rules-text'];
+  'go-reason', 'go-stats', 'go-tally', 'btn-again', 'rules-menu', 'rules-name', 'rules-select', 'fair-note', 'rules-text',
+  'btn-sound'];
 
 function makeDocument() {
   const doc = { activeElement: null };
@@ -123,6 +124,52 @@ function makeTimers() {
   };
 }
 
+// A fake Web Audio API (B19). log.contexts holds every AudioContext made, each with its oscillators; the
+// game's notes() helper reads them back as plain notes. A context starts 'suspended' at currentTime 10, so
+// a start time that ignores currentTime shows.
+function makeAudio() {
+  const log = { contexts: [] };
+  class FakeAudioContext {
+    constructor() {
+      this.state = 'suspended';
+      this.currentTime = 10;
+      this.destination = { name: 'destination' };
+      this.oscillators = [];
+      this.resumes = 0;
+      log.contexts.push(this);
+    }
+    resume() { this.resumes++; this.state = 'running'; return Promise.resolve(); }
+    createGain() {
+      const ramps = [];
+      return {
+        ramps, to: null,
+        gain: {
+          setValueAtTime(v, t) { ramps.push(['set', v, t]); },
+          exponentialRampToValueAtTime(v, t) { ramps.push(['exp', v, t]); },
+        },
+        connect(node) { this.to = node; return node; },
+      };
+    }
+    createOscillator() {
+      const osc = {
+        type: 'sine', frequency: { value: 440 }, started: null, stopped: null, gainNode: null,
+        connect(node) { this.gainNode = node; return node; },
+        start(t) { this.started = t; },
+        stop(t) { this.stopped = t; },
+      };
+      this.oscillators.push(osc);
+      return osc;
+    }
+  }
+  // Every oscillator of every context as { type, freq, start, stop, gain, out }: gain is its gain node's
+  // [method, value, time] calls, out whether that gain node feeds the context's destination
+  log.notes = () => log.contexts.flatMap(c => c.oscillators.map(o => ({
+    type: o.type, freq: o.frequency.value, start: o.started, stop: o.stopped,
+    gain: o.gainNode ? o.gainNode.ramps : null, out: !!o.gainNode && o.gainNode.to === c.destination,
+  })));
+  return { log, FakeAudioContext };
+}
+
 // Small seeded PRNG (mulberry32) so shuffles are repeatable.
 function seeded(seed) {
   let a = seed >>> 0;
@@ -142,8 +189,15 @@ function loadGame(opts = {}) {
   const { padded } = extractScript(html);
   const { doc, byId } = makeDocument();
   const timers = makeTimers();
+  // opts.audio: true (default) gives window.AudioContext, 'webkit' only the old webkitAudioContext,
+  // false no Web Audio at all
+  const audio = makeAudio();
+  const audioMode = opts.audio === undefined ? true : opts.audio;
+  const win = audioMode === 'webkit' ? { webkitAudioContext: audio.FakeAudioContext }
+    : audioMode ? { AudioContext: audio.FakeAudioContext } : {};
   const ctx = vm.createContext({
     document: doc,
+    window: win,
     setTimeout: timers.setTimeout,
     clearTimeout: timers.clearTimeout,
     console,
@@ -165,7 +219,7 @@ function loadGame(opts = {}) {
 
   const run = src => vm.runInContext(src, ctx);
   const game = {
-    ctx, doc, el: byId, timers, run,
+    ctx, doc, el: byId, timers, run, audio: audio.log,
     get p1() { return run('p1'); },
     get p2() { return run('p2'); },
     get state() { return JSON.parse(run('JSON.stringify({ round, busy, over, auto, timer, p1: p1.length, p2: p2.length })')); },

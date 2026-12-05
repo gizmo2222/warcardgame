@@ -15,3 +15,6 @@ comparison > -> >= | const youWin = s1 > s2; | after: if (s1 !== s2) {
 comparison > -> >= | const result = p1.length === p2.length ? 'draw' : p1.length > p2.length ? 'win' : 'loss'; | after: updateButtons();
 # Redundant: endGame() leaves the buttons as updateButtons() would:
 statement return; ->  | return; | after: endGame(!out);
+# B19: dealMs() is min(250, round(round(1200 / speed) / 2)) for speed 1-10, so 100 (6x) and 86 (7x) are neighbours:
+# no speed gives 99, and >= 99 picks the same speeds as >= 100
+number 100 -> 99 | if (dealMs() >= 100) play('tick');   // 6x and slower only, so fast Auto Play is not a buzz | after: updateButtons();

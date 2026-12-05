@@ -39,7 +39,8 @@ helpers to set decks (`setDecks`), click, press keys, run the pending timeout (`
 | `paths.test.js` | Every branch: short-handed wars, draws, auto play, keys, dialog |
 | `regressions.test.js` | One test per fixed bug (P2-1: held Enter on Flip) |
 | `ui.test.js` | Live region off during Auto Play, round copy, speed slider, war counter and game-over stats, rules menu and its "Rules in use" text (B12), this visit's win/loss tally (B18) |
-| `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners plus the speed slider's input and the rules select's change |
+| `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners plus the speed slider's input and the rules select's change; sound is synthesized only (no audio files, media elements or microphone) and one place makes the AudioContext (B19) |
+| `sound.test.js` | Opt-in sound (B19): off by default with no AudioContext at load or in a whole game, the switch makes and resumes it, each sound's exact notes, all within 0.3 s, tick silent at 7x and up, the switch survives New Game and rule changes, no Web Audio and webkit-only paths |
 | `csp-hash.test.js` | The CSP hash tool (`csp-hash.js`) on scratch pages |
 | `mutate.test.js` | The mutation tool itself, and stale keys in `mutants-equivalent.txt` |
 | `simulate.test.js` | The balance model plays every seed like the page, as built and in each variant `RULES` can express; as-built fairness; each menu set (`MENU_SETS`) against the page and its BALANCE row (B5c); the judge and CLI |
@@ -97,6 +98,7 @@ Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check th
   classic, quick, one-down, low-first, math). `changeRules()` copies the set into `RULES`, sets `#rules-name` and the fair note, then deals
   a new game; init calls it in place of `newGame()`. `newGame` never touches `RULES`, so the set survives New Game
   and Play Again. Memory only: no storage, no URL. docs/BALANCE.md has a row per set (B5c): all six are fair.
+- Sound (B19): off at every load, never saved. `#btn-sound` (`aria-pressed`, "Sound: on/off") calls `toggleSound`, whose first switch-on makes the AudioContext; `play` reads `SOUNDS` (flip tick at 6x and slower, war cue, win/loss/draw at game end), each under 0.3 s. The fake AudioContext in `tests\harness.js` records every note; `loadGame({ audio: false })` has none, `audio: 'webkit'` only the old name.
 - Rules text (B12): `showRules()`, called by `newGame`, fills `#rules-text` inside the menu from `RULES`, so it
   always states the rules in play (war cards face down, pot order, round limit or none).
 - Balance as built: fair (player wins about 50%), always ends, median about 200 rounds, never past
