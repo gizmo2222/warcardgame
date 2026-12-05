@@ -6,7 +6,7 @@
 //
 // Two engines:
 //   playPage(seed, rules)  plays the real page script on Auto Play through tests\harness.js, with the
-//                          page's RULES fields overridden by `rules` (down, potOrder, maxRounds, overtime, deck).
+//                          page's RULES fields overridden by `rules` (down, potOrder, maxRounds, overtime, deck, up).
 //   playModel(seed, rules) a fast copy of the rules with switches for variants. For every variant the page
 //                          supports it makes the same Math.random calls in the same order as the page, so
 //                          every seed gives the same winner, round count and final counts; checkModel() proves it.
@@ -29,8 +29,12 @@ const DEFAULT_DELAY_MS = Math.round(1200 / 5); // speed slider starts at 5
 function makeDeck(size = 52) {
   const deck = [];
   const from = size === 32 ? 5 : 0;  // 32 cards: 7 to ace
-  for (const suit of SUITS)
-    for (let i = from; i < RANKS.length; i++) deck.push({ rank: RANKS[i], suit, val: i + 2 });
+  for (const suit of SUITS) {
+    if (size === 40) {  // ace low (worth 1), then 2 to 10
+      deck.push({ rank: 'A', suit, val: 1 });
+      for (let i = 0; i < 9; i++) deck.push({ rank: RANKS[i], suit, val: i + 2 });
+    } else for (let i = from; i < RANKS.length; i++) deck.push({ rank: RANKS[i], suit, val: i + 2 });
+  }
   return deck;
 }
 
@@ -39,7 +43,8 @@ function makeDeck(size = 52) {
 //   down       face-down cards per war: a number, or 'rank' (2-5: 1, 6-9: 2, 10-A: 3; model only)
 //   potOrder   'shuffle' | 'highFirst' / 'lowFirst' (stable sort by value, pot order breaks ties) |
 //              'played' (as laid; model only)
-//   deck       52 (2 to ace) or 32 (7 to ace): cards in the deck, dealt half each
+//   deck       52 (2 to ace), 32 (7 to ace) or 40 (ace low, worth 1, to 10): cards in the deck, dealt half each
+//   up         cards each player turns face up per battle (fewer when short); the higher sum wins, equal is a war
 //   maxRounds  0: none. Otherwise the game ends after this round; more cards wins, equal is a draw
 //   overtime   with maxRounds: equal counts at the cap play on until a round ends with them unequal
 const PAGE_RULES = loadGame({ seed: 1 }).run('JSON.stringify(RULES)');
@@ -51,7 +56,7 @@ const AS_BUILT = Object.assign(JSON.parse(PAGE_RULES), {
   aceUpset: false,      // true: a 2 beats an Ace
 });
 
-// The sets in the page's Rules menu (B5b), read from the page: key -> { name, down, potOrder, maxRounds, overtime, deck }.
+// The sets in the page's Rules menu (B5b), read from the page: key -> { name, down, potOrder, maxRounds, overtime, deck, up }.
 const MENU_SETS = JSON.parse(loadGame({ seed: 1 }).run('JSON.stringify(RULE_SETS)'));
 
 function compare(a, b, rules) {
@@ -120,9 +125,11 @@ function playModel(seed, rulesIn = {}, cap = 20000) {
         cmp = sum(a) - sum(b);
         c1 = a[a.length - 1]; c2 = b[b.length - 1];
       } else {
-        c1 = p1.shift(); c2 = p2.shift();
-        pot.push(c1, c2); mine[0].push(c1); mine[1].push(c2);
-        cmp = compare(c1, c2, rules);
+        const a = p1.splice(0, rules.up), b = p2.splice(0, rules.up);
+        c1 = a[0]; c2 = b[0];
+        pot.push(...a, ...b); mine[0].push(...a); mine[1].push(...b);
+        if (rules.up === 1) cmp = compare(c1, c2, rules);
+        else cmp = a.reduce((t, c) => t + c.val, 0) - b.reduce((t, c) => t + c.val, 0);
       }
       if (cmp !== 0) { take(cmp > 0 ? p1 : p2, pot); break; }
 
@@ -250,6 +257,7 @@ const VARIANTS = [
   { name: 'pot-high-first', rules: { potOrder: 'highFirst' }, idea: 'The pot goes under the winner sorted high to low.' },
   { name: 'short-war-forfeit', rules: { shortWar: 'forfeit' }, idea: 'A player without cards for a full war loses the game.' },
   { name: 'both-out-return', rules: { bothOut: 'return' }, idea: 'Both out in one war: each takes back their own cards and play goes on, so no draws.' },
+  { name: 'math-war', rules: { up: 2, deck: 40 }, idea: 'Math War: a 40-card deck (ace low, 1 to 10); each turns up two cards and the higher sum takes the pot.' },
   { name: 'sum-war', rules: { war: 'sum' }, idea: 'In a war each lays up to 3 cards face up; the higher total takes the pot.' },
   { name: 'cap-300', rules: { maxRounds: 300, overtime: false }, idea: 'Sudden death: after round 300 the player with more cards wins; level counts draw.' },
   { name: 'cap-500', rules: { maxRounds: 500, overtime: false }, idea: 'Sudden death after round 500; level counts draw.' },
