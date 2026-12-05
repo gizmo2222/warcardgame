@@ -156,6 +156,14 @@ Pushing `main` is the deploy: `git push origin main`, then wait for the Pages bu
   (a7c6be9..29cc277). Pages built 29cc277; smoke check on the live site: index redirects, CSP meta present, a
   round plays with the new "takes 2 cards" copy, no console errors.
 
+- Backlog land (2026-12-05): the /backlog batches (B10, B1, B2, B3, B11, B5a-c, B12, B16, B17) were already merged
+  and pushed to `main`; pushing was the deploy, and Pages had built f596bd7. No phase or worker branches and no
+  worktrees were left. On f596bd7: 114 tests, 100/100 coverage, mutation 100% (192 mutants, 11 equivalent); the live
+  `warcardgame.html` and `index.html` match `main` byte for byte. Smoke check in Chrome: the script runs under the
+  sha256 CSP (`script-src` holds the hash alone, `'unsafe-inline'` is only in `style-src`), a clicked Flip plays a
+  round, and the rules menu, fair note, wars counter, speed value and footer show, with no console errors.
+  Still waiting on Nick: B13, B14, B15, B18, B19 (docs/BACKLOG.md).
+
 ## Deferred
 
 Nick left these for /backlog on 2026-12-04. Line numbers are in `warcardgame.html` unless named; see

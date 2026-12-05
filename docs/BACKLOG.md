@@ -10,6 +10,9 @@ the first "todo" rows in order.
 Decisions (Nick, 2026-12-04): B1 becomes the default rule; B5 is built in three steps; B4, B6, B7 and B8 are
 struck; `/research` (B9) runs before the batches, and its findings land here as new rows.
 
+2026-12-05: every done row is live on GitHub Pages (built f596bd7, checked in Chrome under the CSP hash); see
+"Backlog land" in docs/overhaul-state.md. B13, B14, B15, B18 and B19 still need Nick.
+
 2026-12-04: B10-B19 added by /research, see docs/research/log.md (evidence and R ids in docs/research.md).
 
 | id | item | source | size | value | status |
