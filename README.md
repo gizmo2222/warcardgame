@@ -17,13 +17,14 @@ Open `warcardgame.html` in any web browser.
 
 ### Rule sets
 
-The **Rules** menu under the controls picks one of five sets:
+The **Rules** menu under the controls picks one of six sets:
 
 - **Standard**: the rules above. Won cards are shuffled under the winner's deck. You win 50.6% of games, median 202 rounds.
 - **Classic (play to the last card)**: the standard rules with no round limit; the game goes on until a deck runs out. You win 50.3%, median 202 rounds, but one game in ten passes 564 rounds and the longest seen ran 1978.
 - **Quick game (32 cards)**: a 32-card deck (7 to ace), 16 cards each, otherwise the standard rules. You win 49.6%, median 53 rounds, one game in ten passes 144.
 - **One-down wars**: 1 card face down in a war instead of 3, and won cards go under the deck highest first. You win 49.4%, median 194 rounds.
 - **Low cards first**: 3 down as usual, and won cards go under the deck lowest first. You win 49.4%, median 168 rounds.
+- **Math War (add two cards)**: a 40-card deck (ace to 10, the ace counts 1), 20 cards each. Both turn up two cards and the higher sum takes them all; the table shows each sum, such as 7 + 3 = 10, and equal sums start a war. You win 48.4%, median 38 rounds, one game in ten passes 99.
 
 Changing the set deals a new game. The choice lasts until the page is closed; it is not saved. The "Rules in use" list in the menu states the exact rules. Shares and lengths come from the simulator ([docs/BALANCE.md](docs/BALANCE.md)); regenerate them with:
 

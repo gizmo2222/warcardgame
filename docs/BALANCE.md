@@ -50,6 +50,7 @@ A draw needs eight ties in a row in one round (the bigger stack holds 26+ cards 
 | Quick game (32 cards) | 32 | 3 | shuffle | 500, overtime | 49.6% | 0.0% | 0.0% | 53 / 144 / 272 / 500 | 100 of 100 seeds |
 | One-down wars | 52 | 1 | highFirst | 500, overtime | 49.4% | 0.0% | 0.0% | 194 / 454 / 500 / 501 | 100 of 100 seeds |
 | Low cards first | 52 | 3 | lowFirst | 500, overtime | 49.4% | 0.0% | 0.0% | 168 / 432 / 500 / 501 | 100 of 100 seeds |
+| Math War (add two cards) | 40 | 3 | shuffle | 500, overtime | 48.4% | 0.0% | 0.0% | 38 / 99 / 192 / 352 | 100 of 100 seeds |
 
 Every set is fair: the player share is within 50% ± 3 points.
 
