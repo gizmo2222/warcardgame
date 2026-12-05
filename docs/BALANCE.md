@@ -41,11 +41,12 @@ A draw needs eight ties in a row in one round (the bigger stack holds 26+ cards 
 
 ## Rule sets in the menu, 5000 model games each
 
-| Rule set | War cards down | Pot order | You win | Draw | Stall | Rounds median / p90 / p99 / max | Page matches model |
-|---|---|---|---|---|---|---|---|
-| Standard | 3 | shuffle | 50.6% | 0.0% | 0.0% | 202 / 500 / 500 / 501 | 100 of 100 seeds |
-| One-down wars | 1 | highFirst | 49.4% | 0.0% | 0.0% | 194 / 454 / 500 / 501 | 100 of 100 seeds |
-| Low cards first | 3 | lowFirst | 49.4% | 0.0% | 0.0% | 168 / 432 / 500 / 501 | 100 of 100 seeds |
+| Rule set | War cards down | Pot order | Round limit | You win | Draw | Stall | Rounds median / p90 / p99 / max | Page matches model |
+|---|---|---|---|---|---|---|---|---|
+| Standard | 3 | shuffle | 500, overtime | 50.6% | 0.0% | 0.0% | 202 / 500 / 500 / 501 | 100 of 100 seeds |
+| Classic (play to the last card) | 3 | shuffle | none | 50.3% | 0.0% | 0.0% | 202 / 564 / 1060 / 1978 | 100 of 100 seeds |
+| One-down wars | 1 | highFirst | 500, overtime | 49.4% | 0.0% | 0.0% | 194 / 454 / 500 / 501 | 100 of 100 seeds |
+| Low cards first | 3 | lowFirst | 500, overtime | 49.4% | 0.0% | 0.0% | 168 / 432 / 500 / 501 | 100 of 100 seeds |
 
 Every set is fair: the player share is within 50% ± 3 points.
 

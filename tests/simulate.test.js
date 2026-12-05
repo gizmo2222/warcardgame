@@ -129,7 +129,7 @@ test('Invoke-Simulation.ps1: -WhatIf writes nothing and a wrong extension is ref
 
 // ---- B5b: the Rules menu ----
 const html = fs.readFileSync(require('./harness').HTML_PATH, 'utf8');
-const SETS = ['standard', 'one-down', 'low-first'];
+const SETS = ['standard', 'classic', 'one-down', 'low-first'];
 const rulesNow = g => g.run('JSON.stringify(RULES)');
 const reseed = (g, seed) => { g.ctx.__rand = require('./harness').seeded(seed); g.run('Math.random = __rand;'); };
 
@@ -220,6 +220,7 @@ test('B5b: each rule set holds exactly its rules', () => {
   const sets = JSON.parse(g.run('JSON.stringify(RULE_SETS)'));
   assert.deepEqual(sets, {
     standard: { name: 'Standard', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true },
+    classic: { name: 'Classic (play to the last card)', down: 3, potOrder: 'shuffle', maxRounds: 0, overtime: false },
     'one-down': { name: 'One-down wars', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true },
     'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true },
   });
@@ -230,7 +231,7 @@ test('B5c: MENU_SETS equals the page RULE_SETS and standard equals the model rul
   const { MENU_SETS, AS_BUILT } = require('./simulate');
   const sets = JSON.parse(loadGame({ seed: 77 }).run('JSON.stringify(RULE_SETS)'));
   assert.deepEqual(MENU_SETS, sets);
-  assert.deepEqual(Object.keys(MENU_SETS), ['standard', 'one-down', 'low-first']);
+  assert.deepEqual(Object.keys(MENU_SETS), SETS);
   const { name, ...std } = MENU_SETS.standard;
   for (const k of Object.keys(std)) assert.equal(std[k], AS_BUILT[k], k);
 });
@@ -256,8 +257,29 @@ test('B5c: run gives one menu row per set and markdown prints the section', () =
   assert.match(md, /## Rule sets in the menu, 10 model games each/);
   for (const k of Object.keys(MENU_SETS)) assert.ok(md.includes(`| ${MENU_SETS[k].name} |`), k);
   assert.match(md, /2 of 2 seeds/);
+  assert.match(md, /\| Classic \(play to the last card\) \| 3 \| shuffle \| none \|/);
+  assert.match(md, /\| Standard \| 3 \| shuffle \| 500, overtime \|/);
   assert.match(md, /Every set is fair|Not fair/);
   const unfair = markdown({ ...rep, menu: rep.menu.map(r => ({ ...r, p1Share: 0.9 })) });
-  assert.match(unfair, /Not fair \(player share outside 50% ± 3 points\): Standard, One-down wars, Low cards first\./);
+  assert.match(unfair, /Not fair \(player share outside 50% ± 3 points\): Standard, Classic \(play to the last card\), One-down wars, Low cards first\./);
   assert.match(markdown({ ...rep, menu: rep.menu.map(r => ({ ...r, p1Share: 0.5 })) }), /Every set is fair/);
+});
+
+// ---- B13: Classic, no round limit ----
+test('B13: Classic plays past round 500 to the last card, like the model, with no round-limit line', () => {
+  let seed = 1;
+  while (playModel(seed, { maxRounds: 0 }).rounds <= 500) seed++;
+  const g = loadGame({ seed });
+  g.pickRules('classic');
+  reseed(g, seed);
+  g.click('btn-new');
+  g.click('btn-auto');
+  g.runAll(1e6);
+  const m = playModel(seed, { maxRounds: 0 });
+  assert.equal(g.state.round, m.rounds);
+  assert.ok(g.state.round > 501, `round ${g.state.round}`);
+  assert.ok(g.state.p1 === 0 || g.state.p2 === 0, 'a deck ran out');
+  assert.equal(g.el['go-reason'].textContent, '');
+  assert.equal(g.el['rules-name'].textContent, 'Classic (play to the last card)');
+  assert.match(g.el['rules-text'].innerHTML, /<li>No round limit: play until a deck runs out\.<\/li>$/);
 });

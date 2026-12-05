@@ -26,36 +26,36 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | markup | warcardgame.html | `play-area` | 576-608 | Both player zones and the centre (card slots, war pile, message) |
 | markup | warcardgame.html | `controls` | 610-620 | Flip, New Game, Auto Play, speed slider and its shown value `speed-value` (B3) |
 | markup | warcardgame.html | `rules-menu` | 622-633 | Rules menu: <details> with the rule-set select `rules-select` and the shown name `rules-name` (B5b), and the "Rules in use" list `rules-text` (B12) |
-| markup | warcardgame.html | `fair-note` | 635 | One plain line: fair shuffle, the CPU makes no choices (B10) |
-| markup | warcardgame.html | `game-over` | 638-644 | Game-over dialog markup, with the round-limit line `go-reason` and the stats line `go-stats` (B11) |
-| markup | warcardgame.html | `site-footer` | 648 | Footer under the table: "Free, no ads, no sign-up." (B16) |
-| deck | warcardgame.html | `RANKS` | 652-658 | Ranks, suits, values and spoken card names |
-| deck | warcardgame.html | `makeDeck` | 660-666 | Builds the 52 cards |
-| deck | warcardgame.html | `shuffle` | 668-674 | Fisher-Yates shuffle in place (uses `Math.random`) |
-| state | warcardgame.html | `p1` | 677-698 | Game state: decks `p1`/`p2`, round, busy, over, auto, timer; `RULES`: down, potOrder, maxRounds, overtime (B5a); this game's stats `wars`, `longestChain`, `biggestPot` (B11) |
-| state | warcardgame.html | `RULE_SETS` | 690-696 | The rule sets the menu offers (standard, one-down, low-first) and `POT_TEXT` for the fair note (B5b) |
-| state | warcardgame.html | `schedule` | 700-704 | The single pending timeout; `pending` keeps its function so a speed change can re-arm it |
-| state | warcardgame.html | `cancelTimer` | 706-709 | Drops the pending timeout |
-| state | warcardgame.html | `newGame` | 711-729 | Shuffle, deal 26 each, reset the screen |
-| ui | warcardgame.html | `showRules` | 727-740 | Writes the "Rules in use" list from `RULES` (down count, pot order, round limit); `newGame` calls it (B12) |
-| rules | warcardgame.html | `changeRules` | 749-756 | Menu pick: copies the set into `RULES`, shows its name and fair note, deals a new game (B5b) |
-| ui | warcardgame.html | `updateButtons` | 758-768 | Flip `aria-disabled`, Auto Play label, live region off during Auto Play |
-| ui | warcardgame.html | `cardHTML` | 771-785 | Card markup with its spoken name |
-| ui | warcardgame.html | `clearSlots` | 787-790 | Empty card slots |
-| ui | warcardgame.html | `updateCounts` | 796-807 | Card counts, round number, war counter `war-count` (B11), stack visibility |
-| ui | warcardgame.html | `setMessage` | 809-811 | Writes the live-region message (HTML) |
-| ui | warcardgame.html | `showWarPile` | 814-828 | Draws up to 12 face-down backs and a "+N" |
-| rules | warcardgame.html | `flip` | 831-839 | Starts a round |
-| rules | warcardgame.html | `battle` | 838-883 | One face-off: win, war (`RULES.down` face-down), short-handed war, can't fight; counts wars, chain and biggest pot (B11) |
-| rules | warcardgame.html | `orderPot` | 889-893 | How a won pot goes under the winner: shuffled, or sorted by `RULES.potOrder` (B5a) |
-| rules | warcardgame.html | `finishRound` | 875-886 | Ends a round; ends the game on an empty deck or at the round limit (`RULES.maxRounds`, `RULES.overtime`), else schedules the next auto round |
-| rules | warcardgame.html | `speedDelay` | 908-911 | Delay from the speed slider (1200 ms / speed) |
-| rules | warcardgame.html | `dealMs` | 914-916 | Deal animation length: half the speed delay, at most 250 ms (B17) |
-| rules | warcardgame.html | `changeSpeed` | 920-924 | Shows the slider value, sets the deal time `--deal` on `#table` (B17) and re-arms the pending timeout at the new speed (B3) |
-| rules | warcardgame.html | `endGame` | 901-914 | Win, lose or draw title; the round-limit line when the cap ended it; the stats line (B11) |
-| ui | warcardgame.html | `showGameOver` | 939-947 | Opens or closes the dialog, inert table, focus moves |
-| rules | warcardgame.html | `toggleAuto` | 954-961 | Auto play on and off, also mid-war |
-| events | warcardgame.html | `addEventListener` | 964-975 | Button handlers, the speed slider's `input` (B3) and the dialog's Tab trap |
+| markup | warcardgame.html | `fair-note` | 636 | One plain line: fair shuffle, the CPU makes no choices (B10) |
+| markup | warcardgame.html | `game-over` | 639-645 | Game-over dialog markup, with the round-limit line `go-reason` and the stats line `go-stats` (B11) |
+| markup | warcardgame.html | `site-footer` | 649 | Footer under the table: "Free, no ads, no sign-up." (B16) |
+| deck | warcardgame.html | `RANKS` | 653-659 | Ranks, suits, values and spoken card names |
+| deck | warcardgame.html | `makeDeck` | 661-667 | Builds the 52 cards |
+| deck | warcardgame.html | `shuffle` | 669-675 | Fisher-Yates shuffle in place (uses `Math.random`) |
+| state | warcardgame.html | `p1` | 678-699 | Game state: decks `p1`/`p2`, round, busy, over, auto, timer; `RULES`: down, potOrder, maxRounds, overtime (B5a); this game's stats `wars`, `longestChain`, `biggestPot` (B11) |
+| state | warcardgame.html | `RULE_SETS` | 692-698 | The rule sets the menu offers (standard, classic with no round limit (B13), one-down, low-first) and `POT_TEXT` for the fair note (B5b) |
+| state | warcardgame.html | `schedule` | 703-707 | The single pending timeout; `pending` keeps its function so a speed change can re-arm it |
+| state | warcardgame.html | `cancelTimer` | 709-712 | Drops the pending timeout |
+| state | warcardgame.html | `newGame` | 714-732 | Shuffle, deal 26 each, reset the screen |
+| ui | warcardgame.html | `showRules` | 735-748 | Writes the "Rules in use" list from `RULES` (down count, pot order, round limit); `newGame` calls it (B12) |
+| rules | warcardgame.html | `changeRules` | 752-759 | Menu pick: copies the set into `RULES`, shows its name and fair note, deals a new game (B5b) |
+| ui | warcardgame.html | `updateButtons` | 761-771 | Flip `aria-disabled`, Auto Play label, live region off during Auto Play |
+| ui | warcardgame.html | `cardHTML` | 774-788 | Card markup with its spoken name |
+| ui | warcardgame.html | `clearSlots` | 790-793 | Empty card slots |
+| ui | warcardgame.html | `updateCounts` | 799-810 | Card counts, round number, war counter `war-count` (B11), stack visibility |
+| ui | warcardgame.html | `setMessage` | 812-814 | Writes the live-region message (HTML) |
+| ui | warcardgame.html | `showWarPile` | 817-831 | Draws up to 12 face-down backs and a "+N" |
+| rules | warcardgame.html | `flip` | 834-842 | Starts a round |
+| rules | warcardgame.html | `battle` | 844-889 | One face-off: win, war (`RULES.down` face-down), short-handed war, can't fight; counts wars, chain and biggest pot (B11) |
+| rules | warcardgame.html | `orderPot` | 892-896 | How a won pot goes under the winner: shuffled, or sorted by `RULES.potOrder` (B5a) |
+| rules | warcardgame.html | `finishRound` | 898-909 | Ends a round; ends the game on an empty deck or at the round limit (`RULES.maxRounds`, `RULES.overtime`), else schedules the next auto round |
+| rules | warcardgame.html | `speedDelay` | 911-914 | Delay from the speed slider (1200 ms / speed) |
+| rules | warcardgame.html | `dealMs` | 917-919 | Deal animation length: half the speed delay, at most 250 ms (B17) |
+| rules | warcardgame.html | `changeSpeed` | 923-927 | Shows the slider value, sets the deal time `--deal` on `#table` (B17) and re-arms the pending timeout at the new speed (B3) |
+| rules | warcardgame.html | `endGame` | 930-943 | Win, lose or draw title; the round-limit line when the cap ended it; the stats line (B11) |
+| ui | warcardgame.html | `showGameOver` | 946-954 | Opens or closes the dialog, inert table, focus moves |
+| rules | warcardgame.html | `toggleAuto` | 957-964 | Auto play on and off, also mid-war |
+| events | warcardgame.html | `addEventListener` | 967-978 | Button handlers, the speed slider's `input` (B3) and the dialog's Tab trap |
 | tests | tests/harness.js | `loadGame` | 132-199 | Runs the page script in vm with a fake DOM and clock; test helpers |
 | tests | tests/mutate.js | `codeMask` | 41-67 | Marks the script's real code, skipping comments, strings and template text |
 | tests | tests/mutate.js | `makeMutants` | 87-127 | Builds every one-token mutant of the inline script and its equivalents-file key |
