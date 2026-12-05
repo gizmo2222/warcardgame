@@ -129,7 +129,7 @@ test('Invoke-Simulation.ps1: -WhatIf writes nothing and a wrong extension is ref
 
 // ---- B5b: the Rules menu ----
 const html = fs.readFileSync(require('./harness').HTML_PATH, 'utf8');
-const SETS = ['standard', 'classic', 'quick', 'one-down', 'low-first'];
+const SETS = ['standard', 'classic', 'quick', 'one-down', 'low-first', 'math'];
 const rulesNow = g => g.run('JSON.stringify(RULES)');
 const reseed = (g, seed) => { g.ctx.__rand = require('./harness').seeded(seed); g.run('Math.random = __rand;'); };
 
@@ -224,6 +224,7 @@ test('B5b: each rule set holds exactly its rules', () => {
     quick: { name: 'Quick game (32 cards)', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 32, up: 1 },
     'one-down': { name: 'One-down wars', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
     'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
+    math: { name: 'Math War (add two cards)', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 40, up: 2 },
   });
 });
 
@@ -263,7 +264,7 @@ test('B5c: run gives one menu row per set and markdown prints the section', () =
   assert.match(md, /\| Quick game \(32 cards\) \| 32 \| 3 \| shuffle \| 500, overtime \|/);
   assert.match(md, /Every set is fair|Not fair/);
   const unfair = markdown({ ...rep, menu: rep.menu.map(r => ({ ...r, p1Share: 0.9 })) });
-  assert.match(unfair, /Not fair \(player share outside 50% ± 3 points\): Standard, Classic \(play to the last card\), Quick game \(32 cards\), One-down wars, Low cards first\./);
+  assert.match(unfair, /Not fair \(player share outside 50% ± 3 points\): Standard, Classic \(play to the last card\), Quick game \(32 cards\), One-down wars, Low cards first, Math War \(add two cards\)\./);
   assert.match(markdown({ ...rep, menu: rep.menu.map(r => ({ ...r, p1Share: 0.5 })) }), /Every set is fair/);
 });
 

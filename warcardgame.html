@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XOHtmvKaRZLjZ87+4S7hpwkmL/fOdu6Xqpu++jMpMkE='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZmOVhBGi4pIm5Gh/217lmZcZjIMkXJaBMoUWU8eYW3M='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -245,8 +245,27 @@
     .red { color: #c0392b; }
     .black { color: #1a1a2e; }
 
-    /* Face-up cards side by side when more than one is turned up (B15a; B15b styles it) */
+    /* Face-up cards side by side when more than one is turned up (B15a) */
     #p1-card-slot, #p2-card-slot { display: flex; gap: 6px; }
+    /* Math War (B15b): the pair overlaps, its sum underneath; room for the sum is kept before the first flip */
+    #p1-card-slot.pair, #p2-card-slot.pair {
+      flex-wrap: wrap;
+      justify-content: center;
+      align-content: flex-start;
+      gap: 4px 0;
+      min-height: calc(var(--ch) + 24px);
+      width: calc(var(--cw) * 1.6);   /* the pair is 1.55 cards wide; the slack keeps rounding from wrapping it */
+    }
+    .pair .card + .card { margin-left: calc(var(--cw) * -0.45); }
+    .pair .card-empty { width: 100%; }
+    .pair .sum {
+      flex-basis: 100%;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #f5e9b8;
+      white-space: nowrap;
+    }
 
     /* Empty card placeholder */
     .card-empty {
@@ -543,6 +562,10 @@
       .message-bar { font-size: 0.85rem; min-height: 40px; }
       button { padding: 10px 20px; min-height: 44px; }
       .game-over h2 { font-size: 1.7rem; }
+      /* Math War pairs (B15b): smaller cards so both pairs and their sums clear the deck stacks */
+      #p1-card-slot.pair, #p2-card-slot.pair { --cw: 50px; --ch: 70px; }
+      .pair .sum { font-size: 0.8rem; }
+      .play-area:has(.pair) .player-zone { align-self: flex-end; }   /* stacks drop below the sums */
     }
 
     /* Short screens (phones held sideways): smaller cards and gaps so Flip stays on screen */
@@ -631,6 +654,7 @@
       <option value="quick">Quick game (32 cards)</option>
       <option value="one-down">One-down wars</option>
       <option value="low-first">Low cards first</option>
+      <option value="math">Math War (add two cards)</option>
     </select>
     <p class="rules-hint">Changing the rules starts a new game.</p>
     <p class="rules-head" id="rules-head">Rules in use</p>
@@ -702,7 +726,8 @@
     classic: { name: 'Classic (play to the last card)', down: 3, potOrder: 'shuffle', maxRounds: 0, overtime: false, deck: 52, up: 1 },
     quick: { name: 'Quick game (32 cards)', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 32, up: 1 },
     'one-down': { name: 'One-down wars', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
-    'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 }
+    'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
+    math: { name: 'Math War (add two cards)', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 40, up: 2 }
   };
   const POT_TEXT = { shuffle: 'shuffled under the winner\'s deck', highFirst: 'put under the winner\'s deck highest first',
     lowFirst: 'put under the winner\'s deck lowest first' };
@@ -734,6 +759,8 @@
     showGameOver(false);
     document.getElementById('go-reason').textContent = '';
     clearSlots();
+    // Math War (B15b): the slots overlap the pair and keep room for its sum
+    for (const id of ['p1-card-slot', 'p2-card-slot']) document.getElementById(id).classList.toggle('pair', RULES.up > 1);
     clearWarPile();
     updateCounts();
     updateButtons();
@@ -743,14 +770,17 @@
 
   // Rules in use (B12): the exact rules, written from RULES into the menu at every deal
   function showRules() {
-    const d = RULES.down;
-    const deal = RULES.deck === 32 ? 'Each player gets 16 cards (a 32-card deck, 7 to ace).' : 'Each player gets 26 cards.';
+    const d = RULES.down, downs = `${d} card${d === 1 ? '' : 's'}`;
+    const deal = RULES.deck === 32 ? 'Each player gets 16 cards (a 32-card deck, 7 to ace).'
+      : RULES.deck === 40 ? 'Each player gets 20 cards (a 40-card deck, ace to 10; the ace counts 1).' : 'Each player gets 26 cards.';
+    const math = RULES.up > 1;   // Math War (B15b): two cards up, summed
     const cap = !RULES.maxRounds ? 'No round limit: play until a deck runs out.'
       : RULES.overtime ? `Round limit: from round ${RULES.maxRounds} on, the first round that leaves the counts unequal ends the game, and more cards wins.`
       : `Round limit: the game ends after round ${RULES.maxRounds}; more cards wins, and level counts draw.`;
     document.getElementById('rules-text').innerHTML = [
-      deal + ' Both flip their top card, and the higher card takes both.',
-      `A tie starts a war: each lays up to ${d} card${d === 1 ? '' : 's'} face down, always keeping one to flip, then flips again. Wars can chain.`,
+      deal + (math ? ' Both turn up two cards, and the higher sum takes them all.' : ' Both flip their top card, and the higher card takes both.'),
+      math ? `Equal sums start a war: each lays up to ${downs} face down, always keeping one to flip, then turns up two again.`
+        : `A tie starts a war: each lays up to ${downs} face down, always keeping one to flip, then flips again. Wars can chain.`,
       'A player with no card left to flip loses the war.',
       `Won cards are ${POT_TEXT[RULES.potOrder]}.`,
       'A player whose deck runs out loses; both out at once is a draw.',
@@ -860,18 +890,23 @@
     const s1 = sum(u1), s2 = sum(u2);
     pot.push(...u1, ...u2);
 
-    document.getElementById('p1-card-slot').innerHTML = u1.map(c => cardHTML(c)).join('');
-    document.getElementById('p2-card-slot').innerHTML = u2.map(c => cardHTML(c)).join('');
+    // Math War (B15b): each pair shows its sum under it ("7 + 3 = 10", or "9" for a lone card), and the
+    // screen-reader text and result line carry the sums; with one card up all of this stays as it was
+    const math = RULES.up > 1;
+    const eq = (us, s) => math ? `<div class="sum">${us.map(c => c.val).join(' + ')}${us.length > 1 ? ' = ' + s : ''}</div>` : '';
+    document.getElementById('p1-card-slot').innerHTML = u1.map(c => cardHTML(c)).join('') + eq(u1, s1);
+    document.getElementById('p2-card-slot').innerHTML = u2.map(c => cardHTML(c)).join('') + eq(u2, s2);
     // Counts update once the round settles: finishRound() or the war branch below
     // Screen readers hear which cards were played along with the result
-    const names = us => us.map(cardName).join(' and ');
-    const played = `<span class="sr-only">You: ${names(u1)}. CPU: ${names(u2)}. </span>`;
+    const names = (us, s) => us.map(cardName).join(' plus ') + (math ? `, ${s}` : '');
+    const played = `<span class="sr-only">You: ${names(u1, s1)}. CPU: ${names(u2, s2)}. </span>`;
 
     if (s1 !== s2) {
       const youWin = s1 > s2;
       document.querySelectorAll(`#${youWin ? 'p1' : 'p2'}-card-slot .card`).forEach(el => el.classList.add('winner-glow'));
       document.querySelectorAll(`#${youWin ? 'p2' : 'p1'}-card-slot .card`).forEach(el => el.classList.add('loser-dim'));
-      setMessage(played + `<strong>${youWin ? 'You win' : 'CPU wins'}</strong> this round and ${youWin ? 'take' : 'takes'} ${pot.length} cards`);
+      const score = math ? ` ${Math.max(s1, s2)} to ${Math.min(s1, s2)}` : ' this round';
+      setMessage(played + `<strong>${youWin ? 'You win' : 'CPU wins'}</strong>${score} and ${youWin ? 'take' : 'takes'} ${pot.length} cards`);
       (youWin ? p1 : p2).push(...orderPot(pot));
       biggestPot = Math.max(biggestPot, pot.length);
       finishRound();
@@ -898,7 +933,8 @@
     pot.push(...p1.splice(0, Math.min(RULES.down, p1.length - 1)));
     pot.push(...p2.splice(0, Math.min(RULES.down, p2.length - 1)));
     showWarPile(pot.length - u1.length - u2.length); // everything in the pot except the face-up cards
-    setMessage(played + '<span class="war-text"><span aria-hidden="true">⚔ </span>WAR!<span aria-hidden="true"> ⚔</span></span>');
+    setMessage(played + '<span class="war-text"><span aria-hidden="true">⚔ </span>WAR!<span aria-hidden="true"> ⚔</span></span>' +
+      (math ? ` ${s1}&nbsp;equals&nbsp;${s2}` : ''));   // no-break spaces keep the sums on one line
     updateCounts();
     schedule(() => battle(pot), speedDelay());
   }

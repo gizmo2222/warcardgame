@@ -15,5 +15,3 @@ comparison > -> >= | const youWin = s1 > s2; | after: if (s1 !== s2) {
 comparison > -> >= | const title = p1.length === p2.length ? "IT'S A DRAW" : p1.length > p2.length ? 'YOU WIN!' : 'CPU WINS!'; | after: updateButtons();
 # Redundant: endGame() leaves the buttons as updateButtons() would:
 statement return; ->  | return; | after: endGame(!out);
-# The sum's start value is added to both sides, so only the difference is ever read:
-number 0 -> 1 | const sum = us => us.reduce((t, c) => t + c.val, 0); | after: const u2 = p2.splice(0, RULES.up);
