@@ -21,7 +21,7 @@ test('the model plays every seed exactly like the page on Auto Play', () => {
 
 // B5a: the model takes the page's RULES as built, and those are the rules the docs describe
 test('AS_BUILT takes the RULES object from the page', () => {
-  assert.deepEqual(JSON.parse(PAGE_RULES), { down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 52 });
+  assert.deepEqual(JSON.parse(PAGE_RULES), { down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 52, up: 1 });
   for (const [k, v] of Object.entries(JSON.parse(PAGE_RULES))) assert.equal(AS_BUILT[k], v, k);
 });
 
@@ -90,7 +90,7 @@ test('the judge rejects stalls, draws and unfairness, and keeps a clear gain', {
 });
 
 test('every variant has a unique name and only known rule keys', { skip: skipTool }, () => {
-  const keys = new Set(['down', 'potOrder', 'shortWar', 'bothOut', 'war', 'aceUpset', 'maxRounds', 'overtime', 'deck']);
+  const keys = new Set(['down', 'potOrder', 'shortWar', 'bothOut', 'war', 'aceUpset', 'maxRounds', 'overtime', 'deck', 'up']);
   assert.equal(new Set(VARIANTS.map(v => v.name)).size, VARIANTS.length);
   for (const v of VARIANTS) for (const k of Object.keys(v.rules)) assert.ok(keys.has(k), `${v.name}: ${k}`);
 });
@@ -219,11 +219,11 @@ test('B5b: each rule set holds exactly its rules', () => {
   const g = loadGame({ seed: 76 });
   const sets = JSON.parse(g.run('JSON.stringify(RULE_SETS)'));
   assert.deepEqual(sets, {
-    standard: { name: 'Standard', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 52 },
-    classic: { name: 'Classic (play to the last card)', down: 3, potOrder: 'shuffle', maxRounds: 0, overtime: false, deck: 52 },
-    quick: { name: 'Quick game (32 cards)', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 32 },
-    'one-down': { name: 'One-down wars', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true, deck: 52 },
-    'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true, deck: 52 },
+    standard: { name: 'Standard', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 52, up: 1 },
+    classic: { name: 'Classic (play to the last card)', down: 3, potOrder: 'shuffle', maxRounds: 0, overtime: false, deck: 52, up: 1 },
+    quick: { name: 'Quick game (32 cards)', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 32, up: 1 },
+    'one-down': { name: 'One-down wars', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
+    'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
   });
 });
 

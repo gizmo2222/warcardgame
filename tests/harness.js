@@ -53,14 +53,17 @@ class FakeElement {
     this.inert = false;
     this.value = '';
     this._html = '';
-    this.card = null;   // the .card element inside, when innerHTML holds one
+    this.card = null;   // the first .card element inside, when innerHTML holds one
+    this.cards = [];    // every .card element inside
     this.parent = null;
   }
   get innerHTML() { return this._html; }
   set innerHTML(v) {
     this._html = String(v);
     this.children = [];
-    this.card = /class="card[ "]/.test(this._html) ? new FakeElement(this.doc, '', 'div') : null;
+    // one fake element per .card in the markup; .card is the first
+    this.cards = (this._html.match(/class="card[ "]/g) || []).map(() => new FakeElement(this.doc, '', 'div'));
+    this.card = this.cards[0] || null;
   }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
@@ -100,6 +103,11 @@ function makeDocument() {
     const m = /^#([\w-]+) \.card$/.exec(sel);
     if (!m) throw new Error('fake querySelector does not handle: ' + sel);
     return byId[m[1]] ? byId[m[1]].card : null;
+  };
+  doc.querySelectorAll = sel => {
+    const m = /^#([\w-]+) \.card$/.exec(sel);
+    if (!m) throw new Error('fake querySelectorAll does not handle: ' + sel);
+    return byId[m[1]] ? byId[m[1]].cards : [];
   };
   return { doc, byId };
 }

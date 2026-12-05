@@ -11,7 +11,9 @@ number 0 -> 1 | let wars = 0, longestChain = 0, biggestPot = 0, chain = 0; | aft
 number 0 -> 1 | let wars = 0, longestChain = 0, biggestPot = 0, chain = 0; | after: // This game's stats, shown at game over and kept in memory only (B11): every tie is a war | #3
 number 0 -> 1 | let wars = 0, longestChain = 0, biggestPot = 0, chain = 0; | after: // This game's stats, shown at game over and kept in memory only (B11): every tie is a war | #4
 # '>' after '!==' or a draw check, so '>=' never sees equal values:
-comparison > -> >= | const youWin = c1.val > c2.val; | after: if (c1.val !== c2.val) {
+comparison > -> >= | const youWin = s1 > s2; | after: if (s1 !== s2) {
 comparison > -> >= | const title = p1.length === p2.length ? "IT'S A DRAW" : p1.length > p2.length ? 'YOU WIN!' : 'CPU WINS!'; | after: updateButtons();
 # Redundant: endGame() leaves the buttons as updateButtons() would:
 statement return; ->  | return; | after: endGame(!out);
+# The sum's start value is added to both sides, so only the difference is ever read:
+number 0 -> 1 | const sum = us => us.reduce((t, c) => t + c.val, 0); | after: const u2 = p2.splice(0, RULES.up);

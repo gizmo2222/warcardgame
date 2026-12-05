@@ -32,6 +32,7 @@ A draw needs eight ties in a row in one round (the bigger stack holds 26+ cards 
 | pot-high-first | 49.1% | 0.0% | 0.0% | 123 / 148 / 280 / 500 / 501 | 1.2 | 7.1 | 51.8% | 29.4% | 49.5% | 4.7 | 46.4% |
 | short-war-forfeit | 50.3% | 0.0% | 0.0% | 180 / 221 / 492 / 500 / 501 | 2.1 | 6.3 | 49.7% | 41.7% | 46.3% | 6.4 | 46.2% |
 | both-out-return | 50.6% | 0.0% | 0.0% | 202 / 242 / 500 / 500 / 501 | 2.1 | 6.3 | 53.7% | 41.7% | 50.0% | 6.7 | 48.8% |
+| math-war | 48.4% | 0.0% | 0.0% | 38 / 50 / 99 / 192 / 352 | 0.4 | 7.0 | 18.8% | 22.0% | 17.0% | 3.7 | 33.3% |
 | sum-war | 51.3% | 0.0% | 0.0% | 249 / 279 / 500 / 500 / 501 | 2.1 | 6.1 | 47.4% | 27.6% | 0.0% | 7.3 | 48.6% |
 | cap-300 | 50.0% | 2.0% | 0.0% | 202 / 199 / 300 / 300 / 300 | 1.3 | 6.3 | 48.4% | 33.7% | 45.1% | 5.7 | 45.3% |
 | cap-500 | 50.5% | 0.9% | 0.0% | 202 / 242 / 500 / 500 / 500 | 2.1 | 6.3 | 53.7% | 41.7% | 50.0% | 6.7 | 48.4% |
@@ -69,6 +70,7 @@ game as built by 20% on median length, p99 length, wars per 100 rounds or lead c
 | pot-high-first | The pot goes under the winner sorted high to low. | reject | better median length, but worse lead changes |
 | short-war-forfeit | A player without cards for a full war loses the game. | reject | no clear gain over the game as built |
 | both-out-return | Both out in one war: each takes back their own cards and play goes on, so no draws. | reject | no clear gain over the game as built |
+| math-war | Math War: a 40-card deck (ace low, 1 to 10); each turns up two cards and the higher sum takes the pot. | reject | better median length, long tail (p99), but worse lead changes |
 | sum-war | In a war each lays up to 3 cards face up; the higher total takes the pot. | reject | no clear gain over the game as built |
 | cap-300 | Sudden death: after round 300 the player with more cards wins; level counts draw. | reject | too many draws (2.0%) |
 | cap-500 | Sudden death after round 500; level counts draw. | reject | no clear gain over the game as built |
