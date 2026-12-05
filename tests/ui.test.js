@@ -274,3 +274,55 @@ test('B17: the card animation reads --deal, falls back to 0.25 s, and reduced mo
   assert.equal(page.match(/animation: deal /g).length, 1, 'one deal animation rule');
   assert.match(page, /prefers-reduced-motion: reduce\) \{\s*\.card, \.message-bar \.war-text \{ animation: none; \}/);
 });
+
+// B18: a win/loss tally for this visit only, in memory; it survives New Game, Play Again and a rules change
+const tallyText = g => g.el['go-tally'].textContent;
+
+test('B18: the tally counts each result, singular and plural, and is in the dialog description', () => {
+  const g = loadGame({ seed: 81 });
+  assert.equal(tallyText(g), '', 'nothing is shown before the first game ends');
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'warcardgame.html'), 'utf8');
+  assert.match(page, /aria-describedby="[^"]*\bgo-tally\b[^"]*"/);
+  assert.match(page, /<p id="go-tally"><\/p>/);
+  g.setDecks(['K'], ['5']);
+  g.click('btn-flip');
+  assert.equal(tallyText(g), 'This visit: 1 win, 0 losses, 0 draws.');
+  g.click('btn-again');
+  g.setDecks(['K'], ['5']);
+  g.click('btn-flip');
+  assert.equal(tallyText(g), 'This visit: 2 wins, 0 losses, 0 draws.');
+  g.click('btn-new');
+  g.setDecks(['5'], ['K']);
+  g.click('btn-flip');
+  assert.equal(g.el['go-title'].textContent, 'CPU WINS!');
+  assert.equal(tallyText(g), 'This visit: 2 wins, 1 loss, 0 draws.');
+  g.click('btn-again');
+  g.setDecks(['5', '2'], ['K', 'A']);
+  g.click('btn-flip');
+  g.click('btn-flip');
+  assert.equal(tallyText(g), 'This visit: 2 wins, 2 losses, 0 draws.');
+});
+
+test('B18: a both-out draw counts as a draw, and a rules change keeps the tally', () => {
+  const g = loadGame({ seed: 82 });
+  g.setDecks(['9'], ['9♥']);
+  g.click('btn-flip');
+  assert.equal(g.el['go-title'].textContent, "IT'S A DRAW");
+  assert.equal(tallyText(g), 'This visit: 0 wins, 0 losses, 1 draw.');
+  g.pickRules('quick');
+  g.setDecks(['K'], ['5']);
+  g.click('btn-flip');
+  assert.equal(tallyText(g), 'This visit: 1 win, 0 losses, 1 draw.');
+  g.pickRules('standard');
+  g.setDecks(['9'], ['9♥']);
+  g.click('btn-flip');
+  assert.equal(tallyText(g), 'This visit: 1 win, 0 losses, 2 draws.');
+});
+
+test('B18: a round-limit game counts for the side with more cards', () => {
+  const g = loadGame({ seed: 83, rules: { maxRounds: 1 } });
+  g.setDecks(['K', '2'], ['5', '3']);
+  g.click('btn-flip');
+  assert.equal(g.el['go-title'].textContent, 'YOU WIN!');
+  assert.equal(tallyText(g), 'This visit: 1 win, 0 losses, 0 draws.');
+});

@@ -38,7 +38,7 @@ helpers to set decks (`setDecks`), click, press keys, run the pending timeout (`
 | `game.test.js` | Deck, deal, rounds, wars, game end |
 | `paths.test.js` | Every branch: short-handed wars, draws, auto play, keys, dialog |
 | `regressions.test.js` | One test per fixed bug (P2-1: held Enter on Flip) |
-| `ui.test.js` | Live region off during Auto Play, round copy, speed slider, war counter and game-over stats, rules menu and its "Rules in use" text (B12) |
+| `ui.test.js` | Live region off during Auto Play, round copy, speed slider, war counter and game-over stats, rules menu and its "Rules in use" text (B12), this visit's win/loss tally (B18) |
 | `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners plus the speed slider's input and the rules select's change |
 | `csp-hash.test.js` | The CSP hash tool (`csp-hash.js`) on scratch pages |
 | `mutate.test.js` | The mutation tool itself, and stale keys in `mutants-equivalent.txt` |
