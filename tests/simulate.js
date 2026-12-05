@@ -6,7 +6,7 @@
 //
 // Two engines:
 //   playPage(seed, rules)  plays the real page script on Auto Play through tests\harness.js, with the
-//                          page's RULES fields overridden by `rules` (down, potOrder, maxRounds, overtime).
+//                          page's RULES fields overridden by `rules` (down, potOrder, maxRounds, overtime, deck).
 //   playModel(seed, rules) a fast copy of the rules with switches for variants. For every variant the page
 //                          supports it makes the same Math.random calls in the same order as the page, so
 //                          every seed gives the same winner, round count and final counts; checkModel() proves it.
@@ -26,10 +26,11 @@ const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']
 const SUITS = ['♠', '♥', '♦', '♣'];
 const DEFAULT_DELAY_MS = Math.round(1200 / 5); // speed slider starts at 5
 
-function makeDeck() {
+function makeDeck(size = 52) {
   const deck = [];
+  const from = size === 32 ? 5 : 0;  // 32 cards: 7 to ace
   for (const suit of SUITS)
-    for (let i = 0; i < RANKS.length; i++) deck.push({ rank: RANKS[i], suit, val: i + 2 });
+    for (let i = from; i < RANKS.length; i++) deck.push({ rank: RANKS[i], suit, val: i + 2 });
   return deck;
 }
 
@@ -38,6 +39,7 @@ function makeDeck() {
 //   down       face-down cards per war: a number, or 'rank' (2-5: 1, 6-9: 2, 10-A: 3; model only)
 //   potOrder   'shuffle' | 'highFirst' / 'lowFirst' (stable sort by value, pot order breaks ties) |
 //              'played' (as laid; model only)
+//   deck       52 (2 to ace) or 32 (7 to ace): cards in the deck, dealt half each
 //   maxRounds  0: none. Otherwise the game ends after this round; more cards wins, equal is a draw
 //   overtime   with maxRounds: equal counts at the cap play on until a round ends with them unequal
 const PAGE_RULES = loadGame({ seed: 1 }).run('JSON.stringify(RULES)');
@@ -49,7 +51,7 @@ const AS_BUILT = Object.assign(JSON.parse(PAGE_RULES), {
   aceUpset: false,      // true: a 2 beats an Ace
 });
 
-// The sets in the page's Rules menu (B5b), read from the page: key -> { name, down, potOrder, maxRounds, overtime }.
+// The sets in the page's Rules menu (B5b), read from the page: key -> { name, down, potOrder, maxRounds, overtime, deck }.
 const MENU_SETS = JSON.parse(loadGame({ seed: 1 }).run('JSON.stringify(RULE_SETS)'));
 
 function compare(a, b, rules) {
@@ -76,8 +78,9 @@ function playModel(seed, rulesIn = {}, cap = 20000) {
     }
     return arr;
   };
-  const deck = shuffle(makeDeck()).map((c, i) => Object.assign(c, { id: i }));
-  let p1 = deck.slice(0, 26), p2 = deck.slice(26);
+  const deck = shuffle(makeDeck(rules.deck)).map((c, i) => Object.assign(c, { id: i }));
+  const half = deck.length / 2;
+  let p1 = deck.slice(0, half), p2 = deck.slice(half);
   const s = { winner: null, rounds: 0, wars: 0, maxChain: 0, shortWars: 0, bigPile: 0, cantFight: false,
     bothOut: 0, leadChanges: 0, maxDeficitWinner: 0, end: '' };
   const seen = rules.potOrder === 'shuffle' ? null : new Set();
@@ -238,6 +241,7 @@ function summarise(games) {
 const VARIANTS = [
   { name: 'as-built', rules: {}, idea: 'The rules in warcardgame.html: round limit 500 with overtime.' },
   { name: 'classic', rules: { maxRounds: 0 }, idea: 'No round limit: play until a deck runs out (the rules before B1).' },
+  { name: 'short-deck-32', rules: { deck: 32 }, idea: 'A 32-card deck (7 to ace), 16 cards each, so games are shorter.' },
   { name: 'war-1-down', rules: { down: 1 }, idea: 'One face-down card per war instead of three.' },
   { name: 'war-2-down', rules: { down: 2 }, idea: 'Two face-down cards per war.' },
   { name: 'rank-stakes', rules: { down: 'rank' }, idea: 'Low ties (2-5) lay 1, middle (6-9) lay 2, high (10-A) lay 3: the stakes rise with the tie.' },
@@ -331,10 +335,10 @@ function markdown(rep) {
   L.push(`## Variants, ${rep.results[0].games} model games each`, '');
   L.push(...head, ...rep.results.map(row), '');
   L.push(`## Rule sets in the menu, ${rep.menu[0].games} model games each`, '');
-  L.push('| Rule set | War cards down | Pot order | Round limit | You win | Draw | Stall | Rounds median / p90 / p99 / max | Page matches model |', '|---|---|---|---|---|---|---|---|---|');
+  L.push('| Rule set | Deck | War cards down | Pot order | Round limit | You win | Draw | Stall | Rounds median / p90 / p99 / max | Page matches model |', '|---|---|---|---|---|---|---|---|---|---|');
   const limit = r => (!r.maxRounds ? 'none' : `${r.maxRounds}${r.overtime ? ', overtime' : ''}`);
   for (const r of rep.menu)
-    L.push(`| ${r.name} | ${r.rules.down} | ${r.rules.potOrder} | ${limit(r.rules)} | ${f1(r.p1Share)} | ${f1(r.drawRate)} | ${f1(r.stallRate)} | ${r.rounds ? `${r.rounds.median} / ${r.rounds.p90} / ${r.rounds.p99} / ${r.rounds.max}` : '-'} | ${r.pageCount - r.mismatches.length} of ${r.pageCount} seeds |`);
+    L.push(`| ${r.name} | ${r.rules.deck} | ${r.rules.down} | ${r.rules.potOrder} | ${limit(r.rules)} | ${f1(r.p1Share)} | ${f1(r.drawRate)} | ${f1(r.stallRate)} | ${r.rounds ? `${r.rounds.median} / ${r.rounds.p90} / ${r.rounds.p99} / ${r.rounds.max}` : '-'} | ${r.pageCount - r.mismatches.length} of ${r.pageCount} seeds |`);
   const unfair = rep.menu.filter(r => Math.abs(r.p1Share - 0.5) > 0.03);
   L.push('', unfair.length ? `Not fair (player share outside 50% ± 3 points): ${unfair.map(r => r.name).join(', ')}.` :
     'Every set is fair: the player share is within 50% ± 3 points.', '');
