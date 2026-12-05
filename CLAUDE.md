@@ -82,19 +82,21 @@ Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check th
 
 ## Rules as built
 
-- 26 cards each. Higher card takes both; the pot is shuffled into the bottom of the winner's deck.
+- 26 cards each (Standard). Higher card takes both; the pot is shuffled into the bottom of the winner's deck.
 - Tie: each lays up to 3 face-down, always keeping one to flip, then flips again. Wars chain.
 - A player with no card to flip loses the war; the pot goes to the other player unshuffled.
 - The game ends as soon as either deck is empty after a round. Both out at once: a draw.
-- Every rule choice is one object, `RULES = { down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true }`
-  (B5a), which `tests\simulate.js` reads as its as-built rules; `loadGame({ seed, rules })` overrides fields.
+- Every rule choice is one object, `RULES = { down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true,
+  deck: 52, up: 1 }` (B5a), which `tests\simulate.js` reads as its as-built rules; `loadGame({ seed, rules })`
+  overrides fields. `deck` is 52, 32 (7 to ace, B14) or 40 (ace to 10, ace = 1, B15a); `up` is the cards each
+  player turns up per battle, compared by their sum (2 in Math War, B15).
 - Round limit (`RULES.maxRounds`, B1): from round 500 on, the first round that ends with unequal counts
   ends the game and more cards wins; level counts play on (overtime). The cap never makes a draw. The
   dialog then shows "Round limit: most cards wins." (`#go-reason`, cleared by `newGame`).
 - Rules menu (B5b): `<details id="rules-menu">` with `#rules-select`, one option per `RULE_SETS` key (standard,
-  one-down, low-first). `changeRules()` copies the set into `RULES`, sets `#rules-name` and the fair note, then deals
+  classic, quick, one-down, low-first, math). `changeRules()` copies the set into `RULES`, sets `#rules-name` and the fair note, then deals
   a new game; init calls it in place of `newGame()`. `newGame` never touches `RULES`, so the set survives New Game
-  and Play Again. Memory only: no storage, no URL. docs/BALANCE.md has a row per set (B5c): all three are fair.
+  and Play Again. Memory only: no storage, no URL. docs/BALANCE.md has a row per set (B5c): all six are fair.
 - Rules text (B12): `showRules()`, called by `newGame`, fills `#rules-text` inside the menu from `RULES`, so it
   always states the rules in play (war cards face down, pot order, round limit or none).
 - Balance as built: fair (player wins about 50%), always ends, median about 200 rounds, never past
