@@ -10,6 +10,8 @@ the first "todo" rows in order.
 Decisions (Nick, 2026-12-04): B1 becomes the default rule; B5 is built in three steps; B4, B6, B7 and B8 are
 struck; `/research` (B9) runs before the batches, and its findings land here as new rows.
 
+Decisions (Nick, 2026-12-05): B13, B14 and B19 yes; B15 built now as B15a-B15b; B18 for this visit only (in memory).
+
 2026-12-05: every done row is live on GitHub Pages (built f596bd7, checked in Chrome under the CSP hash); see
 "Backlog land" in docs/overhaul-state.md. B13, B14, B15, B18 and B19 still need Nick.
 
@@ -27,17 +29,19 @@ struck; `/research` (B9) runs before the batches, and its findings land here as 
 | B5b | Rules menu step 2: menu markup and a setting that survives New Game (in memory only), with tests and the CSP/security check | P7-7 | M | 2 | done 2026-12-04: `RULE_SETS` (standard, one-down, low-first) and `changeRules()` behind `<details id="rules-menu">`/`#rules-select`; the set lives in memory and survives New Game and Play Again, and the fair note follows the set. security.test.js allows one `change` listener, on the select only. A source test pins the `RULES` literal to the Standard set, so those mutants are killed, not marked equivalent (c72e107 on the B5b branch was dropped). |
 | B12 | "Rules in use" text inside the rules menu, stating the exact rules of the chosen variant (needs B5b) | R5 | S | 2 | done 2026-12-04: `showRules()`, called by `newGame`, fills `#rules-text` ("Rules in use") from `RULES`: war cards face down, pot order, round limit or none; the summary keeps its disclosure arrow, checked at 320px. For B13: a set with `maxRounds: 0` already reads "No round limit". |
 | B5c | Rules menu step 3: wire `cap-500-overtime`, `high-first-1-down` and `pot-low-first`, regenerate docs/BALANCE.md per variant, update README.md | P7-7 | M | 2 | done 2026-12-04: `MENU_SETS` in `tests\simulate.js` reads the page's `RULE_SETS`; docs/BALANCE.md has a row per set (all fair: 50.6%, 49.4%, 49.4%; median 202, 194, 168 rounds; page matches the model on 100 of 100 seeds each). README gains a Rule sets part and the Rules menu under Controls. For B13/B14: a new set in `RULE_SETS` gets its BALANCE row and tests automatically. |
-| B13 | Name an uncapped "Classic (play to the last card)" choice beside the 500-round cap in the rules menu (needs B5c) | R4 | S | 2 | needs-decision: add a fourth choice that opts out of the B1 default? Recommend yes; 5 of 46 Play reviews ask for unlimited wars |
-| B14 | Quick game on a 32-card deck in the rules menu: median about 52 rounds against 204 (needs B5a; add the deck size to `tests\simulate.js`) | R6 | M | 2 | needs-decision: add a deck-size variant beyond the three agreed? Recommend yes; two War apps ship a short mode |
-| B15 | Math War variant: two cards each, higher sum takes all, faces removed, ace = 1, equation shown | R15 | L | 2 | needs-decision: new audience (classrooms, homeschool)? Recommend defer until B5a-c land, then the sum version only |
+| B13 | Name an uncapped "Classic (play to the last card)" choice beside the 500-round cap in the rules menu (needs B5c) | R4 | S | 2 | todo (Nick, 2026-12-05: yes) |
+| B14 | Quick game on a 32-card deck in the rules menu: median about 52 rounds against 204 (needs B5a; add the deck size to `tests\simulate.js`) | R6 | M | 2 | todo (Nick, 2026-12-05: yes) |
+| B15 | Math War variant: two cards each, higher sum takes all, faces removed, ace = 1, equation shown | R15 | L | 2 | split into B15a and B15b (Nick, 2026-12-05: build it now) |
+| B15a | Math War step 1: sum rule and 1-10 deck in the `RULES` object and `tests\simulate.js`, with the model-vs-page test | R15 | M | 2 | todo |
+| B15b | Math War step 2: show the equation on the table and in the live region; add the set to the rules menu with its rules text (B12) | R15 | M | 2 | todo |
 | B6 | Draw screen says why the game drew ("both ran out of cards in a war") | P6-12, top ten 6 | S | 1 | struck (Nick, 2026-12-04) |
 | B7 | Label the war pile "cards at stake" while it stays on the table | P6-9, top ten 7 | S | 1 | struck (Nick, 2026-12-04) |
 | B8 | Refresh README.md for players after the rule and control changes above | top ten 10 | S | 1 | struck (Nick, 2026-12-04) |
 | B9 | Run `/research` (overhaul phase 8 was skipped) before features such as stats or saved settings | Deferred, top ten 8 | L | 1 | done 2026-12-04: docs/research.md, new rows B10-B19 |
 | B16 | Short footer: "Free, no ads, no sign-up" | R10 | S | 1 | done 2026-12-04: `<footer class="site-footer">` under the table reads "Free, no ads, no sign-up." (markup and CSS only, script untouched). ui.test.js pins the text and that it says nothing about saving ("nothing saved" was not confirmed in research). Short screens: Flip stays in view, the footer scrolls below. |
 | B17 | Scale the 0.25 s deal animation with the speed slider, so 5x and up do not cut it short (pair with B3) | R11 | S | 1 | done 2026-12-04: `dealMs()` = half of `speedDelay()`, at most 250 ms; `changeSpeed` (also run at init) sets `--deal` on `#table`, and `.card` uses `animation: deal var(--deal, 0.25s)`. 5x 120 ms, 10x 60 ms, 1-2x 250 ms; reduced motion still off. For B19: sound timing can reuse `dealMs()`. |
-| B18 | Win/loss tally: for this visit only (in memory, S), or saved across visits (relaxes the no-storage guard in `tests\security.test.js`, M) | R13 | S | 1 | needs-decision: save stats across visits? Recommend no; in memory only after B11, since 3 of 999 reviews ask |
-| B19 | Opt-in sound: 2-3 synthesized Web Audio sounds under 0.3 s, off by default, one visible switch, not saved | R17 | M | 1 | needs-decision: add sound at all? Recommend yes, but only after B3 and B17, and test it under the CSP first |
+| B18 | Win/loss tally: for this visit only (in memory, S), or saved across visits (relaxes the no-storage guard in `tests\security.test.js`, M) | R13 | S | 1 | todo (Nick, 2026-12-05: this visit only, in memory; no storage) |
+| B19 | Opt-in sound: 2-3 synthesized Web Audio sounds under 0.3 s, off by default, one visible switch, not saved | R17 | M | 1 | todo (Nick, 2026-12-05: yes) |
 
 ## How the L items split
 
