@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZmOVhBGi4pIm5Gh/217lmZcZjIMkXJaBMoUWU8eYW3M='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W/XROYSWHGyfykibxX5CeZ94gzu0XJIBl5DcgYOv1lg='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -664,11 +664,12 @@
   <p class="fair-note" id="fair-note">Fair play: both decks are shuffled at random, won cards are shuffled under the winner's deck, and the CPU makes no choices. You win about half the games.</p>
 
   <!-- Game over overlay (hidden) -->
-  <div class="game-over" id="game-over" role="dialog" aria-modal="true" aria-labelledby="go-title" aria-describedby="go-subtitle go-reason go-stats" style="display:none">
+  <div class="game-over" id="game-over" role="dialog" aria-modal="true" aria-labelledby="go-title" aria-describedby="go-subtitle go-reason go-stats go-tally" style="display:none">
     <h2 id="go-title">YOU WIN!</h2>
     <p id="go-subtitle">Completed in <span id="go-rounds">0</span> <span id="go-rounds-word">rounds</span></p>
     <p id="go-reason"></p>
     <p id="go-stats"></p>
+    <p id="go-tally"></p>
     <button id="btn-again">Play Again</button>
   </div>
 
@@ -733,6 +734,9 @@
     lowFirst: 'put under the winner\'s deck lowest first' };
   // This game's stats, shown at game over and kept in memory only (B11): every tie is a war
   let wars = 0, longestChain = 0, biggestPot = 0, chain = 0;
+  // Games won, lost and drawn this visit (B18): memory only, so a reload or a closed tab starts again at 0.
+  // newGame never resets it, so it survives New Game, Play Again and a rules change.
+  const tally = { win: 0, loss: 0, draw: 0 };
 
   function schedule(fn, ms) {
     clearTimeout(timer);
@@ -983,13 +987,18 @@
     over = true;
     auto = false;
     updateButtons();
-    const title = p1.length === p2.length ? "IT'S A DRAW" : p1.length > p2.length ? 'YOU WIN!' : 'CPU WINS!';
+    const result = p1.length === p2.length ? 'draw' : p1.length > p2.length ? 'win' : 'loss';
+    tally[result]++;
+    const title = { draw: "IT'S A DRAW", win: 'YOU WIN!', loss: 'CPU WINS!' }[result];
     document.getElementById('go-title').textContent = title;
     document.getElementById('go-rounds').textContent = round;
     document.getElementById('go-rounds-word').textContent = round === 1 ? 'round' : 'rounds';
     if (capped) document.getElementById('go-reason').textContent = 'Round limit: most cards wins.';
     document.getElementById('go-stats').textContent =
       `Wars: ${wars}. Longest war chain: ${longestChain}. Biggest pot: ${biggestPot} cards.`;
+    const n = (k, one, many) => `${tally[k]} ${tally[k] === 1 ? one : many}`;
+    document.getElementById('go-tally').textContent =
+      `This visit: ${n('win', 'win', 'wins')}, ${n('loss', 'loss', 'losses')}, ${n('draw', 'draw', 'draws')}.`;
     showGameOver(true);
   }
 
