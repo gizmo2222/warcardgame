@@ -173,6 +173,15 @@ test('B11: New Game starts the stats again', () => {
 // ---- B12: Rules in use, inside the rules menu ----
 const rulesText = g => [...g.el['rules-text'].innerHTML.matchAll(/<li>([^<]*)<\/li>/g)].map(m => m[1]);
 
+test('B14: the Quick game rules state 16 cards each from a 32-card deck', () => {
+  const g = loadGame({ seed: 71 });
+  g.pickRules('quick');
+  assert.equal(rulesText(g)[0],
+    'Each player gets 16 cards (a 32-card deck, 7 to ace). Both flip their top card, and the higher card takes both.');
+  g.pickRules('standard');
+  assert.match(rulesText(g)[0], /^Each player gets 26 cards\. /);
+});
+
 test('B12: the Standard rules are stated in full', () => {
   assert.deepEqual(rulesText(loadGame({ seed: 71 })), [
     'Each player gets 26 cards. Both flip their top card, and the higher card takes both.',

@@ -23,6 +23,7 @@ A draw needs eight ties in a row in one round (the bigger stack holds 26+ cards 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | as-built | 50.6% | 0.0% | 0.0% | 202 / 242 / 500 / 500 / 501 | 2.1 | 6.3 | 53.7% | 41.7% | 50.0% | 6.7 | 48.8% |
 | classic | 50.3% | 0.0% | 0.0% | 202 / 271 / 564 / 1060 / 1978 | 2.4 | 6.3 | 54.9% | 46.1% | 51.2% | 7.3 | 49.3% |
+| short-deck-32 | 49.6% | 0.0% | 0.0% | 53 / 70 / 144 / 272 / 500 | 0.6 | 11.0 | 51.6% | 55.3% | 41.4% | 3.5 | 27.6% |
 | war-1-down | 49.6% | 0.0% | 0.0% | 342 / 332 / 500 / 501 / 501 | 2.1 | 6.3 | 66.3% | 12.5% | 0.3% | 8.1 | 48.2% |
 | war-2-down | 50.6% | 0.0% | 0.0% | 269 / 290 / 500 / 500 / 501 | 2.1 | 6.3 | 59.5% | 26.9% | 5.6% | 7.4 | 49.6% |
 | rank-stakes | 49.2% | 0.0% | 0.0% | 251 / 277 / 500 / 500 / 501 | 2.1 | 6.3 | 60.4% | 31.5% | 15.0% | 7.1 | 49.9% |
@@ -41,12 +42,13 @@ A draw needs eight ties in a row in one round (the bigger stack holds 26+ cards 
 
 ## Rule sets in the menu, 5000 model games each
 
-| Rule set | War cards down | Pot order | Round limit | You win | Draw | Stall | Rounds median / p90 / p99 / max | Page matches model |
-|---|---|---|---|---|---|---|---|---|
-| Standard | 3 | shuffle | 500, overtime | 50.6% | 0.0% | 0.0% | 202 / 500 / 500 / 501 | 100 of 100 seeds |
-| Classic (play to the last card) | 3 | shuffle | none | 50.3% | 0.0% | 0.0% | 202 / 564 / 1060 / 1978 | 100 of 100 seeds |
-| One-down wars | 1 | highFirst | 500, overtime | 49.4% | 0.0% | 0.0% | 194 / 454 / 500 / 501 | 100 of 100 seeds |
-| Low cards first | 3 | lowFirst | 500, overtime | 49.4% | 0.0% | 0.0% | 168 / 432 / 500 / 501 | 100 of 100 seeds |
+| Rule set | Deck | War cards down | Pot order | Round limit | You win | Draw | Stall | Rounds median / p90 / p99 / max | Page matches model |
+|---|---|---|---|---|---|---|---|---|---|
+| Standard | 52 | 3 | shuffle | 500, overtime | 50.6% | 0.0% | 0.0% | 202 / 500 / 500 / 501 | 100 of 100 seeds |
+| Classic (play to the last card) | 52 | 3 | shuffle | none | 50.3% | 0.0% | 0.0% | 202 / 564 / 1060 / 1978 | 100 of 100 seeds |
+| Quick game (32 cards) | 32 | 3 | shuffle | 500, overtime | 49.6% | 0.0% | 0.0% | 53 / 144 / 272 / 500 | 100 of 100 seeds |
+| One-down wars | 52 | 1 | highFirst | 500, overtime | 49.4% | 0.0% | 0.0% | 194 / 454 / 500 / 501 | 100 of 100 seeds |
+| Low cards first | 52 | 3 | lowFirst | 500, overtime | 49.4% | 0.0% | 0.0% | 168 / 432 / 500 / 501 | 100 of 100 seeds |
 
 Every set is fair: the player share is within 50% ± 3 points.
 
@@ -58,6 +60,7 @@ game as built by 20% on median length, p99 length, wars per 100 rounds or lead c
 | Variant | Idea | Verdict | Why |
 |---|---|---|---|
 | classic | No round limit: play until a deck runs out (the rules before B1). | reject | no clear gain over the game as built |
+| short-deck-32 | A 32-card deck (7 to ace), 16 cards each, so games are shorter. | reject | better median length, long tail (p99), wars per 100 rounds, but worse lead changes |
 | war-1-down | One face-down card per war instead of three. | reject | better lead changes, but worse median length |
 | war-2-down | Two face-down cards per war. | reject | no clear gain over the game as built |
 | rank-stakes | Low ties (2-5) lay 1, middle (6-9) lay 2, high (10-A) lay 3: the stakes rise with the tie. | reject | no clear gain over the game as built |

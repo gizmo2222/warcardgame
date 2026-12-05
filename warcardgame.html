@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0moqS+6+ulIp0gpz0XMn4MmOnPhj7stNETtl5CKePpk='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dV1JqM6+6mbezj+GUQ1ZbyjacNwAykHvC6+1FmaeEDU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -625,6 +625,7 @@
     <select id="rules-select">
       <option value="standard">Standard</option>
       <option value="classic">Classic (play to the last card)</option>
+      <option value="quick">Quick game (32 cards)</option>
       <option value="one-down">One-down wars</option>
       <option value="low-first">Low cards first</option>
     </select>
@@ -660,8 +661,9 @@
 
   function makeDeck() {
     const deck = [];
+    const ranks = RULES.deck === 32 ? RANKS.slice(5) : RANKS;  // 32 cards: 7 to ace
     for (const suit of SUITS)
-      for (const rank of RANKS)
+      for (const rank of ranks)
         deck.push({ rank, suit, val: RANK_VAL[rank] });
     return deck;
   }
@@ -684,16 +686,18 @@
   // Every rule choice in one place (B5a); tests\simulate.js models the same keys.
   //   down: face-down cards per war, always keeping one to flip
   //   potOrder: how the pot goes under the winner: 'shuffle', 'highFirst' or 'lowFirst' (stable sort by value)
+  //   deck: cards in the deck, dealt half each: 52 (2 to ace) or 32 (7 to ace)
   //   maxRounds: from this round on, a round that ends with unequal counts ends the game, more cards wins
   //     (0: no limit); without overtime the first round from then on ends it, level counts draw
-  const RULES = { down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true };
+  const RULES = { down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 52 };
   // The rule sets the menu offers (B5b); each carries every RULES key plus its menu name. Classic has no
   // round limit (B13), so its overtime is never read.
   const RULE_SETS = {
-    standard: { name: 'Standard', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true },
-    classic: { name: 'Classic (play to the last card)', down: 3, potOrder: 'shuffle', maxRounds: 0, overtime: false },
-    'one-down': { name: 'One-down wars', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true },
-    'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true }
+    standard: { name: 'Standard', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 52 },
+    classic: { name: 'Classic (play to the last card)', down: 3, potOrder: 'shuffle', maxRounds: 0, overtime: false, deck: 52 },
+    quick: { name: 'Quick game (32 cards)', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 32 },
+    'one-down': { name: 'One-down wars', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true, deck: 52 },
+    'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true, deck: 52 }
   };
   const POT_TEXT = { shuffle: 'shuffled under the winner\'s deck', highFirst: 'put under the winner\'s deck highest first',
     lowFirst: 'put under the winner\'s deck lowest first' };
@@ -717,8 +721,9 @@
     over = false;
     auto = false;
     const deck = shuffle(makeDeck());
-    p1 = deck.slice(0, 26);
-    p2 = deck.slice(26);
+    const half = deck.length / 2;
+    p1 = deck.slice(0, half);
+    p2 = deck.slice(half);
     round = 0;
     wars = longestChain = biggestPot = 0;
     showGameOver(false);
@@ -734,11 +739,12 @@
   // Rules in use (B12): the exact rules, written from RULES into the menu at every deal
   function showRules() {
     const d = RULES.down;
+    const deal = RULES.deck === 32 ? 'Each player gets 16 cards (a 32-card deck, 7 to ace).' : 'Each player gets 26 cards.';
     const cap = !RULES.maxRounds ? 'No round limit: play until a deck runs out.'
       : RULES.overtime ? `Round limit: from round ${RULES.maxRounds} on, the first round that leaves the counts unequal ends the game, and more cards wins.`
       : `Round limit: the game ends after round ${RULES.maxRounds}; more cards wins, and level counts draw.`;
     document.getElementById('rules-text').innerHTML = [
-      'Each player gets 26 cards. Both flip their top card, and the higher card takes both.',
+      deal + ' Both flip their top card, and the higher card takes both.',
       `A tie starts a war: each lays up to ${d} card${d === 1 ? '' : 's'} face down, always keeping one to flip, then flips again. Wars can chain.`,
       'A player with no card left to flip loses the war.',
       `Won cards are ${POT_TEXT[RULES.potOrder]}.`,

@@ -4,6 +4,19 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadGame } = require('./harness');
 
+test('B14: the quick set deals 16 each from a 32-card deck, 7 to ace, in every suit', () => {
+  const g = loadGame({ seed: 1 });
+  g.pickRules('quick');
+  assert.equal(g.p1.length, 16);
+  assert.equal(g.p2.length, 16);
+  const cards = [...g.p1, ...g.p2];
+  assert.equal(new Set(cards.map(c => c.rank + c.suit)).size, 32);
+  assert.deepEqual([...new Set(cards.map(c => c.rank))].sort(), ['10', '7', '8', '9', 'A', 'J', 'K', 'Q']);
+  assert.deepEqual(cards.map(c => c.val).sort((a, b) => a - b).filter((v, i) => i % 4 === 0), [7, 8, 9, 10, 11, 12, 13, 14]);
+  assert.equal(g.el['p1-count'].textContent, 16);
+  assert.deepEqual(g.state, { round: 0, busy: false, over: false, auto: false, timer: null, p1: 16, p2: 16 });
+});
+
 test('new game deals 26 each from a full 52-card deck', () => {
   const g = loadGame({ seed: 1 });
   assert.equal(g.p1.length, 26);
