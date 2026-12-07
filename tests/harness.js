@@ -124,49 +124,61 @@ function makeTimers() {
   };
 }
 
-// A fake Web Audio API (B19). log.contexts holds every AudioContext made, each with its oscillators; the
-// game's notes() helper reads them back as plain notes. A context starts 'suspended' at currentTime 10, so
-// a start time that ignores currentTime shows.
+// A fake Web Audio API (B19, B20). log.contexts holds every AudioContext made, each with its noise buffers
+// and buffer sources; log.bursts() reads the sources back as plain bursts. A context starts 'suspended' at
+// currentTime 10, so a start time that ignores currentTime shows. Its sampleRate is small to keep tests fast.
 function makeAudio() {
   const log = { contexts: [] };
+  // An AudioParam that records its [method, value, time] calls
+  const param = value => {
+    const calls = [];
+    return {
+      value, calls,
+      setValueAtTime(v, t) { calls.push(['set', v, t]); },
+      linearRampToValueAtTime(v, t) { calls.push(['lin', v, t]); },
+      exponentialRampToValueAtTime(v, t) { calls.push(['exp', v, t]); },
+    };
+  };
+  const node = fields => ({ ...fields, to: null, connect(n) { this.to = n; return n; } });
   class FakeAudioContext {
     constructor() {
       this.state = 'suspended';
       this.currentTime = 10;
+      this.sampleRate = 4000;
       this.destination = { name: 'destination' };
-      this.oscillators = [];
+      this.buffers = [];
+      this.sources = [];
       this.resumes = 0;
       log.contexts.push(this);
     }
     resume() { this.resumes++; this.state = 'running'; return Promise.resolve(); }
-    createGain() {
-      const ramps = [];
-      return {
-        ramps, to: null,
-        gain: {
-          setValueAtTime(v, t) { ramps.push(['set', v, t]); },
-          exponentialRampToValueAtTime(v, t) { ramps.push(['exp', v, t]); },
-        },
-        connect(node) { this.to = node; return node; },
-      };
+    createBuffer(channels, length, rate) {
+      const data = Array.from({ length: channels }, () => new Float32Array(length));
+      const buf = { channels, length, rate, getChannelData: c => data[c] };
+      this.buffers.push(buf);
+      return buf;
     }
-    createOscillator() {
-      const osc = {
-        type: 'sine', frequency: { value: 440 }, started: null, stopped: null, gainNode: null,
-        connect(node) { this.gainNode = node; return node; },
-        start(t) { this.started = t; },
-        stop(t) { this.stopped = t; },
-      };
-      this.oscillators.push(osc);
-      return osc;
+    createGain() { return node({ type: 'gain', gain: param(1) }); }
+    createBiquadFilter() { return node({ type: 'lowpass', frequency: param(350), Q: param(1) }); }
+    createBufferSource() {
+      const src = node({ buffer: null, started: null, offset: null, stopped: null,
+        start(t, off) { this.started = t; this.offset = off; }, stop(t) { this.stopped = t; } });
+      this.sources.push(src);
+      return src;
     }
   }
-  // Every oscillator of every context as { type, freq, start, stop, gain, out }: gain is its gain node's
-  // [method, value, time] calls, out whether that gain node feeds the context's destination
-  log.notes = () => log.contexts.flatMap(c => c.oscillators.map(o => ({
-    type: o.type, freq: o.frequency.value, start: o.started, stop: o.stopped,
-    gain: o.gainNode ? o.gainNode.ramps : null, out: !!o.gainNode && o.gainNode.to === c.destination,
-  })));
+  // Every buffer source of every context as { noise, offset, start, stop, filter, gain, out }: noise
+  // whether it plays the context's first buffer; filter its filter node's type, Q and frequency calls
+  // (null when the source feeds no filter); gain the gain node's calls after it; out whether that gain
+  // node feeds the destination
+  log.bursts = () => log.contexts.flatMap(c => c.sources.map(s => {
+    const f = s.to && s.to.frequency ? s.to : null, g = f && f.to && f.to.gain ? f.to : null;
+    return {
+      noise: s.buffer === c.buffers[0], offset: s.offset, start: s.started, stop: s.stopped,
+      filter: f && { type: f.type, q: f.Q.value, freq: f.frequency.calls },
+      gain: g && g.gain.calls, out: !!g && g.to === c.destination,
+    };
+  }));
   return { log, FakeAudioContext };
 }
 

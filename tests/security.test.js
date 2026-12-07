@@ -68,10 +68,13 @@ test('P4-1: the script reads no input from outside the page and runs no strings 
   assert.equal([...script.matchAll(/addEventListener\(\s*'change'/g)].length, 1);
 });
 
-test('B19: sound is synthesized only: no audio files, no media elements, no microphone', () => {
+test('B19, B20: sound is synthesized only: no audio files, no media elements, no microphone', () => {
   for (const word of ['new Audio', 'decodeAudioData', 'createMediaElementSource', 'createMediaStreamSource',
     'getUserMedia', 'audioSession', '<audio'])
     assert.ok(!page.includes(word), `the page uses ${word}`);
   // The AudioContext is made in one place, the sound switch's handler
   assert.equal([...script.matchAll(/new AC\(\)|new (?:webkit)?AudioContext/g)].length, 1);
+  // B20: the only Web Audio nodes are a noise buffer, its sources, filters and gains: no oscillators
+  const made = new Set([...script.matchAll(/audio\.(create\w+)/g)].map(m => m[1]));
+  assert.deepEqual([...made].sort(), ['createBiquadFilter', 'createBuffer', 'createBufferSource', 'createGain']);
 });

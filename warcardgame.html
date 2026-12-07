@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UaPpb/YM+6Hlu4Ovw9QB4YKq4jCMm53SJzzsb30nuvU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L33XFqN23PMGRfTGsrJX+uIdjsMpBAIJ/ouOdxGQvbw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -748,8 +748,8 @@
   // newGame never resets it, so it survives New Game, Play Again and a rules change.
   const tally = { win: 0, loss: 0, draw: 0 };
   // Opt-in sound (B19): off at every load and never saved; newGame never touches it. The AudioContext is
-  // made by the first switch-on, never at load or from a timer.
-  let sound = false, audio = null;
+  // made by the first switch-on, never at load or from a timer, with the noise buffer every sound is cut from.
+  let sound = false, audio = null, noise = null;
 
   function schedule(fn, ms) {
     clearTimeout(timer);
@@ -1049,36 +1049,62 @@
     btn.textContent = sound ? 'Sound: on' : 'Sound: off';
     if (!sound) return;
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!audio && AC) audio = new AC();
+    if (!audio && AC) { audio = new AC(); noise = makeNoise(); }
     if (audio && audio.state === 'suspended') audio.resume();
   }
 
-  // Each sound as notes [Hz, ms, wave, start in s]; every sound ends within 0.3 s
+  // Each sound is bursts of filtered noise, like a card hitting the felt, never a musical tone. A burst is
+  // [start s, ms, attack ms, filter type, filter Hz at start, filter Hz at end, filter Q, peak gain];
+  // every sound ends within 0.3 s.
   const SOUNDS = {
-    tick: [[1760, 50, 'triangle', 0]],
-    war: [[220, 120, 'square', 0], [165, 120, 'square', 0.12]],
-    win: [[523, 120, 'triangle', 0], [784, 160, 'triangle', 0.12]],
-    loss: [[392, 120, 'triangle', 0], [262, 160, 'triangle', 0.12]],
-    draw: [[330, 250, 'triangle', 0]]
+    // a crisp snap: a bright crack and the soft thump of the card landing
+    tick: [[0, 40, 1, 'bandpass', 3000, 2200, 0.8, 0.5], [0, 30, 1, 'lowpass', 600, 600, 0.7, 0.3]],
+    // a riffle of eight quick clicks, then both decks slap down on the felt
+    war: [...Array.from({ length: 8 }, (_, i) => [i * 0.018, 14, 1, 'bandpass', 4200 - i * 150, 3600, 1.5, 0.3]),
+      [0.16, 90, 2, 'bandpass', 1400, 900, 0.7, 0.6], [0.16, 60, 1, 'lowpass', 400, 400, 0.7, 0.4]],
+    // gathering the cards in: a rising swell, then two bright taps squaring the deck
+    win: [[0, 180, 150, 'bandpass', 700, 3500, 1.2, 0.35],
+      [0.19, 45, 1, 'bandpass', 2600, 2000, 0.9, 0.45], [0.245, 45, 1, 'bandpass', 2600, 2000, 0.9, 0.45]],
+    // the cards sliding away: a falling sweep, then one dull low thud
+    loss: [[0, 220, 10, 'bandpass', 2800, 500, 1.2, 0.35], [0.2, 70, 2, 'lowpass', 350, 350, 0.7, 0.5]],
+    // level: two identical mid slaps, one per player
+    draw: [[0, 70, 1, 'bandpass', 1800, 1500, 0.8, 0.45], [0, 50, 1, 'lowpass', 500, 500, 0.7, 0.3],
+      [0.12, 70, 1, 'bandpass', 1800, 1500, 0.8, 0.45], [0.12, 50, 1, 'lowpass', 500, 500, 0.7, 0.3]]
   };
 
-  // One note: oscillator -> gain -> speakers, the gain falling from 0.15 to near silence over ms
-  function tone(freq, ms, type, at) {
+  // One second of white noise, made once with the context. Its own seeded generator (Park-Miller), so
+  // sound never draws on Math.random and cannot change the deal.
+  function makeNoise() {
+    const buf = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    let s = 1;
+    buf.getChannelData(0).forEach((_, i, d) => { s = s * 16807 % 2147483647; d[i] = s / 1073741823.5 - 1; });
+    return buf;
+  }
+
+  // One burst: noise -> filter (swept from hz to toHz) -> gain -> speakers. The gain rises from 0 to peak
+  // over the attack, then falls to near silence by the end. Each burst reads the noise from its own start
+  // time on, so the clicks of a riffle differ.
+  function burst(at, ms, attack, type, hz, toHz, q, peak) {
     const t0 = audio.currentTime + at, t1 = t0 + ms / 1000;
-    const osc = audio.createOscillator(), gain = audio.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.15, t0);
+    const src = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain();
+    src.buffer = noise;
+    filter.type = type;
+    filter.Q.value = q;
+    filter.frequency.setValueAtTime(hz, t0);
+    filter.frequency.exponentialRampToValueAtTime(toHz, t1);
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(peak, t0 + attack / 1000);
     gain.gain.exponentialRampToValueAtTime(0.001, t1);
-    osc.connect(gain);
+    src.connect(filter);
+    filter.connect(gain);
     gain.connect(audio.destination);
-    osc.start(t0);
-    osc.stop(t1);
+    src.start(t0, at);
+    src.stop(t1);
   }
 
   function play(name) {
     if (!sound || !audio) return;
-    for (const [freq, ms, type, at] of SOUNDS[name]) tone(freq, ms, type, at);
+    for (const b of SOUNDS[name]) burst(...b);
   }
 
   // ── Events ───────────────────────────────────────────────────────────────────
