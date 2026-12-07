@@ -12,6 +12,9 @@ struck; `/research` (B9) runs before the batches, and its findings land here as 
 
 Decisions (Nick, 2026-12-05): B13, B14 and B19 yes; B15 built now as B15a-B15b; B18 for this visit only (in memory).
 
+2026-12-06: B13, B14, B15a, B15b, B18 and B19 are live on GitHub Pages (built 6fb5b4a, checked in Chrome); see
+"Second backlog land" in docs/overhaul-state.md. Nick listened to the B19 sounds and wants all three changed: B20.
+
 2026-12-05: every done row is live on GitHub Pages (built f596bd7, checked in Chrome under the CSP hash); see
 "Backlog land" in docs/overhaul-state.md. B13, B14, B15, B18 and B19 still need Nick.
 
@@ -42,6 +45,7 @@ Decisions (Nick, 2026-12-05): B13, B14 and B19 yes; B15 built now as B15a-B15b; 
 | B17 | Scale the 0.25 s deal animation with the speed slider, so 5x and up do not cut it short (pair with B3) | R11 | S | 1 | done 2026-12-04: `dealMs()` = half of `speedDelay()`, at most 250 ms; `changeSpeed` (also run at init) sets `--deal` on `#table`, and `.card` uses `animation: deal var(--deal, 0.25s)`. 5x 120 ms, 10x 60 ms, 1-2x 250 ms; reduced motion still off. For B19: sound timing can reuse `dealMs()`. |
 | B18 | Win/loss tally: for this visit only (in memory, S), or saved across visits (relaxes the no-storage guard in `tests\security.test.js`, M) | R13 | S | 1 | done 2026-12-05: `endGame` counts each result in `tally` (wins, losses, draws), memory only and never reset by `newGame`, so it survives New Game, Play Again and a rules change; a reload starts at 0. The dialog shows it in `#go-tally` ("This visit: 2 wins, 1 loss, 0 draws."). No storage, so security.test.js is unchanged. |
 | B19 | Opt-in sound: 2-3 synthesized Web Audio sounds under 0.3 s, off by default, one visible switch, not saved | R17 | M | 1 | done 2026-12-05: `#btn-sound` (aria-pressed, "Sound: off" at every load, not saved) after Auto Play; its first switch-on makes the AudioContext in the click, never at load. `SOUNDS` holds five synthesized cues, each 0.3 s or less (tick on Flip at 6x and slower only, war, win, loss, draw), played by `tone`/`play`. Runs under the unchanged CSP (checked in the browser: state running, no errors). Tests in tests/sound.test.js; security.test.js bans audio files, media elements and the microphone. Not yet heard by Nick on a real device. |
+| B20 | Rework the B19 sounds: Nick listened on 2026-12-06 and wants the flip tick, the war cue and the win/loss/draw cues all changed (no detail given yet; ask Nick what is wrong with each, such as loudness, harshness, pitch or length, before editing) | B19 | S | 1 | todo: the notes are `SOUNDS` and the 0.15 start gain is in `tone` (warcardgame.html, Sound (B19) block); tests\sound.test.js pins each note, so update it with the change, run `tests\Update-CspHash.ps1`, and have Nick listen again before pushing (pushing `main` is the deploy). Sound stays off by default meanwhile. |
 
 ## How the L items split
 

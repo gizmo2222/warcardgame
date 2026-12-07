@@ -164,6 +164,14 @@ Pushing `main` is the deploy: `git push origin main`, then wait for the Pages bu
   round, and the rules menu, fair note, wars counter, speed value and footer show, with no console errors.
   Still waiting on Nick: B13, B14, B15, B18, B19 (docs/BACKLOG.md).
 
+- Second backlog land (2026-12-06): B13, B14, B15a, B15b, B18 and B19 were already merged and pushed to `main`; pushing
+  was the deploy, and Pages had built 6fb5b4a on 2026-12-05. Nick accepted that build as the release. No phase or
+  worker branches and no worktrees were left (`.claude/worktrees` is empty). On 6fb5b4a: 146 tests, 100/100 coverage,
+  mutation 100% (342 mutants, 11 equivalent); the live `warcardgame.html` and `index.html` match `main` byte for byte.
+  Smoke check in Chrome: index redirects, `script-src` holds the sha256 hash alone, the rules menu lists all six sets,
+  Sound starts off, a clicked Sound turns it on, a clicked Flip plays a round, no console errors. Nick listened to the
+  B19 sounds and wants the flip tick, war cue and win/loss/draw cues all changed; that is B20 in docs/BACKLOG.md.
+
 ## Deferred
 
 Nick left these for /backlog on 2026-12-04. Line numbers are in `warcardgame.html` unless named; see
