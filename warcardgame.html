@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UaPpb/YM+6Hlu4Ovw9QB4YKq4jCMm53SJzzsb30nuvU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B4GiMczullMs+2xebk979kJtkD6+mirZB9iinNJ1Mu4='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -748,8 +748,8 @@
   // newGame never resets it, so it survives New Game, Play Again and a rules change.
   const tally = { win: 0, loss: 0, draw: 0 };
   // Opt-in sound (B19): off at every load and never saved; newGame never touches it. The AudioContext is
-  // made by the first switch-on, never at load or from a timer.
-  let sound = false, audio = null;
+  // made by the first switch-on, never at load or from a timer, with the noise buffers every sound is cut from.
+  let sound = false, audio = null, noise = null, plays = 0;
 
   function schedule(fn, ms) {
     clearTimeout(timer);
@@ -1049,36 +1049,73 @@
     btn.textContent = sound ? 'Sound: on' : 'Sound: off';
     if (!sound) return;
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!audio && AC) audio = new AC();
+    if (!audio && AC) { audio = new AC(); noise = makeNoise(); }
     if (audio && audio.state === 'suspended') audio.resume();
   }
 
-  // Each sound as notes [Hz, ms, wave, start in s]; every sound ends within 0.3 s
+  // Each sound is bursts of noise, like cards on the felt, never a musical tone. A burst is
+  // [start s, ms, attack ms, hold ms, noise, filter type, filter Hz at start, filter Hz at end, Q, peak]:
+  // the gain rises to peak over the attack, stays there until hold ms, then dies away by the end. 'hiss' is
+  // smooth white noise, 'grit' a sparse crackle that sounds like paper. Every sound ends within 0.3 s.
+  // One card landing on the felt: a papery crack, the rattle of its edge and the thump of the table
+  const slap = (at, p) => [[at, 110, 1, 8, 'hiss', 'lowpass', 5000, 1400, 0.6, 0.4 * p],
+    [at, 90, 1, 18, 'grit', 'bandpass', 2200, 1300, 0.8, 0.8 * p], [at, 100, 2, 6, 'hiss', 'lowpass', 240, 160, 0.9, 0.4 * p]];
+  // The deck's edge knocked on the table to square it
+  const tap = at => [[at, 45, 1, 3, 'hiss', 'bandpass', 900, 600, 1.2, 0.45], [at, 45, 1, 3, 'hiss', 'lowpass', 300, 200, 0.9, 0.4]];
   const SOUNDS = {
-    tick: [[1760, 50, 'triangle', 0]],
-    war: [[220, 120, 'square', 0], [165, 120, 'square', 0.12]],
-    win: [[523, 120, 'triangle', 0], [784, 160, 'triangle', 0.12]],
-    loss: [[392, 120, 'triangle', 0], [262, 160, 'triangle', 0.12]],
-    draw: [[330, 250, 'triangle', 0]]
+    // fwip-thap: the card swishes through the air, then lands
+    tick: [[0, 70, 45, 45, 'hiss', 'bandpass', 1500, 4500, 0.7, 0.18], ...slap(0.05, 1)],
+    // tap, tap, TAP: three cards laid face down, the last one hardest
+    war: [...slap(0, 0.8), ...slap(0.09, 0.9), ...slap(0.18, 1.2)],
+    // gathering the cards in: a rustle that swells and brightens, then two knocks squaring the deck
+    win: [[0, 200, 120, 150, 'grit', 'bandpass', 700, 1600, 0.7, 1.2],
+      [0, 200, 120, 150, 'hiss', 'lowpass', 1200, 2500, 0.6, 0.12], ...tap(0.2), ...tap(0.25)],
+    // the cards sliding away: a rustle that starts at once, then darkens and fades
+    loss: [[0, 260, 8, 60, 'grit', 'bandpass', 1600, 600, 0.7, 1.1], [0, 260, 8, 60, 'hiss', 'lowpass', 2200, 700, 0.6, 0.1]],
+    // level: both last cards land together, a flam of two equal slaps
+    draw: [...slap(0, 1), ...slap(0.035, 1)]
   };
 
-  // One note: oscillator -> gain -> speakers, the gain falling from 0.15 to near silence over ms
-  function tone(freq, ms, type, at) {
-    const t0 = audio.currentTime + at, t1 = t0 + ms / 1000;
-    const osc = audio.createOscillator(), gain = audio.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.15, t0);
-    gain.gain.exponentialRampToValueAtTime(0.001, t1);
-    osc.connect(gain);
-    gain.connect(audio.destination);
-    osc.start(t0);
-    osc.stop(t1);
+  // One second of each noise, made once with the context. Its own seeded generator (Park-Miller), so
+  // sound never draws on Math.random and cannot change the deal. Grit is white noise to the 9th power:
+  // mostly near 0, with a scatter of sharp crackles.
+  function makeNoise() {
+    let s = 1;
+    const next = () => (s = s * 16807 % 2147483647) / 1073741823.5 - 1;
+    const fill = f => {
+      const buf = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+      buf.getChannelData(0).forEach((_, i, d) => { d[i] = f(); });
+      return buf;
+    };
+    return { hiss: fill(next), grit: fill(() => next() ** 9) };
   }
 
+  // One burst: noise -> filter (swept from hz to toHz) -> gain -> speakers. It reads the noise from shift
+  // plus its own start time on, so the slaps of one sound differ, and so do two plays of the same sound.
+  function burst(shift, at, ms, attack, hold, kind, type, hz, toHz, q, peak) {
+    const t0 = audio.currentTime + at, t1 = t0 + ms / 1000;
+    const src = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain();
+    src.buffer = noise[kind];
+    filter.type = type;
+    filter.Q.value = q;
+    filter.frequency.setValueAtTime(hz, t0);
+    filter.frequency.exponentialRampToValueAtTime(toHz, t1);
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(peak, t0 + attack / 1000);
+    gain.gain.setValueAtTime(peak, t0 + hold / 1000);
+    gain.gain.exponentialRampToValueAtTime(0.001, t1);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(audio.destination);
+    src.start(t0, shift + at);
+    src.stop(t1);
+  }
+
+  // Each play reads the noise 0.1 s further on, round seven places, so repeated flips are not identical
   function play(name) {
     if (!sound || !audio) return;
-    for (const [freq, ms, type, at] of SOUNDS[name]) tone(freq, ms, type, at);
+    const shift = plays++ % 7 / 10;
+    for (const b of SOUNDS[name]) burst(shift, ...b);
   }
 
   // ── Events ───────────────────────────────────────────────────────────────────
