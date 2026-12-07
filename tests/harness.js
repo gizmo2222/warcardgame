@@ -168,13 +168,13 @@ function makeAudio() {
     }
   }
   // Every buffer source of every context as { noise, offset, start, stop, filter, gain, out }: noise
-  // whether it plays the context's first buffer; filter its filter node's type, Q and frequency calls
+  // which of the context's buffers it plays, by the order they were made ('hiss', then 'grit'); filter its filter node's type, Q and frequency calls
   // (null when the source feeds no filter); gain the gain node's calls after it; out whether that gain
   // node feeds the destination
   log.bursts = () => log.contexts.flatMap(c => c.sources.map(s => {
     const f = s.to && s.to.frequency ? s.to : null, g = f && f.to && f.to.gain ? f.to : null;
     return {
-      noise: s.buffer === c.buffers[0], offset: s.offset, start: s.started, stop: s.stopped,
+      noise: ['hiss', 'grit'][c.buffers.indexOf(s.buffer)], offset: s.offset, start: s.started, stop: s.stopped,
       filter: f && { type: f.type, q: f.Q.value, freq: f.frequency.calls },
       gain: g && g.gain.calls, out: !!g && g.to === c.destination,
     };
