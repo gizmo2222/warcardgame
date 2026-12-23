@@ -24,6 +24,9 @@ Decisions (Nick, 2026-12-05): B13, B14 and B19 yes; B15 built now as B15a-B15b; 
 
 2026-12-23: B21-B24 added by /research, see docs/research/log.md (evidence and R ids in docs/research.md).
 
+2026-12-23: B25-B31 added on Nick's yes: the seven small value 1 rows of the same run (evidence and R ids in
+docs/research.md). B25 changes the same line of code as B23, so build those two in one session.
+
 | id | item | source | size | value | status |
 |---|---|---|---|---|---|
 | B10 | One plain line by the table: the shuffle is fair and the computer does not cheat (true today: pot shuffle, no CPU edge, 50% wins in docs/BALANCE.md) | R1 | S | 3 | done 2026-12-04: one line under the controls (`#fair-note`): fair shuffle, won cards shuffled under the winner's deck, the CPU makes no choices, you win about half. A ui test pins it to those claims, which the paths and simulate tests back. |
@@ -54,6 +57,13 @@ Decisions (Nick, 2026-12-05): B13, B14 and B19 yes; B15 built now as B15a-B15b; 
 | B22 | Quick game stops at round 31 and most cards wins (name `Quick game (up to 31 rounds)`, 32 cards, overtime kept), and two clearer set names in the same edit: `Wars: 1 card face down` and `Won cards go back lowest first`. Say rounds, not flips as the scope has it (its test pattern too), because B24 adds a press at each war. Scope: R22 and R29 in docs/research/check-2026-12-23-rules.md | R22, R29 | S | 2 | todo |
 | B23 | The round line names both cards: "9 beats 4. You take 2 cards". The first half is `aria-hidden`, because screen readers already hear both cards. Leave the `WAR!` line to B24. Scope: R25 in docs/research/check-2026-12-23-words-and-input.md | R25 | S | 2 | todo |
 | B24 | A tie waits for Flip (`WAR! Press Flip`, locked for 500 ms, chained ties too) and Auto Play holds it for `max(500, 2200 - 200 * speed)` ms; today a tie is on screen for 246 ms. No outline and no held-key rule. Scope: R19 in docs/research/check-2026-12-23-cards-and-ties.md | R19 | M | 2 | todo |
+| B25 | "Computer" for "CPU" everywhere on the page (score row, player label, fair note, round lines, hidden text, game-over title), and "You have no cards left for war." / "The computer has no cards left for war." Same line in `battle` as B23, so build the two together. 31 of 132 tests pin the old words, and so does README.md line 11; new CSP hash. Scope: R27 in docs/research/check-2026-12-23-words-and-input.md | R27 | S | 1 | todo |
+| B26 | "Rules in use" gives the card order, built from the deck in play ("Cards, low to high: 2 3 ... K A."), and the start line says the goal: `Press Flip. Win the most cards!` Not "all the cards", because at the round limit the bigger pile wins. New CSP hash. Scope: R24 in docs/research/check-2026-12-23-words-and-input.md | R24 | S | 1 | todo |
+| B27 | Page description, link preview text (`og:type`, `og:title`, `og:description`) and a real icon (48x48 PNG as a data address) in `warcardgame.html` and `index.html`. Head tags only, so no new CSP hash; one new test. Leave out `og:url`, `og:image` and a full canonical address: those are Nick's decision. Scope: R28 in docs/research/check-2026-12-23-reach-and-modes.md | R28 | S | 1 | todo |
+| B28 | Move New Game away from Flip: `.controls` keeps Flip Cards and Auto Play, and `.auto-row` becomes Sound, the speed group, then New Game last. Markup only, no confirm question, no new CSP hash. Scope: R12 in docs/research/check-2026-12-23-words-and-input.md | R12 | S | 1 | todo |
+| B29 | No scrolling at 1366x650: one media query for short, wide windows at the end of `<style>`. CSS only, so no new CSP hash. Measure it with B28 in place, which makes the table 6 px taller. Scope: R32 in docs/research/check-2026-12-23-words-and-input.md | R32 | S | 1 | todo |
+| B30 | Tapping your own deck flips too: a click listener on `#p1-stack` that does nothing in Auto Play. No role, no extra Tab stop, no hint text and no ignore time after a flip. One new test; new CSP hash. Scope: R26 in docs/research/check-2026-12-23-words-and-input.md | R26 | S | 1 | todo |
+| B31 | One line for the adult in the rules menu, after "Changing the rules starts a new game.": `Playing with a child? Ask "Who has more? How do you know?"` Markup only, one line in `tests\ui.test.js`; it promises nothing about learning. The first to leave out if the menu gets crowded. Scope: R30b in docs/research/check-2026-12-23-reach-and-modes.md | R34 | S | 1 | todo |
 
 ## How the L items split
 

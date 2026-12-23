@@ -75,4 +75,4 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | tests | tests/simulate.js | `MENU_SETS` | 60 | The page's `RULE_SETS`, read from the page; `run` reports each set and checks it against the page (B5c) |
 | tests | tests/simulate.js | `VARIANTS` | 248-270 | The rule variants the balance report compares |
 | tests | tests/simulate.js | `judge` | 274-299 | Keeps a variant only for a clear gain with no loss against as built |
-| docs | docs/research.md | `Ranked features` | 185-233 | Product research, refreshed 2026-12-23: comparables, counted reviews, ranked features (R ids are permanent, the backlog points at them), do not build, open questions; evidence and run log under docs/research/ |
+| docs | docs/research.md | `Ranked features` | 185-234 | Product research, refreshed 2026-12-23: comparables, counted reviews, ranked features (R ids are permanent, the backlog points at them), do not build, open questions; evidence and run log under docs/research/ |

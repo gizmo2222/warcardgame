@@ -47,9 +47,10 @@ drop with no stated cause; R8, R14 and R18 are now Do not build; new ids R19 to 
 B23 and B24 are a judgment call: the check narrowed them instead of confirming them, and only the part that stood went in.
 No row is size L.
 
+Added the same day on Nick's yes, all value 1 and size S, true but asked for by almost nobody: B25 = R27 ("Computer"
+for "CPU", the same line of code as B23), B26 = R24, B27 = R28, B28 = R12, B29 = R32, B30 = R26, B31 = R34.
+
 ### Not added
-- Value 1 and small, true but asked for by almost nobody, left for Nick to promote: R27 ("Computer" for "CPU"; shares a line
-  with B23), R24, R28, R12, R32, R26, R34.
 - Only if Nick wants them: R23 (numbers-only set), R16 (two people), R21 (countable pips), R33 (pick at war).
 - Dropped by the check: R30, R31 and a 52-card set that stops at round 51.
 - Already built: R1 to R7 (R7 in part), R9, R10, R11, R13, R15, R17.

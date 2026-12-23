@@ -227,8 +227,9 @@ Where the exact build scope is ("Scope to build" in each file), and what to watc
 - R16: [reach check](research/check-2026-12-23-reach-and-modes.md), R16. Not now. Two people can already take turns at Flip.
 - R21: [cards check](research/check-2026-12-23-cards-and-ties.md), R21. Not now, and only after R20.
 
-In the [backlog](BACKLOG.md) from this run: B21 = R20, B22 = R22 with R29, B23 = R25, B24 = R19. The rest waits for Nick to
-promote it. Dropped, and the ids are not used again: R30 (the child takes the cards), R31 (focus on Flip at load) and a
+In the [backlog](BACKLOG.md) from this run: B21 = R20, B22 = R22 with R29, B23 = R25, B24 = R19 and, on Nick's yes,
+B25 = R27, B26 = R24, B27 = R28, B28 = R12, B29 = R32, B30 = R26, B31 = R34. R23, R16 and R21 wait for Nick to promote
+them. Dropped, and the ids are not used again: R30 (the child takes the cards), R31 (focus on Flip at load) and a
 52-card set that stops at 51 ([reach check](research/check-2026-12-23-reach-and-modes.md),
 [words check](research/check-2026-12-23-words-and-input.md), [rules check](research/check-2026-12-23-rules.md)).
 
