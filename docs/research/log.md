@@ -2,6 +2,86 @@
 
 One entry per run, newest first. A later session reads only the newest entry.
 
+## 2026-12-23 - full run
+40 workers in two rounds: 34 searchers (18, then 16), 5 checkers, 1 writer. 33 searchers ran on Sonnet, the rest of the
+workers on Opus. The notes list about 575 different pages on 318 sites and count 810 reviews of War apps and 912 of other
+children's and casual apps. No third round: the second changed the list by measuring and counting, its new sources
+repeated the first, and what is still missing sits on sites that refuse automated readers.
+
+### Before this run
+Last full run 2026-12-04, 19 days earlier. Of its 18 ranked rows 12 went to the backlog (all done), 13 are in the product
+and 5 are in neither: R8, R12, R14, R16, R18. The check had weakened all five then, and they were checked again now. R12
+and R16 stay in the list at value 1; R8, R14 and R18 move to Do not build.
+
+### Found
+1. The cards are hard to read: the "10" is 6.3 px tall on a phone. Measured. Only 2 of 833 War reviews mention card size,
+   but big cards are what people praise most in card apps for older players. R20, check-2026-12-23-cards-and-ties.md.
+2. "Rigged" is still the top complaint: 104 of 810 War reviews, 37 of 211 since 2019. A pattern. The page already says
+   the shuffle is fair (R1), but nothing shows that such a line changes minds.
+   check-2026-12-23-voice-and-comparables.md.
+3. "Nothing to decide" comes second: 87 of 810, about 20 of 211 since 2019. A pattern. Only 5 of 800 ask to choose a card,
+   so a choice at war is a question for Nick (R33), not a row. check-2026-12-23-rules.md.
+4. Length cuts both ways: 41 of 810 say too long and two ask for a shorter game, but three recent one-star reviews are
+   angry that a game stopped before someone had every card. Our Quick set can run to 500 rounds. Measured (docs/BALANCE.md). R22, same file.
+5. A tie is over in 246 ms at the default speed, while 5 of 11 War programs wait for the player. Measured, but no reviewer
+   complains about it. R19, check-2026-12-23-cards-and-ties.md.
+6. Ads are what people dislike in other casual apps: 148 of 912 reviews, 61 of the 255 low-star ones. A pattern, but only
+   3 of the 192 reviews of children's apps are about ads. This page has none and says so. kids-app-reviews.md.
+7. House rules split evenly on the war itself: 3 cards face down in 17 and 1 in 16 of 42 written rules. Both are in our
+   menu already. house-rules-census.md.
+8. War does not teach numbers by itself: two studies by one lab found a gain when an adult asked which card is more, and a
+   trial with parents at home found none. So no learning claims. learning-evidence.md.
+
+The surprise: in Math War the second card hides half of the first card's rank at every width tried. R20 mends it.
+Changed since the last report: the reviews are counted again on 810 unique ones; R1 no longer rests on "40% to 29%", a
+drop with no stated cause; R8, R14 and R18 are now Do not build; new ids R19 to R34.
+
+### Added to the backlog
+| B id | R id | item | value | size | why |
+|---|---|---|---|---|---|
+| B21 | R20 | Larger rank in plain figures | 3 | S | 6.3 px on phones, half hidden in Math War. Measured, confirmed |
+| B22 | R22, R29 | Quick stops at round 31, most cards wins; two clearer set names | 2 | S | 1,500 games on the page: median 31 rounds, 753 won, 746 lost, 1 draw. Two reviews ask. Confirmed; names cut to two |
+| B23 | R25 | Round line "9 beats 4. You take 2 cards" | 2 | S | 3 of 824 reviewers misread a round, so did one 4-year-old. Narrowed to this half |
+| B24 | R19 | A tie waits for Flip; Auto Play holds it longer | 2 | M | 246 ms today, 5 of 11 programs wait. Narrowed: no outline, no held-key rule |
+
+B23 and B24 are a judgment call: the check narrowed them instead of confirming them, and only the part that stood went in.
+No row is size L.
+
+### Not added
+- Value 1 and small, true but asked for by almost nobody, left for Nick to promote: R27 ("Computer" for "CPU"; shares a line
+  with B23), R24, R28, R12, R32, R26, R34.
+- Only if Nick wants them: R23 (numbers-only set), R16 (two people), R21 (countable pips), R33 (pick at war).
+- Dropped by the check: R30, R31 and a 52-card set that stops at round 51.
+- Already built: R1 to R7 (R7 in part), R9, R10, R11, R13, R15, R17.
+
+### Do not build
+D1 to D19 were checked again and hold. New, and each survived the check:
+- The tie and the cards: bigger war effects or a separate speed for ties (D20); a large-print switch, 11 to 14 on J Q K
+  A, or pips in fives (D21); four-colour suits (D22, was R14).
+- Endings: one pass through the deck (D23); a "Stop here" button (D24); "Finish game" at once (D25, was R18); a clock
+  (D26); first to three wars, or too few cards for a war loses (D27).
+- Rules: jokers (D28); smaller card wins, ace low, the Russian deck (D29); a switch for every rule (D30); a hidden hand or
+  a pick every turn (D31).
+- Words and opponent: copy about losing streaks (D32, was R8, with the rest of R7's numbers); a face, name or chatter for
+  the computer (D33); spoken cards (D34); a scored quiz or a timed question (D35); the claims "educational", "kid safe",
+  "COPPA compliant" and "collects nothing" (D36).
+- Reach: a kids mode or an age question (D37); translations, for now (D38); a web app manifest or offline worker (D39).
+
+### Outside the repo
+A share picture and the page's full address in link previews: Nick's decision, and no proof that it brings visitors (R28).
+
+- Worth doing by hand: watch three to five people play, one a child and one an older adult; open the page on a real
+  phone after R20; look in Google Search Console whether it is indexed.
+
+### Not reached
+Most Google Play reviews, Reddit, BoardGameGeek, Medium, six parent forums, AppleVis, the Alzheimer's Society, teacher
+sites behind logins, the regulators' own pages (ICO, Ofcom, FTC, EUR-Lex), Bing results and many foreign rule pages. No
+real phone, screen reader or rival app was run, and no child or low-vision player tried the page.
+
+### Next
+`/backlog` in a new session. Strike B22 or B24 first if unwanted: B22 changes a set people can pick today, and B24 adds
+about 13 presses to a game. "Pick at war" (R33) needs a yes or no from Nick; the advice is not now.
+
 ## 2026-12-04 - full run
 27 workers (14 round one, 9 round two, 3 check, 1 writer; all Sonnet except the Opus check and writer),
 2 rounds, about 410 pages opened, plus about 1,000 unique App Store War reviews pulled and tallied.
