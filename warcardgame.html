@@ -221,25 +221,38 @@
       filter: brightness(0.78) saturate(0.55);
     }
 
+    /* B21: a large sans-serif rank top left, sized from the card's height, so it reads on phones and stays
+       whole where a Math War pair covers the right side of the first card */
     .card .corner {
+      position: absolute;
+      top: 3px;
+      left: 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      line-height: 1.1;
-      font-size: 0.85rem;
+      line-height: 1;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: calc(var(--ch) * 0.16);
       font-weight: bold;
     }
 
-    .card .corner.bottom {
-      transform: rotate(180deg);
+    .card .corner span:first-child {
+      font-size: calc(var(--ch) * 0.28);
+      letter-spacing: -0.06em;
     }
 
+    /* No upside-down index (B21): one corner is enough on a screen */
+    .card .corner.bottom {
+      display: none;
+    }
+
+    /* One large suit bottom right (B21) */
     .card .suit-center {
       position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 1.8rem;
+      right: 4px;
+      bottom: 4px;
+      line-height: 1;
+      font-size: calc(var(--ch) * 0.4);
     }
 
     .red { color: #c0392b; }
@@ -561,8 +574,6 @@
       .center-zone { min-width: 0; }
       .flipped-cards { gap: 8px; }
       .card { padding: 4px; }
-      .card .corner { font-size: 0.7rem; }
-      .card .suit-center { font-size: 1.3rem; }
       .player-label { font-size: 0.7rem; letter-spacing: 1px; }
       .war-pile { gap: 3px; }
       .war-card-back { width: 16px; height: 22px; }

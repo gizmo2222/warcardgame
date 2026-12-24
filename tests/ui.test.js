@@ -275,6 +275,29 @@ test('B17: the card animation reads --deal, falls back to 0.25 s, and reduced mo
   assert.match(page, /prefers-reduced-motion: reduce\) \{\s*\.card, \.message-bar \.war-text \{ animation: none; \}/);
 });
 
+test('B21: a large sans-serif rank top left sized from the card height, one suit bottom right, no upside-down index', () => {
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'warcardgame.html'), 'utf8');
+  const style = /<style>([\s\S]*?)<\/style>/.exec(page)[1];
+  const rule = sel => {
+    const m = new RegExp(`\\n    ${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([\\s\\S]*?)\\n    \\}`).exec(style);
+    assert.ok(m, `rule ${sel}`);
+    return m[1];
+  };
+  const corner = rule('.card .corner');
+  assert.match(corner, /position: absolute;\s*top: 3px;\s*left: 4px;/);
+  assert.match(corner, /font-family: Arial, Helvetica, sans-serif;/);
+  assert.match(corner, /font-size: calc\(var\(--ch\) \* 0\.16\);/);
+  assert.match(rule('.card .corner span:first-child'), /font-size: calc\(var\(--ch\) \* 0\.28\);/);
+  assert.match(rule('.card .corner.bottom'), /^\s*display: none;\s*$/);
+  const suit = rule('.card .suit-center');
+  assert.match(suit, /right: 4px;\s*bottom: 4px;/);
+  assert.match(suit, /font-size: calc\(var\(--ch\) \* 0\.4\);/);
+  assert.doesNotMatch(suit, /transform|top:|left:/);
+  // No rule anywhere (phone and short-screen queries included) sizes a corner or the suit in rem, or they win on phones
+  for (const [, sel, body] of style.matchAll(/([^{}]+)\{([^{}]*)\}/g))
+    if (/\.corner|\.suit-center/.test(sel)) assert.doesNotMatch(body, /font-size:\s*[\d.]+rem/, sel.trim());
+});
+
 // B18: a win/loss tally for this visit only, in memory; it survives New Game, Play Again and a rules change
 const tallyText = g => g.el['go-tally'].textContent;
 
