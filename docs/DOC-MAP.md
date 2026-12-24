@@ -21,7 +21,7 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | css | warcardgame.html | `.message-bar` | 331-354 | Result line and the WAR! pulse |
 | css | warcardgame.html | `button` | 373-376 | Buttons and focus rings |
 | css | warcardgame.html | `.game-over` | 413-449 | End-of-game dialog |
-| css | warcardgame.html | `.auto-row` | 452-505 | Auto Play button and speed slider; the row wraps (narrow phones: the buttons, then `.speed-group` under them), and the Sound switch `#btn-sound` shares the Auto Play style, red when `aria-pressed="true"` (B19) |
+| css | warcardgame.html | `.auto-row` | 452-505 | The row under Flip: Sound, the speed slider, New Game (B28); it wraps (phones: Sound and `.speed-group`, then New Game; at 320px one per line); the Sound switch `#btn-sound` shares the style of Auto Play (beside Flip since B28), red when `aria-pressed="true"` (B19) |
 | css | warcardgame.html | `.rules-menu` | 508-542 | Rules menu: summary with its disclosure arrow, select, hint, focus ring (B5b), the "Rules in use" list `.rules-head`/`.rules-text` (B12); closed by default, short-screen sizes in the max-height rows |
 | css | warcardgame.html | `.fair-note` | 545-552 | The fairness line under the controls (B10) |
 | css | warcardgame.html | `.site-footer` | 555-560 | The footer line under the table (B16) |
@@ -29,45 +29,45 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | css | warcardgame.html | `max-height` | 598-607 | Short screens (landscape phones): smaller cards so Flip stays on screen |
 | css | warcardgame.html | `prefers-reduced-motion` | 609-614 | Turns animations off |
 | markup | warcardgame.html | `play-area` | 581-613 | Both player zones and the centre (card slots, war pile, message) |
-| markup | warcardgame.html | `controls` | 662-675 | Flip, New Game, Auto Play, the Sound switch (B19), and the `speed-group`: speed slider and its shown value `speed-value` (B3) |
+| markup | warcardgame.html | `controls` | 663-676 | Flip and Auto Play; the row under them holds the Sound switch (B19), the `speed-group` (speed slider and its shown value `speed-value`, B3) and New Game last, away from Flip (B28) |
 | markup | warcardgame.html | `btn-sound` | 669 | The Sound switch: `aria-pressed="false"`, `Sound: off` at every load (B19) |
-| markup | warcardgame.html | `rules-menu` | 677-688 | Rules menu: <details> with the rule-set select `rules-select` and the shown name `rules-name` (B5b), and the "Rules in use" list `rules-text` (B12) |
-| markup | warcardgame.html | `fair-note` | 693 | One plain line: fair shuffle, the computer makes no choices (B10, B25) |
-| markup | warcardgame.html | `game-over` | 696-702 | Game-over dialog markup, with the round-limit line `go-reason` and the stats line `go-stats` (B11) and this visit's tally `go-tally` (B18) |
-| markup | warcardgame.html | `site-footer` | 707 | Footer under the table: "Free, no ads, no sign-up." (B16) |
-| deck | warcardgame.html | `RANKS` | 711-717 | Ranks, suits, values and spoken card names |
-| deck | warcardgame.html | `makeDeck` | 719-727 | Builds the 52 cards, the 32 from 7 to ace when `RULES.deck` is 32 (B14), or the 40 from ace (low, val 1) to 10 when it is 40 (B15a) |
-| deck | warcardgame.html | `shuffle` | 729-735 | Fisher-Yates shuffle in place (uses `Math.random`) |
-| state | warcardgame.html | `p1` | 738-771 | Game state: decks `p1`/`p2`, round, busy, over, auto, timer, and `tie`, the pot of a tie that waits for Flip (B24); `RULES`: down, potOrder, maxRounds, overtime, deck, up (B5a, B14, B15a); this game's stats `wars`, `longestChain`, `biggestPot` (B11); this visit's `tally` of wins, losses and draws, never reset (B18); `sound`, its lazily made AudioContext `audio`, noise buffers `noise` and play count `plays`, never reset or saved (B19) |
-| state | warcardgame.html | `RULE_SETS` | 756-763 | The rule sets the menu offers (standard, classic with no round limit (B13), quick 32-card deck stopping at round 31 (B14, B22), one-down and low-first named by what they change (B22), Math War with deck 40 and two up (B15b)) and `POT_TEXT` for the fair note (B5b) |
-| state | warcardgame.html | `schedule` | 775-779 | The single pending timeout; `pending` keeps its function so a speed change can re-arm it |
-| state | warcardgame.html | `cancelTimer` | 781-784 | Drops the pending timeout |
-| state | warcardgame.html | `newGame` | 786-809 | Shuffle, deal half the deck each (26, 16 for quick, 20 for Math War), reset the screen and say the goal, `Press Flip. Win the most cards!` (B26); marks the slots `pair` when two cards go up (B15b) |
-| ui | warcardgame.html | `showRules` | 812-832 | Writes the "Rules in use" list from `RULES` (cards each, the card order low to high read from `makeDeck` (B26), down count, pot order, round limit; the Math War deal, sum and war lines when two go up, B15b); `newGame` calls it (B12) |
-| rules | warcardgame.html | `changeRules` | 836-843 | Menu pick: copies the set into `RULES`, shows its name and fair note, deals a new game (B5b) |
-| ui | warcardgame.html | `updateButtons` | 845-855 | Flip `aria-disabled`, Auto Play label, live region off during Auto Play |
-| ui | warcardgame.html | `cardHTML` | 858-872 | Card markup with its spoken name |
-| ui | warcardgame.html | `clearSlots` | 874-877 | Empty card slots |
-| ui | warcardgame.html | `updateCounts` | 883-894 | Card counts, round number, war counter `war-count` (B11), stack visibility |
-| ui | warcardgame.html | `setMessage` | 896-898 | Writes the live-region message (HTML) |
-| ui | warcardgame.html | `showWarPile` | 901-915 | Draws up to 12 face-down backs and a "+N" |
-| rules | warcardgame.html | `flip` | 918-929 | Starts a round; when a tie waits, plays its war in the same round instead (B24) |
-| rules | warcardgame.html | `battle` | 931-992 | One face-off: `RULES.up` cards each turned up and summed (B15a), with the equation under each pair and the sums in the result, war and screen-reader text (B15b), win (the line names both cards, or both sums, as "9 beats 4.", hidden from screen readers, B23), war (`RULES.down` face-down), short-handed war, can't fight ("You have no cards left for war.", B25); counts wars, chain and biggest pot (B11); a tie says `WAR! Press Flip` (plain `WAR!` in Auto Play and Math War) and is held for `tieDelay`, then waits for Flip (B24) |
-| rules | warcardgame.html | `orderPot` | 995-999 | How a won pot goes under the winner: shuffled, or sorted by `RULES.potOrder` (B5a) |
-| rules | warcardgame.html | `finishRound` | 1001-1012 | Ends a round; ends the game on an empty deck or at the round limit (`RULES.maxRounds`, `RULES.overtime`), else schedules the next auto round |
-| rules | warcardgame.html | `speedDelay` | 1014-1017 | Delay from the speed slider (1200 ms / speed) |
-| rules | warcardgame.html | `dealMs` | 1020-1022 | Deal animation length: half the speed delay, at most 250 ms (B17) |
-| rules | warcardgame.html | `tieDelay` | 1026-1029 | How long a tie is held before its war can be played (B24): 500 ms in manual play, `max(500, 2200 - 200 * speed)` in Auto Play |
-| rules | warcardgame.html | `changeSpeed` | 1033-1037 | Shows the slider value, sets the deal time `--deal` on `#table` (B17) and re-arms the pending timeout at the new speed (B3): a tie's hold at `tieDelay`, an auto round at `speedDelay` (B24) |
-| rules | warcardgame.html | `endGame` | 1040-1059 | Win, lose or draw title; the round-limit line when the cap ended it; the stats line (B11); counts the result in `tally` and shows it (B18) |
-| ui | warcardgame.html | `showGameOver` | 1062-1070 | Opens or closes the dialog, inert table, focus moves |
-| rules | warcardgame.html | `toggleAuto` | 1073-1080 | Auto play on and off, also mid-war: on while a tie waits plays its war at once; off during the hold leaves the war waiting for Flip (B24) |
-| ui | warcardgame.html | `toggleSound` | 1085-1094 | The Sound switch: flips `sound`, its label and `aria-pressed`; the first switch-on makes the AudioContext and its noise buffer (`webkitAudioContext` fallback, none: silent) and resumes it when suspended (B19) |
-| rules | warcardgame.html | `SOUNDS` | 1105-1119 | Each sound as noise bursts [start, ms, attack, hold, noise, filter, Hz, to Hz, Q, peak], built from `slap` (a card landing: crack, paper rattle, table thump) and `tap` (squaring the deck): flip swish and slap, war's three face-down slaps, win's swelling rustle and two knocks, loss's fading rustle, draw's flam of two slaps; each over within 0.3 s (B19, B20) |
-| rules | warcardgame.html | `makeNoise` | 1122-1131 | One second each of `hiss` (white noise) and `grit` (white noise to the 9th power: sparse crackle like paper) from its own Park-Miller generator (never `Math.random`, so the deal is unchanged), made once with the context (B20) |
-| rules | warcardgame.html | `burst` | 1135-1152 | One burst: noise buffer source (read from the play's shift plus its start) to swept biquad filter to gain to destination; gain 0 to peak over the attack, held, then down to 0.001 (B20) |
-| rules | warcardgame.html | `play` | 1155-1159 | Plays a sound from `SOUNDS` when sound is on and a context exists, each play reading the noise 0.1 s further on (round seven places, `plays`); `flip` (6x and slower), the war branch of `battle` and `endGame` call it (B19, B20) |
-| events | warcardgame.html | `addEventListener` | 1162-1174 | Button handlers (the Sound switch's `click`, B19), the speed slider's `input` (B3) and the dialog's Tab trap |
+| markup | warcardgame.html | `rules-menu` | 678-689 | Rules menu: <details> with the rule-set select `rules-select` and the shown name `rules-name` (B5b), and the "Rules in use" list `rules-text` (B12) |
+| markup | warcardgame.html | `fair-note` | 694 | One plain line: fair shuffle, the computer makes no choices (B10, B25) |
+| markup | warcardgame.html | `game-over` | 697-703 | Game-over dialog markup, with the round-limit line `go-reason` and the stats line `go-stats` (B11) and this visit's tally `go-tally` (B18) |
+| markup | warcardgame.html | `site-footer` | 708 | Footer under the table: "Free, no ads, no sign-up." (B16) |
+| deck | warcardgame.html | `RANKS` | 712-718 | Ranks, suits, values and spoken card names |
+| deck | warcardgame.html | `makeDeck` | 720-728 | Builds the 52 cards, the 32 from 7 to ace when `RULES.deck` is 32 (B14), or the 40 from ace (low, val 1) to 10 when it is 40 (B15a) |
+| deck | warcardgame.html | `shuffle` | 730-736 | Fisher-Yates shuffle in place (uses `Math.random`) |
+| state | warcardgame.html | `p1` | 739-772 | Game state: decks `p1`/`p2`, round, busy, over, auto, timer, and `tie`, the pot of a tie that waits for Flip (B24); `RULES`: down, potOrder, maxRounds, overtime, deck, up (B5a, B14, B15a); this game's stats `wars`, `longestChain`, `biggestPot` (B11); this visit's `tally` of wins, losses and draws, never reset (B18); `sound`, its lazily made AudioContext `audio`, noise buffers `noise` and play count `plays`, never reset or saved (B19) |
+| state | warcardgame.html | `RULE_SETS` | 757-764 | The rule sets the menu offers (standard, classic with no round limit (B13), quick 32-card deck stopping at round 31 (B14, B22), one-down and low-first named by what they change (B22), Math War with deck 40 and two up (B15b)) and `POT_TEXT` for the fair note (B5b) |
+| state | warcardgame.html | `schedule` | 776-780 | The single pending timeout; `pending` keeps its function so a speed change can re-arm it |
+| state | warcardgame.html | `cancelTimer` | 782-785 | Drops the pending timeout |
+| state | warcardgame.html | `newGame` | 787-810 | Shuffle, deal half the deck each (26, 16 for quick, 20 for Math War), reset the screen and say the goal, `Press Flip. Win the most cards!` (B26); marks the slots `pair` when two cards go up (B15b) |
+| ui | warcardgame.html | `showRules` | 813-833 | Writes the "Rules in use" list from `RULES` (cards each, the card order low to high read from `makeDeck` (B26), down count, pot order, round limit; the Math War deal, sum and war lines when two go up, B15b); `newGame` calls it (B12) |
+| rules | warcardgame.html | `changeRules` | 837-844 | Menu pick: copies the set into `RULES`, shows its name and fair note, deals a new game (B5b) |
+| ui | warcardgame.html | `updateButtons` | 846-856 | Flip `aria-disabled`, Auto Play label, live region off during Auto Play |
+| ui | warcardgame.html | `cardHTML` | 859-873 | Card markup with its spoken name |
+| ui | warcardgame.html | `clearSlots` | 875-878 | Empty card slots |
+| ui | warcardgame.html | `updateCounts` | 884-895 | Card counts, round number, war counter `war-count` (B11), stack visibility |
+| ui | warcardgame.html | `setMessage` | 897-899 | Writes the live-region message (HTML) |
+| ui | warcardgame.html | `showWarPile` | 902-916 | Draws up to 12 face-down backs and a "+N" |
+| rules | warcardgame.html | `flip` | 919-930 | Starts a round; when a tie waits, plays its war in the same round instead (B24) |
+| rules | warcardgame.html | `battle` | 932-993 | One face-off: `RULES.up` cards each turned up and summed (B15a), with the equation under each pair and the sums in the result, war and screen-reader text (B15b), win (the line names both cards, or both sums, as "9 beats 4.", hidden from screen readers, B23), war (`RULES.down` face-down), short-handed war, can't fight ("You have no cards left for war.", B25); counts wars, chain and biggest pot (B11); a tie says `WAR! Press Flip` (plain `WAR!` in Auto Play and Math War) and is held for `tieDelay`, then waits for Flip (B24) |
+| rules | warcardgame.html | `orderPot` | 996-1000 | How a won pot goes under the winner: shuffled, or sorted by `RULES.potOrder` (B5a) |
+| rules | warcardgame.html | `finishRound` | 1002-1013 | Ends a round; ends the game on an empty deck or at the round limit (`RULES.maxRounds`, `RULES.overtime`), else schedules the next auto round |
+| rules | warcardgame.html | `speedDelay` | 1015-1018 | Delay from the speed slider (1200 ms / speed) |
+| rules | warcardgame.html | `dealMs` | 1021-1023 | Deal animation length: half the speed delay, at most 250 ms (B17) |
+| rules | warcardgame.html | `tieDelay` | 1027-1030 | How long a tie is held before its war can be played (B24): 500 ms in manual play, `max(500, 2200 - 200 * speed)` in Auto Play |
+| rules | warcardgame.html | `changeSpeed` | 1034-1038 | Shows the slider value, sets the deal time `--deal` on `#table` (B17) and re-arms the pending timeout at the new speed (B3): a tie's hold at `tieDelay`, an auto round at `speedDelay` (B24) |
+| rules | warcardgame.html | `endGame` | 1041-1060 | Win, lose or draw title; the round-limit line when the cap ended it; the stats line (B11); counts the result in `tally` and shows it (B18) |
+| ui | warcardgame.html | `showGameOver` | 1063-1071 | Opens or closes the dialog, inert table, focus moves |
+| rules | warcardgame.html | `toggleAuto` | 1074-1081 | Auto play on and off, also mid-war: on while a tie waits plays its war at once; off during the hold leaves the war waiting for Flip (B24) |
+| ui | warcardgame.html | `toggleSound` | 1086-1095 | The Sound switch: flips `sound`, its label and `aria-pressed`; the first switch-on makes the AudioContext and its noise buffer (`webkitAudioContext` fallback, none: silent) and resumes it when suspended (B19) |
+| rules | warcardgame.html | `SOUNDS` | 1106-1120 | Each sound as noise bursts [start, ms, attack, hold, noise, filter, Hz, to Hz, Q, peak], built from `slap` (a card landing: crack, paper rattle, table thump) and `tap` (squaring the deck): flip swish and slap, war's three face-down slaps, win's swelling rustle and two knocks, loss's fading rustle, draw's flam of two slaps; each over within 0.3 s (B19, B20) |
+| rules | warcardgame.html | `makeNoise` | 1123-1132 | One second each of `hiss` (white noise) and `grit` (white noise to the 9th power: sparse crackle like paper) from its own Park-Miller generator (never `Math.random`, so the deal is unchanged), made once with the context (B20) |
+| rules | warcardgame.html | `burst` | 1136-1153 | One burst: noise buffer source (read from the play's shift plus its start) to swept biquad filter to gain to destination; gain 0 to peak over the attack, held, then down to 0.001 (B20) |
+| rules | warcardgame.html | `play` | 1156-1160 | Plays a sound from `SOUNDS` when sound is on and a context exists, each play reading the noise 0.1 s further on (round seven places, `plays`); `flip` (6x and slower), the war branch of `battle` and `endGame` call it (B19, B20) |
+| events | warcardgame.html | `addEventListener` | 1163-1175 | Button handlers (the Sound switch's `click`, B19), the speed slider's `input` (B3) and the dialog's Tab trap |
 | tests | tests/harness.js | `loadGame` | 199-275 | Runs the page script in vm with a fake DOM and clock; test helpers |
 | tests | tests/mutate.js | `codeMask` | 41-67 | Marks the script's real code, skipping comments, strings and template text |
 | tests | tests/mutate.js | `makeMutants` | 87-127 | Builds every one-token mutant of the inline script and its equivalents-file key |

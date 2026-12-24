@@ -307,6 +307,15 @@ test('B26: the start line says the goal, in the markup and after every deal', ()
   assert.equal(g.message(), start);
 });
 
+test('B28: New Game sits away from Flip, last in the row under it', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'warcardgame.html'), 'utf8');
+  const ids = cls => [...new RegExp(`<div class="${cls}">([\\s\\S]*?)</div>`).exec(page)[1].matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(ids('controls'), ['btn-flip', 'btn-auto']);
+  assert.deepEqual(ids('auto-row'), ['btn-sound', 'speed-slider', 'speed-value', 'btn-new']);
+});
+
 test('B12: the rules list sits inside the rules menu, labelled "Rules in use"', () => {
   const fs = require('node:fs');
   const path = require('node:path');
