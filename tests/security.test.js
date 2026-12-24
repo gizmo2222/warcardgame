@@ -78,3 +78,24 @@ test('B19, B20: sound is synthesized only: no audio files, no media elements, no
   const made = new Set([...script.matchAll(/audio\.(create\w+)/g)].map(m => m[1]));
   assert.deepEqual([...made].sort(), ['createBiquadFilter', 'createBuffer', 'createBufferSource', 'createGain']);
 });
+
+// B27: what search engines and link previews read. index.html carries its own copy, because a preview
+// reader does not follow its meta refresh. The icon is drawn in the file, so img-src data: covers it.
+test('B27: both pages carry the same description, preview text and a 48x48 PNG icon', () => {
+  const meta = (html, attr, key) => (new RegExp(`<meta ${attr}="${key}" content="([^"]*)">`).exec(html) || [])[1];
+  const description = meta(page, 'name', 'description');
+  assert.ok(description && description.length <= 160, `description: ${description}`);
+  for (const [name, html] of [['warcardgame.html', page], ['index.html', redirect]]) {
+    assert.equal(meta(html, 'name', 'description'), description, `${name}: description`);
+    assert.equal(meta(html, 'property', 'og:description'), description, `${name}: og:description`);
+    assert.equal(meta(html, 'property', 'og:type'), 'website', `${name}: og:type`);
+    assert.equal(meta(html, 'property', 'og:title'), 'War, the card game', `${name}: og:title`);
+    const icons = [...html.matchAll(/<link rel="icon" href="([^"]*)">/g)].map(m => m[1]);
+    assert.equal(icons.length, 1, `${name}: one icon link`);
+    const png = Buffer.from(/^data:image\/png;base64,([A-Za-z0-9+/]+=*)$/.exec(icons[0])[1], 'base64');
+    assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], `${name}: icon is not a PNG`);
+    assert.equal(png.toString('latin1', 12, 16), 'IHDR');
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [48, 48], `${name}: icon size`);
+  }
+  assert.equal(redirect.match(/<link rel="icon" href="([^"]*)">/)[1], page.match(/<link rel="icon" href="([^"]*)">/)[1]);
+});
