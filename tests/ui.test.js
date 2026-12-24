@@ -44,13 +44,27 @@ test('stopping Auto Play mid-war turns the live region back on at once', () => {
   assert.equal(live(g), 'polite');
 });
 
-test('a round win says who takes how many cards, with the verb agreeing', () => {
+test('a round win names both cards, then who takes how many cards, with the verb agreeing (B23)', () => {
   const g = loadGame({ seed: 65 });
   g.setDecks(['K', '2'], ['5', 'A']);
   g.click('btn-flip');
-  assert.match(g.message(), /<strong>You win<\/strong> this round and take 2 cards$/);
+  assert.match(g.message(), /<span aria-hidden="true">King beats 5\. <\/span><strong>You take<\/strong> 2 cards$/);
   g.click('btn-flip');
-  assert.match(g.message(), /<strong>CPU wins<\/strong> this round and takes 2 cards$/);
+  assert.match(g.message(), /<span aria-hidden="true">Ace beats 2\. <\/span><strong>CPU takes<\/strong> 2 cards$/);
+});
+
+test('B23: the round line names both cards, picture cards written out, and a screen reader hears them once', () => {
+  const g = loadGame({ seed: 66 });
+  g.setDecks(['Q♥', '9', '10'], ['K', '4', 'J']);
+  g.click('btn-flip');   // Queen against King
+  assert.match(g.message(), /<span aria-hidden="true">King beats Queen\. <\/span><strong>CPU takes<\/strong> 2 cards$/);
+  g.click('btn-flip');   // 9 against 4
+  assert.match(g.message(), /<span aria-hidden="true">9 beats 4\. <\/span><strong>You take<\/strong> 2 cards$/);
+  // What a screen reader hears: the cards in the sr-only text, then the result, never the cards twice
+  const heard = g.message().replace(/<span aria-hidden="true">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '');
+  assert.equal(heard, 'You: 9 of spades. CPU: 4 of spades. You take 2 cards');
+  g.click('btn-flip');   // 10 against Jack
+  assert.match(g.message(), /<span aria-hidden="true">Jack beats 10\. <\/span><strong>CPU takes<\/strong> 2 cards$/);
 });
 
 test('B10: one plain fairness line sits on the table, outside the dialog and the live region', () => {
