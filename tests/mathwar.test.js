@@ -44,7 +44,7 @@ test('a higher sum takes the whole pot, and every face-up card is named and mark
   assert.equal(keys(g.p1)[0], '2♠');
   assert.equal(g.p1.length, 5);
   assert.equal(g.p2.length, 1);
-  assert.match(g.message(), /You: 9 of spades plus 8 of spades, 17\. CPU: 3 of spades plus 4 of spades, 7\./);
+  assert.match(g.message(), /You: 9 of spades plus 8 of spades, 17\. Computer: 3 of spades plus 4 of spades, 7\./);
   assert.match(g.message(), /<span aria-hidden="true">17 beats 7\. <\/span><strong>You take<\/strong> 4 cards/);
   assert.equal(sumOf(g, 'p1'), '9 + 8 = 17');
   assert.equal(sumOf(g, 'p2'), '3 + 4 = 7');
@@ -54,12 +54,12 @@ test('a higher sum takes the whole pot, and every face-up card is named and mark
   assert.ok(g.el['p2-card-slot'].cards.every(c => c.classList.contains('loser-dim')));
 });
 
-test('the CPU wins a higher sum even when the player holds the highest single card', () => {
+test('the computer wins a higher sum even when the player holds the highest single card', () => {
   const g = loadGame({ seed: 7, rules: { up: 2 } });
   g.setDecks(['9', '2', '4'], ['6', '7', '8']);
   g.click('btn-flip');
   assert.equal(g.p2.length, 5);
-  assert.match(g.message(), /<span aria-hidden="true">13 beats 11\. <\/span><strong>CPU takes<\/strong> 4 cards/);
+  assert.match(g.message(), /<span aria-hidden="true">13 beats 11\. <\/span><strong>Computer takes<\/strong> 4 cards/);
   assert.ok(g.el['p2-card-slot'].cards.every(c => c.classList.contains('winner-glow')));
   assert.ok(g.el['p1-card-slot'].cards.every(c => c.classList.contains('loser-dim')));
 });
@@ -69,7 +69,7 @@ test('equal sums start a war: cards go down, then two are turned up again', () =
   // 5+5 against 4+6 is a tie. War: one down each (7 and 8), then 9+9 against 2+3.
   g.setDecks(['5', '5', '7', '9', '9', '4'], ['4', '6', '8', '2', '3', '6']);
   g.click('btn-flip');
-  assert.match(g.message(), /You: 5 of spades plus 5 of spades, 10\. CPU: 4 of spades plus 6 of spades, 10\./);
+  assert.match(g.message(), /You: 5 of spades plus 5 of spades, 10\. Computer: 4 of spades plus 6 of spades, 10\./);
   assert.match(g.message(), /WAR!<span aria-hidden="true"> ⚔<\/span><\/span> 10&nbsp;equals&nbsp;10$/);
   assert.equal(sumOf(g, 'p1'), '5 + 5 = 10');
   assert.equal(sumOf(g, 'p2'), '4 + 6 = 10');
@@ -88,8 +88,8 @@ test('a player with one card left turns up only that one', () => {
   g.click('btn-flip');
   assert.equal(g.el['p2-card-slot'].cards.length, 1);
   assert.equal(g.el['p1-card-slot'].cards.length, 2);
-  assert.match(g.message(), /You: 3 of spades plus 4 of spades, 7\. CPU: 9 of spades, 9\./);
-  assert.match(g.message(), /<span aria-hidden="true">9 beats 7\. <\/span><strong>CPU takes<\/strong> 3 cards/);
+  assert.match(g.message(), /You: 3 of spades plus 4 of spades, 7\. Computer: 9 of spades, 9\./);
+  assert.match(g.message(), /<span aria-hidden="true">9 beats 7\. <\/span><strong>Computer takes<\/strong> 3 cards/);
   assert.equal(sumOf(g, 'p1'), '3 + 4 = 7');
   assert.equal(sumOf(g, 'p2'), '9');
   assert.equal(g.p1.length, 1);
@@ -100,7 +100,7 @@ test('equal sums with one side out of cards: that player can\'t fight the war', 
   const g = loadGame({ seed: 10, rules: { up: 2 } });
   g.setDecks(['4', '3', '8'], ['7']);
   g.click('btn-flip');
-  assert.match(g.message(), /<strong>CPU<\/strong> can't fight the war!/);
+  assert.match(g.message(), /<strong>The computer<\/strong> has no cards left for war\./);
   assert.equal(g.state.over, true);
   assert.equal(g.p1.length, 3 + 1);
 });
@@ -138,7 +138,7 @@ test('an ace counts 1 in the equation and the sums', () => {
          p2 = [{ rank: '3', suit: '♦', val: 3 }, { rank: '2', suit: '♥', val: 2 }, { rank: '4', suit: '♠', val: 4 }];`);
   g.click('btn-flip');
   assert.equal(sumOf(g, 'p1'), '1 + 6 = 7');
-  assert.match(g.message(), /You: Ace of hearts plus 6 of clubs, 7\. CPU: 3 of diamonds plus 2 of hearts, 5\./);
+  assert.match(g.message(), /You: Ace of hearts plus 6 of clubs, 7\. Computer: 3 of diamonds plus 2 of hearts, 5\./);
   assert.match(g.message(), /<span aria-hidden="true">7 beats 5\. <\/span><strong>You take<\/strong> 4 cards/);
 });
 
@@ -148,7 +148,7 @@ test('with one card up the slots and the sr-only text stay as before, and the li
   g.click('btn-flip');
   assert.equal(sumOf(g, 'p1'), null);
   assert.ok(!g.el['p1-card-slot'].classList.contains('pair'));
-  assert.match(g.message(), /^<span class="sr-only">You: 9 of spades\. CPU: 3 of spades\. <\/span><span aria-hidden="true">9 beats 3\. <\/span><strong>You take<\/strong> 2 cards$/);
+  assert.match(g.message(), /^<span class="sr-only">You: 9 of spades\. Computer: 3 of spades\. <\/span><span aria-hidden="true">9 beats 3\. <\/span><strong>You take<\/strong> 2 cards$/);
   g.click('btn-flip');
   assert.match(g.message(), /WAR!<span aria-hidden="true"> ⚔<\/span><\/span>$/);
 });

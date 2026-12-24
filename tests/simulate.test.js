@@ -185,9 +185,9 @@ test('B5b: the fair note follows the set and the static markup equals the Standa
   g.pickRules('standard');
   assert.equal(g.el['fair-note'].textContent, staticText);
   g.pickRules('one-down');
-  assert.match(g.el['fair-note'].textContent, /won cards are put under the winner's deck highest first, and the CPU/);
+  assert.match(g.el['fair-note'].textContent, /won cards are put under the winner's deck highest first, and the computer/);
   g.pickRules('low-first');
-  assert.match(g.el['fair-note'].textContent, /won cards are put under the winner's deck lowest first, and the CPU/);
+  assert.match(g.el['fair-note'].textContent, /won cards are put under the winner's deck lowest first, and the computer/);
   g.pickRules('standard');
   assert.match(g.el['fair-note'].textContent, /won cards are shuffled under the winner's deck/);
   assert.match(g.el['fair-note'].textContent, /You win about half the games\.$/);
@@ -212,7 +212,7 @@ test('B5b: picking one-down in the menu then playing matches the model', () => {
     const m = playModel(seed, { down: 1, potOrder: 'highFirst' });
     assert.equal(g.state.round, m.rounds, `seed ${seed} rounds`);
     const title = g.el['go-title'].textContent;
-    assert.equal(title === 'YOU WIN!' ? 'p1' : title === 'CPU WINS!' ? 'p2' : 'draw', m.winner, `seed ${seed} winner`);
+    assert.equal(title === 'YOU WIN!' ? 'p1' : title === 'COMPUTER WINS!' ? 'p2' : 'draw', m.winner, `seed ${seed} winner`);
   }
 });
 test('B5b: each rule set holds exactly its rules', () => {
@@ -283,7 +283,7 @@ test('B22: Quick never passes round 31, and a game that reaches it ends there wi
     onLimit++;
     assert.notEqual(st.p1, st.p2, `seed ${seed}: level counts would play on`);
     assert.equal(g.el['go-reason'].textContent, 'Round limit: most cards wins.', `seed ${seed}`);
-    assert.equal(g.el['go-title'].textContent, st.p1 > st.p2 ? 'YOU WIN!' : 'CPU WINS!', `seed ${seed}`);
+    assert.equal(g.el['go-title'].textContent, st.p1 > st.p2 ? 'YOU WIN!' : 'COMPUTER WINS!', `seed ${seed}`);
   }
   assert.ok(onLimit >= 20, `most Quick games end on the limit (${onLimit} of 40)`);
 });

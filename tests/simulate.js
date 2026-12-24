@@ -195,7 +195,7 @@ function playPage(seed, rules) {
   g.runAll(1e6);
   const st = g.state;
   const title = g.el['go-title'].textContent;
-  const winner = title === 'YOU WIN!' ? 'p1' : title === 'CPU WINS!' ? 'p2' : title === "IT'S A DRAW" ? 'draw' : 'stall';
+  const winner = title === 'YOU WIN!' ? 'p1' : title === 'COMPUTER WINS!' ? 'p2' : title === "IT'S A DRAW" ? 'draw' : 'stall';
   return { winner, rounds: st.round, p1: st.p1, p2: st.p2, over: st.over, wars: g.run('wars'), maxChain: g.run('longestChain') };
 }
 
