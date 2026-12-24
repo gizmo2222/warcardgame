@@ -612,6 +612,13 @@
       .card.winner-glow { transform: none; }
       button:hover, button:active { transform: none !important; }
     }
+
+    /* Short, wide windows (a 1366x768 laptop's browser): less padding and gap so the table fits without
+       scrolling. It starts where the phone (560px) and short-screen (520px) queries end, so they keep theirs (B29) */
+    @media (min-width: 561px) and (min-height: 521px) and (max-height: 700px) {
+      body { padding: 6px 0; }
+      .table { padding: 26px 50px; gap: 15px; min-height: 0; }
+    }
   </style>
 </head>
 <body>
