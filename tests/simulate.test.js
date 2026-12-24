@@ -176,7 +176,7 @@ test('B5b: the set survives New Game and Play Again', () => {
   assert.equal(g.state.over, true);
   g.click('btn-again');
   assert.equal(JSON.parse(rulesNow(g)).potOrder, 'highFirst');
-  assert.equal(g.el['rules-name'].textContent, 'One-down wars');
+  assert.equal(g.el['rules-name'].textContent, 'Wars: 1 card face down');
 });
 
 test('B5b: the fair note follows the set and the static markup equals the Standard text', () => {
@@ -221,9 +221,9 @@ test('B5b: each rule set holds exactly its rules', () => {
   assert.deepEqual(sets, {
     standard: { name: 'Standard', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 52, up: 1 },
     classic: { name: 'Classic (play to the last card)', down: 3, potOrder: 'shuffle', maxRounds: 0, overtime: false, deck: 52, up: 1 },
-    quick: { name: 'Quick game (32 cards)', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 32, up: 1 },
-    'one-down': { name: 'One-down wars', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
-    'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
+    quick: { name: 'Quick game (up to 31 rounds)', down: 3, potOrder: 'shuffle', maxRounds: 31, overtime: true, deck: 32, up: 1 },
+    'one-down': { name: 'Wars: 1 card face down', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
+    'low-first': { name: 'Won cards go back lowest first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
     math: { name: 'Math War (add two cards)', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 40, up: 2 },
   });
 });
@@ -261,11 +261,31 @@ test('B5c: run gives one menu row per set and markdown prints the section', () =
   assert.match(md, /2 of 2 seeds/);
   assert.match(md, /\| Classic \(play to the last card\) \| 52 \| 3 \| shuffle \| none \|/);
   assert.match(md, /\| Standard \| 52 \| 3 \| shuffle \| 500, overtime \|/);
-  assert.match(md, /\| Quick game \(32 cards\) \| 32 \| 3 \| shuffle \| 500, overtime \|/);
+  assert.match(md, /\| Quick game \(up to 31 rounds\) \| 32 \| 3 \| shuffle \| 31, overtime \|/);
   assert.match(md, /Every set is fair|Not fair/);
   const unfair = markdown({ ...rep, menu: rep.menu.map(r => ({ ...r, p1Share: 0.9 })) });
-  assert.match(unfair, /Not fair \(player share outside 50% ± 3 points\): Standard, Classic \(play to the last card\), Quick game \(32 cards\), One-down wars, Low cards first, Math War \(add two cards\)\./);
+  assert.match(unfair, /Not fair \(player share outside 50% ± 3 points\): Standard, Classic \(play to the last card\), Quick game \(up to 31 rounds\), Wars: 1 card face down, Won cards go back lowest first, Math War \(add two cards\)\./);
   assert.match(markdown({ ...rep, menu: rep.menu.map(r => ({ ...r, p1Share: 0.5 })) }), /Every set is fair/);
+});
+
+// ---- B22: Quick stops at round 31 ----
+test('B22: Quick never passes round 31, and a game that reaches it ends there with more cards winning', () => {
+  let onLimit = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const g = loadGame({ seed });
+    g.pickRules('quick');
+    g.click('btn-auto');
+    g.runAll(1e6);
+    const st = g.state;
+    assert.equal(st.over, true, `seed ${seed}`);
+    assert.ok(st.round <= 31, `seed ${seed}: round ${st.round}`);
+    if (st.round < 31) continue;
+    onLimit++;
+    assert.notEqual(st.p1, st.p2, `seed ${seed}: level counts would play on`);
+    assert.equal(g.el['go-reason'].textContent, 'Round limit: most cards wins.', `seed ${seed}`);
+    assert.equal(g.el['go-title'].textContent, st.p1 > st.p2 ? 'YOU WIN!' : 'CPU WINS!', `seed ${seed}`);
+  }
+  assert.ok(onLimit >= 20, `most Quick games end on the limit (${onLimit} of 40)`);
 });
 
 // ---- B13: Classic, no round limit ----
