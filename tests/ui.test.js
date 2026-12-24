@@ -182,6 +182,14 @@ test('B14: the Quick game rules state 16 cards each from a 32-card deck', () => 
   assert.match(rulesText(g)[0], /^Each player gets 26 cards\. /);
 });
 
+test('B22: the Quick game names its stop and its rules text states round 31', () => {
+  const g = loadGame({ seed: 71 });
+  g.pickRules('quick');
+  assert.equal(g.el['rules-name'].textContent, 'Quick game (up to 31 rounds)');
+  assert.equal(rulesText(g).at(-1),
+    'Round limit: from round 31 on, the first round that leaves the counts unequal ends the game, and more cards wins.');
+});
+
 test('B12: the Standard rules are stated in full', () => {
   assert.deepEqual(rulesText(loadGame({ seed: 71 })), [
     'Each player gets 26 cards. Both flip their top card, and the higher card takes both.',

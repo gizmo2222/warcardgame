@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B4GiMczullMs+2xebk979kJtkD6+mirZB9iinNJ1Mu4='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p5XYTTZeXNnNpY2Yz1fiwlO+q4e8Oj67e10r+1wHcmU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -672,9 +672,9 @@
     <select id="rules-select">
       <option value="standard">Standard</option>
       <option value="classic">Classic (play to the last card)</option>
-      <option value="quick">Quick game (32 cards)</option>
-      <option value="one-down">One-down wars</option>
-      <option value="low-first">Low cards first</option>
+      <option value="quick">Quick game (up to 31 rounds)</option>
+      <option value="one-down">Wars: 1 card face down</option>
+      <option value="low-first">Won cards go back lowest first</option>
       <option value="math">Math War (add two cards)</option>
     </select>
     <p class="rules-hint">Changing the rules starts a new game.</p>
@@ -742,13 +742,14 @@
   //     (0: no limit); without overtime the first round from then on ends it, level counts draw
   const RULES = { down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 52, up: 1 };
   // The rule sets the menu offers (B5b); each carries every RULES key plus its menu name. Classic has no
-  // round limit (B13), so its overtime is never read.
+  // round limit (B13), so its overtime is never read. Quick stops at round 31 (B22): with 32 cards an odd
+  // round almost always leaves the counts unequal, so its overtime seldom runs.
   const RULE_SETS = {
     standard: { name: 'Standard', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 52, up: 1 },
     classic: { name: 'Classic (play to the last card)', down: 3, potOrder: 'shuffle', maxRounds: 0, overtime: false, deck: 52, up: 1 },
-    quick: { name: 'Quick game (32 cards)', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 32, up: 1 },
-    'one-down': { name: 'One-down wars', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
-    'low-first': { name: 'Low cards first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
+    quick: { name: 'Quick game (up to 31 rounds)', down: 3, potOrder: 'shuffle', maxRounds: 31, overtime: true, deck: 32, up: 1 },
+    'one-down': { name: 'Wars: 1 card face down', down: 1, potOrder: 'highFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
+    'low-first': { name: 'Won cards go back lowest first', down: 3, potOrder: 'lowFirst', maxRounds: 500, overtime: true, deck: 52, up: 1 },
     math: { name: 'Math War (add two cards)', down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true, deck: 40, up: 2 }
   };
   const POT_TEXT = { shuffle: 'shuffled under the winner\'s deck', highFirst: 'put under the winner\'s deck highest first',
