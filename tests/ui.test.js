@@ -327,11 +327,12 @@ test('B29: short, wide windows get a shorter table, and phones and short screens
   assert.match(q[3], /^\s*body \{ padding: 6px 0; \}\s*\.table \{ padding: 26px 50px; gap: 15px; min-height: 0; \}$/);
 });
 
-test('B12: the rules list sits inside the rules menu, labelled "Rules in use"', () => {
+test('B12, B31: the rules menu holds the list "Rules in use" and, after the new-game hint, one line for a grown-up', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const page = fs.readFileSync(path.join(__dirname, '..', 'warcardgame.html'), 'utf8');
   const menu = /<details class="rules-menu" id="rules-menu">([\s\S]*?)<\/details>/.exec(page)[1];
+  assert.match(menu, /starts a new game\.<\/p>\s*<p class="rules-hint">Playing with a child\? Ask "Who has more\? How do you know\?"<\/p>/);
   assert.match(menu, /<p class="rules-head" id="rules-head">Rules in use<\/p>/);
   assert.match(menu, /<ul class="rules-text" id="rules-text" aria-labelledby="rules-head"><\/ul>/);
 });
