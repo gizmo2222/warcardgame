@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-USB+gRZpPfCdYf8LuCfhBEvDRWOmrl+ukG31Ls6B3gw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pUAap+Oi27TivU4PvSGWp0Cw25cY1vALWoGM8a35lxY='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <meta name="description" content="Play the card game War against the computer in your browser. Free, no ads, no sign-up. Several rule sets, Auto Play and a speed slider.">
   <meta property="og:type" content="website">
@@ -127,6 +127,9 @@
       width: var(--cw);
       height: var(--ch);
     }
+
+    /* Your own deck flips too (B30); a quick second tap flips again instead of zooming */
+    #p1-stack { cursor: pointer; touch-action: manipulation; }
 
     .stack-shadow {
       position: absolute;
@@ -1168,6 +1171,9 @@
 
   // ── Events ───────────────────────────────────────────────────────────────────
   document.getElementById('btn-flip').addEventListener('click', () => { if (!auto) flip(); });
+  // Your own deck flips too (B30). No role and no Tab stop: Flip stays the one control for keyboard and
+  // screen reader. flip() itself ignores a tap during a tie's hold and plays a war that waits.
+  document.getElementById('p1-stack').addEventListener('click', () => { if (!auto) flip(); });
   document.getElementById('btn-new').addEventListener('click', newGame);
   document.getElementById('btn-auto').addEventListener('click', toggleAuto);
   document.getElementById('btn-sound').addEventListener('click', toggleSound);

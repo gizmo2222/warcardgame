@@ -287,3 +287,28 @@ test('B24: New Game drops a waiting war; the next Flip is a fresh round 1', () =
   g.click('btn-flip');
   assert.equal(g.state.round, 1);
 });
+
+test('B30: a click on your deck plays like Flip: a round, nothing during a tie\'s hold, then the war; nothing in Auto Play', () => {
+  const g = loadGame({ seed: 301 });
+  g.setDecks(['9', ...TIE[0]], ['4', ...TIE[1]]);
+  g.click('p1-stack');
+  assert.equal(g.state.round, 1);
+  assert.match(g.message(), /9 beats 4\. <\/span><strong>You take<\/strong> 2 cards$/);
+  g.click('p1-stack');                       // 7 ties 7
+  assert.equal(g.run('wars'), 1);
+  assert.equal(locked(g), 'true');
+  g.click('p1-stack');                       // a tap inside the hold does nothing
+  assert.equal(g.p1.length, 5);
+  assert.equal(g.run('tie'), null);
+  assert.ok(g.tick());                       // the hold ends; the war waits
+  g.click('p1-stack');
+  assert.equal(g.state.round, 2, 'the war is played in the same round');
+  assert.equal(g.p1.length, 14);
+  assert.match(g.message(), /Ace beats King\. <\/span><strong>You take<\/strong> 10 cards$/);
+  g.click('btn-auto');                       // Auto Play plays round 3 and keeps the next one pending
+  const before = g.state;
+  assert.equal(before.round, 3);
+  g.click('p1-stack');
+  assert.deepEqual(g.state, before, 'the deck does nothing in Auto Play');
+  assert.deepEqual(waits(g), [240]);
+});
