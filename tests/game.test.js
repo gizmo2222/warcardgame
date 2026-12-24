@@ -35,7 +35,7 @@ test('higher card takes both cards', () => {
   assert.equal(g.p2.length, 1);
   assert.equal(g.state.round, 1);
   assert.equal(g.state.busy, false);
-  assert.match(g.message(), /You win/);
+  assert.match(g.message(), /King beats 5\. <\/span><strong>You take<\/strong> 2 cards/);
   assert.ok(g.el['p1-card-slot'].card.classList.contains('winner-glow'));
   assert.ok(g.el['p2-card-slot'].card.classList.contains('loser-dim'));
 });

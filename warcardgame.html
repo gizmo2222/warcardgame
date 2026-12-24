@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p5XYTTZeXNnNpY2Yz1fiwlO+q4e8Oj67e10r+1wHcmU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cqn5v+gKmuX1IEdxUwXqIT870A532cHhd2kXx3MWIVM='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -935,8 +935,11 @@
       const youWin = s1 > s2;
       document.querySelectorAll(`#${youWin ? 'p1' : 'p2'}-card-slot .card`).forEach(el => el.classList.add('winner-glow'));
       document.querySelectorAll(`#${youWin ? 'p2' : 'p1'}-card-slot .card`).forEach(el => el.classList.add('loser-dim'));
-      const score = math ? ` ${Math.max(s1, s2)} to ${Math.min(s1, s2)}` : ' this round';
-      setMessage(played + `<strong>${youWin ? 'You win' : 'CPU wins'}</strong>${score} and ${youWin ? 'take' : 'takes'} ${pot.length} cards`);
+      // The line names both cards, picture cards written out, or both sums in Math War: "9 beats 4.",
+      // "King beats Queen.", "13 beats 11." (B23). Hidden from screen readers, which hear the cards above.
+      const face = (us, s) => math ? s : RANK_NAME[us[0].rank] || us[0].rank;
+      const [hi, lo] = youWin ? [face(u1, s1), face(u2, s2)] : [face(u2, s2), face(u1, s1)];
+      setMessage(played + `<span aria-hidden="true">${hi} beats ${lo}. </span><strong>${youWin ? 'You take' : 'CPU takes'}</strong> ${pot.length} cards`);
       (youWin ? p1 : p2).push(...orderPot(pot));
       biggestPot = Math.max(biggestPot, pot.length);
       finishRound();
