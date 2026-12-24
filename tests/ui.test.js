@@ -242,6 +242,7 @@ test('B22: the Quick game names its stop and its rules text states round 31', ()
 test('B12: the Standard rules are stated in full', () => {
   assert.deepEqual(rulesText(loadGame({ seed: 71 })), [
     'Each player gets 26 cards. Both flip their top card, and the higher card takes both.',
+    'Cards, low to high: 2 3 4 5 6 7 8 9 10 J Q K A.',
     'A tie starts a war: each lays up to 3 cards face down, always keeping one to flip, then flips again. Wars can chain.',
     'A player with no card left to flip loses the war.',
     "Won cards are shuffled under the winner's deck.",
@@ -254,14 +255,14 @@ test('B12: the text follows the chosen set and survives New Game', () => {
   const g = loadGame({ seed: 72 });
   g.pickRules('one-down');
   let t = rulesText(g);
-  assert.equal(t[1], 'A tie starts a war: each lays up to 1 card face down, always keeping one to flip, then flips again. Wars can chain.');
-  assert.equal(t[3], "Won cards are put under the winner's deck highest first.");
+  assert.equal(t[2], 'A tie starts a war: each lays up to 1 card face down, always keeping one to flip, then flips again. Wars can chain.');
+  assert.equal(t[4], "Won cards are put under the winner's deck highest first.");
   g.click('btn-new');
   assert.deepEqual(rulesText(g), t);
   g.pickRules('low-first');
   t = rulesText(g);
-  assert.match(t[1], /up to 3 cards face down/);
-  assert.equal(t[3], "Won cards are put under the winner's deck lowest first.");
+  assert.match(t[2], /up to 3 cards face down/);
+  assert.equal(t[4], "Won cards are put under the winner's deck lowest first.");
   g.pickRules('standard');
   assert.deepEqual(rulesText(g), rulesText(loadGame({ seed: 73 })));
 });
@@ -271,6 +272,39 @@ test('B12: the round-limit line states every limit RULES can express', () => {
   assert.equal(last({ maxRounds: 0 }), 'No round limit: play until a deck runs out.');
   assert.equal(last({ maxRounds: 300, overtime: false }), 'Round limit: the game ends after round 300; more cards wins, and level counts draw.');
   assert.equal(last({ maxRounds: 300 }), 'Round limit: from round 300 on, the first round that leaves the counts unequal ends the game, and more cards wins.');
+});
+
+test('B26: "Rules in use" gives the card order of the deck in play, low to high', () => {
+  const g = loadGame({ seed: 75 });
+  const order = () => rulesText(g)[1];
+  assert.equal(order(), 'Cards, low to high: 2 3 4 5 6 7 8 9 10 J Q K A.');
+  g.pickRules('quick');
+  assert.equal(order(), 'Cards, low to high: 7 8 9 10 J Q K A.');
+  g.pickRules('math');
+  assert.equal(order(), 'Cards, low to high: A 2 3 4 5 6 7 8 9 10.');
+  g.pickRules('standard');
+  assert.equal(order(), 'Cards, low to high: 2 3 4 5 6 7 8 9 10 J Q K A.');
+  for (const deck of [52, 32, 40]) {
+    const listed = /^Cards, low to high: (.*)\.$/.exec(rulesText(loadGame({ seed: 75, rules: { deck } }))[1])[1].split(' ');
+    assert.equal(listed.length, deck / 4);
+  }
+});
+
+test('B26: the start line says the goal, in the markup and after every deal', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'warcardgame.html'), 'utf8');
+  const start = 'Press <em>Flip</em>. Win the most cards!';
+  assert.equal(/<div class="message-bar" id="message"[^>]*>(.*?)<\/div>/.exec(page)[1], start);
+  const g = loadGame({ seed: 76 });
+  assert.equal(g.message(), start);
+  g.setDecks(['K'], ['5']);
+  g.click('btn-flip');
+  assert.notEqual(g.message(), start);
+  g.click('btn-again');
+  assert.equal(g.message(), start);
+  g.pickRules('quick');
+  assert.equal(g.message(), start);
 });
 
 test('B12: the rules list sits inside the rules menu, labelled "Rules in use"', () => {

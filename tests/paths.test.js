@@ -216,7 +216,7 @@ test('an auto game that ends cancels auto and leaves no timer', () => {
 test('New Game resets the table: slots, pile, message, dialog and buttons', () => {
   const g = loadGame({ seed: 37 });
   assert.equal(g.doc.activeElement, null);    // the first deal does not move focus
-  assert.match(g.message(), /Press <em>Flip<\/em> to deal!/);
+  assert.match(g.message(), /Press <em>Flip<\/em>\. Win the most cards!/);
   g.setDecks(['7', '2', '2', '2', 'A'], ['7♥', '3', '3', '3', 'K']);
   g.click('btn-flip');
   g.tick();                                   // the hold ends (B24)
@@ -226,7 +226,7 @@ test('New Game resets the table: slots, pile, message, dialog and buttons', () =
   assert.match(g.el['p1-card-slot'].innerHTML, /card-empty/);
   assert.match(g.el['p2-card-slot'].innerHTML, /card-empty/);
   assert.equal(g.el['war-pile'].innerHTML, '');
-  assert.match(g.message(), /Press <em>Flip<\/em> to deal!/);
+  assert.match(g.message(), /Press <em>Flip<\/em>\. Win the most cards!/);
   assert.equal(g.el['game-over'].style.display, 'none');
   assert.equal(g.el['btn-auto'].disabled, false);
   assert.equal(g.el['p1-count'].textContent, 26);

@@ -38,7 +38,7 @@ helpers to set decks (`setDecks`), click, press keys, run the pending timeout (`
 | `game.test.js` | Deck, deal, rounds, wars, game end; a tie that waits for Flip and Auto Play's hold (B24) |
 | `paths.test.js` | Every branch: short-handed wars, draws, auto play, keys, dialog |
 | `regressions.test.js` | One test per fixed bug (P2-1: held Enter on Flip) |
-| `ui.test.js` | Live region off during Auto Play, round copy (both cards named, B23), speed slider, war counter and game-over stats, rules menu and its "Rules in use" text (B12), this visit's win/loss tally (B18), the card face styles: rank sized from `--ch`, no `rem` corner (B21), Quick's name and its round-31 line (B22), "computer" and never "CPU", with "cards" hidden by sight in the phone score row (B25) |
+| `ui.test.js` | Live region off during Auto Play, round copy (both cards named, B23), speed slider, war counter and game-over stats, rules menu and its "Rules in use" text (B12) with the card order of the deck in play and the start line that says the goal (B26), this visit's win/loss tally (B18), the card face styles: rank sized from `--ch`, no `rem` corner (B21), Quick's name and its round-31 line (B22), "computer" and never "CPU", with "cards" hidden by sight in the phone score row (B25) |
 | `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners plus the speed slider's input and the rules select's change; sound is synthesized only (no audio files, media elements or microphone) and one place makes the AudioContext (B19); the only nodes are a buffer, buffer sources, filters and gains (B20) |
 | `sound.test.js` | Opt-in sound (B19, B20): off by default with no AudioContext at load or in a whole game, the switch makes and resumes it, the seeded noise buffer leaves the deal alone, each sound's exact noise bursts, all within 0.3 s, tick silent at 7x and up, the press that plays a war makes the flip sound (B24), the switch survives New Game and rule changes, no Web Audio and webkit-only paths |
 | `csp-hash.test.js` | The CSP hash tool (`csp-hash.js`) on scratch pages |
@@ -104,7 +104,9 @@ Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check th
   and Play Again. Memory only: no storage, no URL. docs/BALANCE.md has a row per set (B5c): all six are fair.
 - Sound (B19): off at every load, never saved. `#btn-sound` (`aria-pressed`, "Sound: on/off") calls `toggleSound`, whose first switch-on makes the AudioContext and one second each of hiss and paper-like grit noise (`makeNoise`, its own seeded generator, never `Math.random`); `play` reads `SOUNDS` (flip at 6x and slower, war cue, win/loss/draw at game end), each sound layered bursts of filtered noise shaped by gain envelopes (`slap`, `tap`, `burst`; B20), each under 0.3 s. The fake AudioContext in `tests\harness.js` records every buffer source, filter and gain (`audio.bursts()`); `loadGame({ audio: false })` has none, `audio: 'webkit'` only the old name.
 - Rules text (B12): `showRules()`, called by `newGame`, fills `#rules-text` inside the menu from `RULES`, so it
-  always states the rules in play (war cards face down, pot order, round limit or none).
+  always states the rules in play (the card order low to high, read from the deck in play (B26), war cards face down,
+  pot order, round limit or none). The start line says the goal, `Press Flip. Win the most cards!` (B26), not "all the
+  cards": at the round limit the bigger pile wins.
 - Balance as built: fair (player wins about 50%), always ends, median about 200 rounds, never past
   round 501; see docs/BALANCE.md.
 
