@@ -74,7 +74,7 @@ test('a player with no card to flip loses the war and the pot', () => {
   assert.equal(g.p1.length, 0);
   assert.equal(g.p2.length, 4);
   assert.equal(g.state.over, true);
-  assert.equal(g.el['go-title'].textContent, 'CPU WINS!');
+  assert.equal(g.el['go-title'].textContent, 'COMPUTER WINS!');
   assert.equal(g.el['game-over'].style.display, 'flex');
 });
 

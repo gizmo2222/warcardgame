@@ -1,5 +1,5 @@
 'use strict';
-// Phase 3: paths the first suite left untested (CPU-side branches, rendering, pile overflow, auto edges).
+// Phase 3: paths the first suite left untested (computer-side branches, rendering, pile overflow, auto edges).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadGame } = require('./harness');
@@ -38,13 +38,13 @@ test('a seeded new game deal is not the unshuffled deck', () => {
   assert.notDeepEqual(keys(g.p1), keys(json(g, 'makeDeck()').slice(0, 26)));
 });
 
-test('the CPU takes the round when its card is higher', () => {
+test('the computer takes the round when its card is higher', () => {
   const g = loadGame({ seed: 23 });
   g.setDecks(['2', 'K'], ['5', '3']);
   g.click('btn-flip');
   assert.equal(g.p1.length, 1);
   assert.equal(g.p2.length, 3);
-  assert.match(g.message(), /<span aria-hidden="true">5 beats 2\. <\/span><strong>CPU takes<\/strong> 2 cards/);
+  assert.match(g.message(), /<span aria-hidden="true">5 beats 2\. <\/span><strong>Computer takes<\/strong> 2 cards/);
   assert.ok(g.el['p2-card-slot'].card.classList.contains('winner-glow'));
   assert.ok(g.el['p1-card-slot'].card.classList.contains('loser-dim'));
 });
@@ -70,7 +70,7 @@ test('cards render with suit colour, rank and a spoken name', () => {
   assert.match(cpu, /aria-label="10 of clubs"/);
   assert.match(cpu, /corner black/);
   assert.match(cpu, /<span>10<\/span>/);
-  assert.match(g.message(), /You: King of hearts\. CPU: 10 of clubs\. /);
+  assert.match(g.message(), /You: King of hearts\. Computer: 10 of clubs\. /);
   const diamonds = g.run('cardHTML({ rank: "A", suit: "♦", val: 14 }, "extra")');
   assert.match(diamonds, /class="card extra"/);
   assert.match(diamonds, /aria-label="Ace of diamonds"/);
@@ -104,21 +104,21 @@ test('an empty deck hides its stack and a game over after two rounds says "round
   assert.equal(g.el['go-rounds-word'].textContent, 'rounds');
 });
 
-test('the CPU with no card to flip loses the war; the pot goes over unshuffled', () => {
+test('the computer with no card to flip loses the war; the pot goes over unshuffled', () => {
   const g = loadGame({ seed: 28 });
   g.setDecks(['9♥', '2', '3'], ['9']);
   g.click('btn-flip');
   assert.deepEqual(keys(g.p1), ['2♠', '3♠', '9♥', '9♠']);
-  assert.match(g.message(), /<strong>CPU<\/strong> can't fight the war!/);
+  assert.match(g.message(), /<strong>The computer<\/strong> has no cards left for war\./);
   assert.equal(g.el['go-title'].textContent, 'YOU WIN!');
 });
 
-test('you with no card to flip: the CPU gets the pot in order and the message names you', () => {
+test('you with no card to flip: the computer gets the pot in order and the message names you', () => {
   const g = loadGame({ seed: 29 });
   g.setDecks(['9'], ['9♥', '2', '3']);
   g.click('btn-flip');
   assert.deepEqual(keys(g.p2), ['2♠', '3♠', '9♠', '9♥']);
-  assert.match(g.message(), /<strong>You<\/strong> can't fight the war!/);
+  assert.match(g.message(), /<strong>You<\/strong> have no cards left for war\./);
 });
 
 test('both out of cards says so in the message', () => {
@@ -258,11 +258,11 @@ test('schedule replaces a pending timeout and endGame cancels one', () => {
 test('a stack shows while it holds one card and hides only when it is empty', () => {
   const g = loadGame({ seed: 41 });
   g.setDecks(['2', '3'], ['K', '4']);
-  g.click('btn-flip');                        // CPU wins: 1 left for you
+  g.click('btn-flip');                        // the computer wins: 1 left for you
   assert.equal(g.el['p1-stack'].style.visibility, 'visible');
-  g.click('btn-flip');                        // CPU wins again: you are out
+  g.click('btn-flip');                        // the computer wins again: you are out
   assert.equal(g.el['p1-stack'].style.visibility, 'hidden');
-  assert.equal(g.el['go-title'].textContent, 'CPU WINS!');
+  assert.equal(g.el['go-title'].textContent, 'COMPUTER WINS!');
   const g2 = loadGame({ seed: 42 });
   g2.setDecks(['K', '4'], ['2', '3']);
   g2.click('btn-flip');
@@ -276,7 +276,7 @@ test('exactly 13 face-down cards show 12 backs and "+1"', () => {
   assert.equal(kids, Array(12).fill('war-card-back').concat('war-more:+1').join(','));
 });
 
-test('a short-handed CPU keeps one card to flip in a war', () => {
+test('a short-handed computer keeps one card to flip in a war', () => {
   const g = loadGame({ seed: 44 });
   g.setDecks(['9', '2', '2', '2', 'A'], ['9♥', '3', 'K']);
   g.click('btn-flip');
@@ -326,7 +326,7 @@ test('the round limit ends the game at round 500 when the counts differ, and say
   atRound(h, 499);
   h.click('btn-flip');
   assert.deepEqual([h.state.over, h.state.p1, h.state.p2], [true, 1, 4]);
-  assert.equal(h.el['go-title'].textContent, 'CPU WINS!');
+  assert.equal(h.el['go-title'].textContent, 'COMPUTER WINS!');
   assert.equal(reason(h), 'Round limit: most cards wins.');
 });
 
@@ -348,7 +348,7 @@ test('overtime: level counts at the limit play on and the first uneven round end
   assert.equal(g.el['btn-flip'].getAttribute('aria-disabled'), 'false');
   g.click('btn-flip');                               // round 501: 3 takes 2, 2 against 4
   assert.deepEqual([g.state.round, g.state.over, g.state.p1, g.state.p2], [501, true, 2, 4]);
-  assert.equal(g.el['go-title'].textContent, 'CPU WINS!');
+  assert.equal(g.el['go-title'].textContent, 'COMPUTER WINS!');
   assert.equal(reason(g), 'Round limit: most cards wins.');
 });
 

@@ -8,7 +8,7 @@ Open `warcardgame.html` in any web browser.
 
 ### Rules
 
-- A standard 52-card deck is shuffled and split evenly (26 cards each) between you and the CPU.
+- A standard 52-card deck is shuffled and split evenly (26 cards each) between you and the computer.
 - Each round, both players flip their top card. The higher card wins both cards.
 - **War:** If both cards are equal, each player places 3 cards face-down and flips a 4th. The higher face-up card wins all cards in the pot. Wars can chain if the flipped cards tie again.
 - A player with fewer than 4 cards places as many face-down as they can, keeping their last card to flip. A player with no card left to flip loses the war and the pot.

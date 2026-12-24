@@ -50,21 +50,21 @@ test('a round win names both cards, then who takes how many cards, with the verb
   g.click('btn-flip');
   assert.match(g.message(), /<span aria-hidden="true">King beats 5\. <\/span><strong>You take<\/strong> 2 cards$/);
   g.click('btn-flip');
-  assert.match(g.message(), /<span aria-hidden="true">Ace beats 2\. <\/span><strong>CPU takes<\/strong> 2 cards$/);
+  assert.match(g.message(), /<span aria-hidden="true">Ace beats 2\. <\/span><strong>Computer takes<\/strong> 2 cards$/);
 });
 
 test('B23: the round line names both cards, picture cards written out, and a screen reader hears them once', () => {
   const g = loadGame({ seed: 66 });
   g.setDecks(['Q♥', '9', '10'], ['K', '4', 'J']);
   g.click('btn-flip');   // Queen against King
-  assert.match(g.message(), /<span aria-hidden="true">King beats Queen\. <\/span><strong>CPU takes<\/strong> 2 cards$/);
+  assert.match(g.message(), /<span aria-hidden="true">King beats Queen\. <\/span><strong>Computer takes<\/strong> 2 cards$/);
   g.click('btn-flip');   // 9 against 4
   assert.match(g.message(), /<span aria-hidden="true">9 beats 4\. <\/span><strong>You take<\/strong> 2 cards$/);
   // What a screen reader hears: the cards in the sr-only text, then the result, never the cards twice
   const heard = g.message().replace(/<span aria-hidden="true">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '');
-  assert.equal(heard, 'You: 9 of spades. CPU: 4 of spades. You take 2 cards');
+  assert.equal(heard, 'You: 9 of spades. Computer: 4 of spades. You take 2 cards');
   g.click('btn-flip');   // 10 against Jack
-  assert.match(g.message(), /<span aria-hidden="true">Jack beats 10\. <\/span><strong>CPU takes<\/strong> 2 cards$/);
+  assert.match(g.message(), /<span aria-hidden="true">Jack beats 10\. <\/span><strong>Computer takes<\/strong> 2 cards$/);
 });
 
 test('B10: one plain fairness line sits on the table, outside the dialog and the live region', () => {
@@ -77,11 +77,32 @@ test('B10: one plain fairness line sits on the table, outside the dialog and the
   // Each claim is backed elsewhere: shuffle (paths.test.js), pot shuffle and 50% wins (simulate.test.js).
   assert.match(text, /shuffled at random/);
   assert.match(text, /won cards are shuffled/);
-  assert.match(text, /CPU makes no choices/);
+  assert.match(text, /computer makes no choices/);
   assert.doesNotMatch(text, /audited|tested|certified/i, 'no claim the page cannot back with a link');
   const at = notes[0].index;
   assert.ok(at > page.indexOf('id="speed-slider"'), 'below the controls');
   assert.ok(at < page.indexOf('id="game-over"'), 'not inside the game-over dialog');
+});
+
+test('B25: the page says "computer", never "CPU", and "cards" in the score row hides by sight only on phones', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'warcardgame.html'), 'utf8');
+  assert.doesNotMatch(page, /CPU/);
+  assert.match(page, /<span class="score-label">COMPUTER<\/span>/);
+  assert.match(page, /<div class="player-label">Computer<\/div>/);
+  // Both counts keep their unit in a span, so a screen reader still hears "26 cards"
+  assert.equal([...page.matchAll(/id="p[12]-count">26<\/span><span class="score-unit"> cards<\/span>/g)].length, 2);
+  // Only the phone block hides it, with exactly the .sr-only rules: gone by sight, kept for screen readers
+  const phoneAt = page.indexOf('@media (max-width: 560px)');
+  const phone = page.slice(phoneAt, page.indexOf('@media (max-height: 520px)'));
+  const decls = s => s.split(';').map(d => d.trim().replace(/\s+/g, ' ')).filter(Boolean).sort();
+  const unit = phone.match(/\.score-unit \{([^}]+)\}/);
+  assert.ok(unit, 'a .score-unit rule in the phone block');
+  assert.deepEqual(decls(unit[1]), decls(page.match(/\.sr-only \{([^}]+)\}/)[1]));
+  assert.doesNotMatch(page.slice(0, phoneAt), /\.score-unit/, 'shown in full on wider screens');
+  // Each side of the row stays whole on a phone ("26 COMPUTER"); only Round and Wars may stack at 320 px
+  assert.match(phone, /\.scores > div:not\(\.score-mid\) \{ white-space: nowrap; \}/);
 });
 
 // B3: the speed slider shows its value and acts at once
@@ -339,7 +360,7 @@ test('B18: the tally counts each result, singular and plural, and is in the dial
   g.click('btn-new');
   g.setDecks(['5'], ['K']);
   g.click('btn-flip');
-  assert.equal(g.el['go-title'].textContent, 'CPU WINS!');
+  assert.equal(g.el['go-title'].textContent, 'COMPUTER WINS!');
   assert.equal(tallyText(g), 'This visit: 2 wins, 1 loss, 0 draws.');
   g.click('btn-again');
   g.setDecks(['5', '2'], ['K', 'A']);

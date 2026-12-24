@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cqn5v+gKmuX1IEdxUwXqIT870A532cHhd2kXx3MWIVM='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nEmYw6twD/Y2DBP9VULjsv+OD/Nm2EWhtRevpHONFkI='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -570,6 +570,10 @@
       }
       h1 { font-size: 1.5rem; letter-spacing: 3px; }
       .scores { font-size: 0.8rem; padding: 0; }
+      /* "cards" after each count is hidden by sight only (the .sr-only rules), and each side stays whole, so the
+         row is one line from 360 px and at 320 only Round and Wars stack in the middle (B25) */
+      .score-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+      .scores > div:not(.score-mid) { white-space: nowrap; }
       .play-area { gap: 6px; }
       .center-zone { min-width: 0; }
       .flipped-cards { gap: 8px; }
@@ -612,9 +616,9 @@
   <h1>War</h1>
 
   <div class="scores">
-    <div><span class="score-label">YOU</span> &nbsp;<span class="score-count" id="p1-count">26</span> cards</div>
+    <div><span class="score-label">YOU</span> &nbsp;<span class="score-count" id="p1-count">26</span><span class="score-unit"> cards</span></div>
     <div class="score-mid"><span>Round <span class="score-count" id="round-num">0</span></span> <span>Wars <span class="score-count" id="war-count">0</span></span></div>
-    <div><span class="score-count" id="p2-count">26</span> cards &nbsp;<span class="score-label">CPU</span></div>
+    <div><span class="score-count" id="p2-count">26</span><span class="score-unit"> cards</span> &nbsp;<span class="score-label">COMPUTER</span></div>
   </div>
 
   <div class="play-area">
@@ -639,9 +643,9 @@
       <div class="message-bar" id="message" role="status" aria-atomic="true">Press <em>Flip</em> to deal!</div>
     </div>
 
-    <!-- CPU -->
+    <!-- Computer -->
     <div class="player-zone">
-      <div class="player-label">CPU</div>
+      <div class="player-label">Computer</div>
       <div class="card-stack" id="p2-stack">
         <div class="stack-shadow"></div>
         <div class="stack-back"></div>
@@ -682,7 +686,7 @@
     <ul class="rules-text" id="rules-text" aria-labelledby="rules-head"></ul>
   </details>
 
-  <p class="fair-note" id="fair-note">Fair play: both decks are shuffled at random, won cards are shuffled under the winner's deck, and the CPU makes no choices. You win about half the games.</p>
+  <p class="fair-note" id="fair-note">Fair play: both decks are shuffled at random, won cards are shuffled under the winner's deck, and the computer makes no choices. You win about half the games.</p>
 
   <!-- Game over overlay (hidden) -->
   <div class="game-over" id="game-over" role="dialog" aria-modal="true" aria-labelledby="go-title" aria-describedby="go-subtitle go-reason go-stats go-tally" style="display:none">
@@ -824,7 +828,7 @@
     for (const k of Object.keys(RULES)) RULES[k] = set[k];
     document.getElementById('rules-name').textContent = set.name;
     document.getElementById('fair-note').textContent = 'Fair play: both decks are shuffled at random, won cards are ' +
-      POT_TEXT[RULES.potOrder] + ', and the CPU makes no choices. You win about half the games.';
+      POT_TEXT[RULES.potOrder] + ', and the computer makes no choices. You win about half the games.';
     newGame();
   }
 
@@ -929,7 +933,7 @@
     // Counts update once the round settles: finishRound() or the war branch below
     // Screen readers hear which cards were played along with the result
     const names = (us, s) => us.map(cardName).join(' plus ') + (math ? `, ${s}` : '');
-    const played = `<span class="sr-only">You: ${names(u1, s1)}. CPU: ${names(u2, s2)}. </span>`;
+    const played = `<span class="sr-only">You: ${names(u1, s1)}. Computer: ${names(u2, s2)}. </span>`;
 
     if (s1 !== s2) {
       const youWin = s1 > s2;
@@ -939,7 +943,7 @@
       // "King beats Queen.", "13 beats 11." (B23). Hidden from screen readers, which hear the cards above.
       const face = (us, s) => math ? s : RANK_NAME[us[0].rank] || us[0].rank;
       const [hi, lo] = youWin ? [face(u1, s1), face(u2, s2)] : [face(u2, s2), face(u1, s1)];
-      setMessage(played + `<span aria-hidden="true">${hi} beats ${lo}. </span><strong>${youWin ? 'You take' : 'CPU takes'}</strong> ${pot.length} cards`);
+      setMessage(played + `<span aria-hidden="true">${hi} beats ${lo}. </span><strong>${youWin ? 'You take' : 'Computer takes'}</strong> ${pot.length} cards`);
       (youWin ? p1 : p2).push(...orderPot(pot));
       biggestPot = Math.max(biggestPot, pot.length);
       finishRound();
@@ -956,7 +960,7 @@
         const youWin = p2.length === 0;
         (youWin ? p1 : p2).push(...pot);
         biggestPot = Math.max(biggestPot, pot.length);
-        setMessage(played + `<strong>${youWin ? 'CPU' : 'You'}</strong> can't fight the war!`);
+        setMessage(played + (youWin ? '<strong>The computer</strong> has no cards left for war.' : '<strong>You</strong> have no cards left for war.'));
       }
       finishRound();
       return;
@@ -1019,7 +1023,7 @@
     updateButtons();
     const result = p1.length === p2.length ? 'draw' : p1.length > p2.length ? 'win' : 'loss';
     tally[result]++;
-    const title = { draw: "IT'S A DRAW", win: 'YOU WIN!', loss: 'CPU WINS!' }[result];
+    const title = { draw: "IT'S A DRAW", win: 'YOU WIN!', loss: 'COMPUTER WINS!' }[result];
     document.getElementById('go-title').textContent = title;
     document.getElementById('go-rounds').textContent = round;
     document.getElementById('go-rounds-word').textContent = round === 1 ? 'round' : 'rounds';
