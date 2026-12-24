@@ -316,6 +316,17 @@ test('B28: New Game sits away from Flip, last in the row under it', () => {
   assert.deepEqual(ids('auto-row'), ['btn-sound', 'speed-slider', 'speed-value', 'btn-new']);
 });
 
+test('B29: short, wide windows get a shorter table, and phones and short screens keep their own queries', () => {
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'warcardgame.html'), 'utf8');
+  const style = /<style>([\s\S]*?)<\/style>/.exec(page)[1];
+  const q = /@media \(min-width: (\d+)px\) and \(min-height: (\d+)px\) and \(max-height: 700px\) \{([^{}]*\{[^{}]*\}[^{}]*\{[^{}]*\})\s*\}\s*$/.exec(style);
+  assert.ok(q, 'one query for 521 to 700 px tall windows closes the stylesheet, so it wins over the rules before it');
+  // It starts where the phone and short-screen queries end, so no phone, held either way, gets it
+  assert.equal(Number(q[1]), Number(/@media \(max-width: (\d+)px\)/.exec(style)[1]) + 1);
+  assert.equal(Number(q[2]), Number(/@media \(max-height: (\d+)px\)/.exec(style)[1]) + 1);
+  assert.match(q[3], /^\s*body \{ padding: 6px 0; \}\s*\.table \{ padding: 26px 50px; gap: 15px; min-height: 0; \}$/);
+});
+
 test('B12: the rules list sits inside the rules menu, labelled "Rules in use"', () => {
   const fs = require('node:fs');
   const path = require('node:path');
