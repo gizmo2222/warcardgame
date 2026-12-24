@@ -149,8 +149,21 @@ test('war cue: three cards laid face down, the last hardest, when a battle ties'
   g.setDecks(['5', '2', '3', '4', 'K', '9'], ['5♥', '2♥', '3♥', '4♥', '2♦', '9♥']);
   g.click('btn-flip');
   assert.deepEqual(bursts(g), WAR);
-  g.tick();   // the war battle: K beats 2, no new sound
+  g.tick();   // the hold ends (B24)
+  g.click('btn-flip');   // the war battle: K beats 2; at 10x Flip makes no sound
   assert.equal(bursts(g).length, 9);
+});
+
+test('B24: the press that plays a war turns its cards with the flip sound, at 6x and slower', () => {
+  const g = loadGame({ seed: 202 });
+  g.click('btn-sound');
+  g.setDecks(['5', '2', '3', '4', 'K', '9'], ['5♥', '2♥', '3♥', '4♥', '2♦', '9♥']);
+  g.click('btn-flip');   // 5x: the flip sound, then the war cue
+  assert.equal(bursts(g).length, 4 + 9);
+  g.tick();
+  assert.equal(bursts(g).length, 13, 'the hold makes no sound');
+  g.click('btn-flip');   // the war's cards: the third play, read 0.2 s on
+  assert.deepEqual(bursts(g).slice(13), TICK.map(t => ({ ...t, offset: r(t.offset + 0.2) })));
 });
 
 test('game end: a swelling rustle and two knocks on a win, a fading rustle on a loss, a flam of two slaps on a draw', () => {
@@ -219,7 +232,8 @@ test('without Web Audio the switch still toggles and the sounds are silent', () 
   assert.equal(g.run('audio'), null);
   g.setDecks(['5', '2', '3', '4', 'K'], ['5♥', '2♥', '3♥', '4♥', '2♦']);
   g.click('btn-flip');   // tick and war cue
-  g.runAll();            // game end
+  g.runAll();            // the hold (B24)
+  g.click('btn-flip');   // tick and game end
   assert.equal(g.state.over, true);
   g.click('btn-sound');
   assert.deepEqual(switchState(g), ['false', 'Sound: off']);

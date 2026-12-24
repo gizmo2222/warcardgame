@@ -40,9 +40,9 @@ Cards rank from lowest to highest: 2 3 4 5 6 7 8 9 10 J Q K A
 
 | Control | Action |
 |---|---|
-| **Flip Cards** | Play one round |
+| **Flip Cards** | Play one round. At a tie it says WAR! and waits: press Flip again to play the war |
 | **Auto Play** | Play rounds automatically |
-| **Speed slider** | Adjust war and auto-play speed (1–10x); the deal animation keeps pace |
+| **Speed slider** | Adjust auto-play speed (1–10x), including how long Auto Play shows a tie (2 s at 1x down to 0.5 s); the deal animation keeps pace |
 | **New Game** | Shuffle and restart |
 | **Rules menu** | Pick a rule set (deals a new game) |
 

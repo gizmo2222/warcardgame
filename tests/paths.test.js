@@ -129,16 +129,17 @@ test('both out of cards says so in the message', () => {
   assert.equal(g.p1.length + g.p2.length, 0);
 });
 
-test('a war shows the face-down pile, the war waits speedDelay, and the win counts the whole pot', () => {
+test('a war shows the face-down pile, Flip is locked for 500 ms even at 10x, and the win counts the whole pot', () => {
   const g = loadGame({ seed: 31 });
   g.el['speed-slider'].value = '10';
   g.setDecks(['7', '2', '2', '2', 'A', '3'], ['7♥', '3', '3', '3', 'K', '4']);
   g.click('btn-flip');
   assert.ok(g.el['war-pile'].children.every(c => c.className === 'war-card-back'));
-  assert.equal([...g.timers.pending.values()][0].ms, 120);
+  assert.equal([...g.timers.pending.values()][0].ms, 500);   // B24: not the 120 ms of a round at 10x
   assert.equal(g.state.timer !== null, true);
   g.tick();
   assert.equal(g.state.timer, null);
+  g.click('btn-flip');                        // B24: the war waits for Flip
   assert.match(g.message(), /Ace beats King\. <\/span><strong>You take<\/strong> 10 cards/);
   // The next flip clears the old pile.
   g.click('btn-flip');
@@ -149,7 +150,8 @@ test('a pile of more than 12 face-down cards shows 12 backs and a "+N" count', (
   const g = loadGame({ seed: 32 });
   g.setDecks(['5', '2', '2', '2', '8', '2', '2', '2', 'A'], ['5♥', '3', '3', '3', '8♥', '3', '3', '3', 'K']);
   g.click('btn-flip');
-  g.tick();                                   // second war: 14 face-down
+  g.tick();                                   // the hold ends (B24)
+  g.click('btn-flip');                        // second war: 14 face-down
   const kids = g.el['war-pile'].children;
   assert.equal(kids.length, 13);
   assert.equal(kids.slice(0, 12).filter(c => c.className === 'war-card-back').length, 12);
@@ -217,7 +219,8 @@ test('New Game resets the table: slots, pile, message, dialog and buttons', () =
   assert.match(g.message(), /Press <em>Flip<\/em> to deal!/);
   g.setDecks(['7', '2', '2', '2', 'A'], ['7♥', '3', '3', '3', 'K']);
   g.click('btn-flip');
-  g.tick();
+  g.tick();                                   // the hold ends (B24)
+  g.click('btn-flip');
   assert.equal(g.state.over, true);
   g.click('btn-new');
   assert.match(g.el['p1-card-slot'].innerHTML, /card-empty/);
@@ -282,7 +285,8 @@ test('a short-handed computer keeps one card to flip in a war', () => {
   g.click('btn-flip');
   assert.equal(g.p2.length, 1);               // laid one, kept the king
   assert.equal(g.p1.length, 1);
-  g.tick();
+  g.tick();                                   // the hold ends (B24)
+  g.click('btn-flip');
   assert.equal(g.p1.length, 8);
   assert.equal(g.state.over, true);
 });

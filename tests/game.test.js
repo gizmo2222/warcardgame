@@ -48,9 +48,12 @@ test('a tie starts a war: three face-down each, then the next flip decides it', 
   assert.match(g.message(), /WAR!/);
   assert.equal(g.el['war-pile'].children.length, 6);
   assert.equal(g.el['btn-flip'].getAttribute('aria-disabled'), 'true');
-  g.click('btn-flip');               // ignored mid-war
+  g.click('btn-flip');               // ignored while the tie is on hold
   assert.equal(g.state.round, 1);
-  assert.ok(g.tick());
+  assert.ok(g.tick());               // the hold ends; the war waits for Flip (B24)
+  assert.equal(g.el['btn-flip'].getAttribute('aria-disabled'), 'false');
+  g.click('btn-flip');
+  assert.equal(g.state.round, 1, 'the war is part of the same round');
   assert.equal(g.state.busy, false);
   assert.equal(g.p1.length, 11);
   assert.equal(g.p2.length, 1);
@@ -62,7 +65,8 @@ test('a short-handed player keeps one card to flip in a war', () => {
   g.click('btn-flip');
   assert.equal(g.p1.length, 1);      // laid none, kept the ace
   assert.equal(g.p2.length, 2);      // laid three
-  g.tick();
+  g.tick();                          // the hold ends (B24)
+  g.click('btn-flip');
   assert.equal(g.p1.length, 7);
   assert.equal(g.total(), 8);
 });
@@ -91,9 +95,11 @@ test('chained wars keep the whole pot', () => {
   const g = loadGame({ seed: 7 });
   g.setDecks(['5', '2', '2', '2', '8', '2', '2', '2', 'A'], ['5♥', '3', '3', '3', '8♥', '3', '3', '3', 'K']);
   g.click('btn-flip');
+  g.tick();                          // the hold ends (B24)
+  g.click('btn-flip');               // 8 against 8: a second war
+  assert.equal(g.state.busy, true);  // on hold again
   g.tick();
-  assert.equal(g.state.busy, true);  // second war
-  g.tick();
+  g.click('btn-flip');
   assert.equal(g.p1.length, 18);
   assert.equal(g.p2.length, 0);
   assert.equal(g.el['go-title'].textContent, 'YOU WIN!');
@@ -109,16 +115,19 @@ test('New Game mid-war drops the pending battle', () => {
   assert.deepEqual(g.state, { round: 0, busy: false, over: false, auto: false, timer: null, p1: 26, p2: 26 });
 });
 
-test('Auto Play turned off mid-war lets the war finish, then stops', () => {
+test('Auto Play turned on and off during a tie\'s hold leaves its war waiting for Flip (B24)', () => {
   const g = loadGame({ seed: 9 });
   g.setDecks(['7', '2', '2', '2', 'A', '4', '4'], ['7♥', '3', '3', '3', 'K', '5', '5']);
-  g.click('btn-flip');               // war pending
+  g.click('btn-flip');               // the tie on hold
   g.click('btn-auto');               // on
   g.click('btn-auto');               // off again
   assert.equal(g.state.auto, false);
-  assert.ok(g.tick());               // war resolves
+  assert.ok(g.tick());               // the hold ends
   assert.equal(g.state.busy, false);
   assert.equal(g.timers.pending.size, 0);
+  assert.equal(g.p1.length, 3, 'the war has not been played');
+  g.click('btn-flip');
+  assert.equal(g.p1.length, 12);
   assert.equal(g.state.round, 1);
 });
 
@@ -170,4 +179,111 @@ test('speed slider sets the delay', () => {
   assert.equal(g.run('speedDelay()'), 120);
   g.el['speed-slider'].value = '1';
   assert.equal(g.run('speedDelay()'), 1200);
+});
+
+// ── B24: a tie waits for Flip; Auto Play holds it by the slider ──────────────────────────────────────
+const TIE = [['7', '2', '2', '2', 'A', '4', '4'], ['7♥', '3', '3', '3', 'K', '5', '5']];   // 7 ties 7, then A beats K
+const waits = g => [...g.timers.pending.values()].map(t => t.ms);
+const locked = g => g.el['btn-flip'].getAttribute('aria-disabled');
+
+test('B24: a tie says WAR! Press Flip, ignores Flip for 500 ms, then waits; Flip plays its war in the same round', () => {
+  const g = loadGame({ seed: 241 });
+  g.setDecks(...TIE);
+  g.click('btn-flip');
+  assert.match(g.message(), /WAR!<span aria-hidden="true"> ⚔<\/span><\/span> Press&nbsp;<em>Flip<\/em>$/);
+  assert.deepEqual(waits(g), [500]);
+  assert.equal(locked(g), 'true');
+  g.click('btn-flip');                       // a tap inside the 500 ms does nothing
+  assert.equal(g.p1.length, 3);
+  assert.equal(g.run('tie'), null);
+  assert.ok(g.tick());                       // the hold ends
+  assert.equal(locked(g), 'false');
+  assert.equal(g.state.busy, false);
+  assert.equal(g.run('tie.length'), 8, 'the two tied cards and six face down wait');
+  assert.deepEqual(waits(g), [], 'nothing runs while the war waits');
+  g.click('btn-flip');
+  assert.equal(g.run('tie'), null);
+  assert.equal(g.state.round, 1, 'still round 1');
+  assert.equal(g.p1.length, 12);
+  assert.match(g.message(), /Ace beats King\. <\/span><strong>You take<\/strong> 10 cards$/);
+  assert.equal(g.el['war-pile'].children.length, 6, 'the face-down cards stay until the next round');
+  for (const speed of ['1', '10']) {        // the lock is 500 ms at every speed
+    const h = loadGame({ seed: 241 });
+    h.el['speed-slider'].value = speed;
+    h.setDecks(...TIE);
+    h.click('btn-flip');
+    assert.deepEqual(waits(h), [500], 'speed ' + speed);
+  }
+});
+
+test('B24: a chained tie waits again, Flip locked through its hold', () => {
+  const g = loadGame({ seed: 242 });
+  g.setDecks(['5', '2', '2', '2', '8', '2', '2', '2', 'A'], ['5♥', '3', '3', '3', '8♥', '3', '3', '3', 'K']);
+  g.click('btn-flip');
+  g.tick();
+  g.click('btn-flip');                       // 8 against 8
+  assert.equal(g.run('wars'), 2);
+  assert.equal(locked(g), 'true');
+  assert.match(g.message(), /Press&nbsp;<em>Flip<\/em>$/);
+  assert.deepEqual(waits(g), [500]);
+  g.tick();
+  assert.equal(locked(g), 'false');
+  g.click('btn-flip');
+  assert.equal(g.state.round, 1);
+  assert.equal(g.p1.length, 18);
+  assert.equal(g.state.over, true);
+});
+
+test('B24: Auto Play holds a tie for 2.2 s less 0.2 s a speed step, at least 0.5 s, then plays its war', () => {
+  for (const [speed, ms] of [[1, 2000], [5, 1200], [8, 600], [9, 500], [10, 500]]) {
+    const g = loadGame({ seed: 243 });
+    g.el['speed-slider'].value = String(speed);
+    g.setDecks(...TIE);
+    g.click('btn-auto');
+    assert.match(g.message(), /WAR!<span aria-hidden="true"> ⚔<\/span><\/span>$/, 'no Press Flip in Auto Play');
+    assert.deepEqual(waits(g), [ms], 'speed ' + speed);
+    g.tick();
+    assert.equal(g.p1.length, 12, 'speed ' + speed + ': the war is played');
+    assert.equal(g.state.round, 1);
+    assert.deepEqual(waits(g), [Math.round(1200 / speed)], 'then the next auto round');
+  }
+});
+
+test('B24: Auto Play switched on while a war waits plays it at once and carries on', () => {
+  const g = loadGame({ seed: 244 });
+  g.setDecks(...TIE);
+  g.click('btn-flip');
+  g.tick();
+  g.click('btn-auto');
+  assert.equal(g.p1.length, 12);
+  assert.equal(g.state.round, 1);
+  assert.equal(g.run('tie'), null);
+  assert.deepEqual(waits(g), [240]);
+});
+
+test('B24: Auto Play switched off during its hold leaves the war waiting with Flip lit', () => {
+  const g = loadGame({ seed: 245 });
+  g.setDecks(...TIE);
+  g.click('btn-auto');                       // the first round ties
+  assert.deepEqual(waits(g), [1200]);
+  g.click('btn-auto');
+  assert.equal(locked(g), 'true', 'still on hold');
+  g.tick();
+  assert.equal(locked(g), 'false');
+  assert.equal(g.p1.length, 3);
+  assert.deepEqual(waits(g), []);
+  g.click('btn-flip');
+  assert.equal(g.p1.length, 12);
+});
+
+test('B24: New Game drops a waiting war; the next Flip is a fresh round 1', () => {
+  const g = loadGame({ seed: 246 });
+  g.setDecks(...TIE);
+  g.click('btn-flip');
+  g.tick();
+  g.click('btn-new');
+  assert.equal(g.run('tie'), null);
+  assert.equal(g.state.round, 0);
+  g.click('btn-flip');
+  assert.equal(g.state.round, 1);
 });
