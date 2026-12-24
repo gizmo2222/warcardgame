@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Uqca0vVQ0lJs4nYeEOQajDr0QQyqcCNKNHrpUOZUm7c='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-USB+gRZpPfCdYf8LuCfhBEvDRWOmrl+ukG31Ls6B3gw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -640,7 +640,7 @@
         <div id="p2-card-slot"><div class="card-empty" aria-hidden="true">flip</div></div>
       </div>
       <div class="war-pile" id="war-pile" aria-hidden="true"></div>
-      <div class="message-bar" id="message" role="status" aria-atomic="true">Press <em>Flip</em> to deal!</div>
+      <div class="message-bar" id="message" role="status" aria-atomic="true">Press <em>Flip</em>. Win the most cards!</div>
     </div>
 
     <!-- Computer -->
@@ -800,7 +800,8 @@
     updateCounts();
     updateButtons();
     showRules();
-    setMessage('Press <em>Flip</em> to deal!');
+    // The goal, not "all the cards": a game stopped at the round limit goes to the bigger pile (B26)
+    setMessage('Press <em>Flip</em>. Win the most cards!');
   }
 
   // Rules in use (B12): the exact rules, written from RULES into the menu at every deal
@@ -809,11 +810,14 @@
     const deal = RULES.deck === 32 ? 'Each player gets 16 cards (a 32-card deck, 7 to ace).'
       : RULES.deck === 40 ? 'Each player gets 20 cards (a 40-card deck, ace to 10; the ace counts 1).' : 'Each player gets 26 cards.';
     const math = RULES.up > 1;   // Math War (B15b): two cards up, summed
+    // The card order, read from the deck in play (B26): makeDeck lists each suit's ranks low to high
+    const order = [...new Set(makeDeck().map(c => c.rank))].join(' ');
     const cap = !RULES.maxRounds ? 'No round limit: play until a deck runs out.'
       : RULES.overtime ? `Round limit: from round ${RULES.maxRounds} on, the first round that leaves the counts unequal ends the game, and more cards wins.`
       : `Round limit: the game ends after round ${RULES.maxRounds}; more cards wins, and level counts draw.`;
     document.getElementById('rules-text').innerHTML = [
       deal + (math ? ' Both turn up two cards, and the higher sum takes them all.' : ' Both flip their top card, and the higher card takes both.'),
+      `Cards, low to high: ${order}.`,
       math ? `Equal sums start a war: each lays up to ${downs} face down, always keeping one to flip, then turns up two again.`
         : `A tie starts a war: each lays up to ${downs} face down, always keeping one to flip, then flips again. Wars can chain.`,
       'A player with no card left to flip loses the war.',

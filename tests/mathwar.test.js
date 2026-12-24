@@ -163,16 +163,19 @@ test('the rules text states the Math War rules, and the other sets keep theirs',
   const math = items();
   assert.equal(math[0], 'Each player gets 20 cards (a 40-card deck, ace to 10; the ace counts 1). ' +
     'Both turn up two cards, and the higher sum takes them all.');
-  assert.equal(math[1], 'Equal sums start a war: each lays up to 3 cards face down, always keeping one to flip, ' +
+  assert.equal(math[1], 'Cards, low to high: A 2 3 4 5 6 7 8 9 10.');   // B26
+  assert.equal(math[2], 'Equal sums start a war: each lays up to 3 cards face down, always keeping one to flip, ' +
     'then turns up two again.');
-  assert.deepEqual(math.slice(2), before.standard.slice(2));
+  assert.deepEqual(math.slice(3), before.standard.slice(3));
   assert.match(g.el['fair-note'].textContent, /shuffled under the winner's deck/);
   assert.equal(before.standard[0], 'Each player gets 26 cards. Both flip their top card, and the higher card takes both.');
-  assert.equal(before.standard[1], 'A tie starts a war: each lays up to 3 cards face down, always keeping one to flip, ' +
+  assert.equal(before.standard[1], 'Cards, low to high: 2 3 4 5 6 7 8 9 10 J Q K A.');
+  assert.equal(before.standard[2], 'A tie starts a war: each lays up to 3 cards face down, always keeping one to flip, ' +
     'then flips again. Wars can chain.');
-  assert.equal(before['one-down'][1], 'A tie starts a war: each lays up to 1 card face down, always keeping one to flip, ' +
+  assert.equal(before['one-down'][2], 'A tie starts a war: each lays up to 1 card face down, always keeping one to flip, ' +
     'then flips again. Wars can chain.');
   assert.match(before.quick[0], /^Each player gets 16 cards \(a 32-card deck, 7 to ace\)\. Both flip/);
+  assert.equal(before.quick[1], 'Cards, low to high: 7 8 9 10 J Q K A.');
   g.pickRules('standard');
   assert.deepEqual(items(), before.standard);
 });
