@@ -132,17 +132,29 @@ test('B3: a speed change re-arms the pending auto round at the new speed', () =>
   assert.equal(g.state.round, before + 1, 'the re-armed timeout still plays the next round');
 });
 
-test('B3: a speed change re-arms a war battle waiting on the table', () => {
+test('B3, B24: a speed change re-arms a tie on hold: 500 ms in manual play, the slider\'s hold in Auto Play', () => {
   const g = loadGame({ seed: 68 });
   g.setDecks(['7', '2', '2', '2', 'A', '3'], ['7♥', '3', '3', '3', 'K', '4']);
   g.click('btn-flip');
   assert.equal(g.state.busy, true);
-  assert.deepEqual(waits(g), [240]);
+  assert.deepEqual(waits(g), [500]);
   slide(g, 2);
-  assert.deepEqual(waits(g), [600]);
+  assert.deepEqual(waits(g), [500], 'still 500 ms, not the 600 ms of a round at 2x');
   g.tick();
   assert.equal(g.state.busy, false);
+  g.click('btn-flip');
   assert.equal(g.p1.length, 11, 'the war resolves for the player: the pot of 10 plus a card left');
+  const a = loadGame({ seed: 69 });
+  a.setDecks(['7', '2', '2', '2', 'A', '3'], ['7♥', '3', '3', '3', 'K', '4']);
+  a.click('btn-auto');
+  assert.deepEqual(waits(a), [1200]);
+  slide(a, 10);
+  assert.deepEqual(waits(a), [500]);
+  slide(a, 1);
+  assert.deepEqual(waits(a), [2000]);
+  a.tick();
+  assert.equal(a.p1.length, 11, 'the re-armed hold still plays the war');
+  assert.deepEqual(waits(a), [1200], 'then the next auto round, at 1x');
 });
 
 // B11: game-over stats and a wars counter, kept in memory only
@@ -164,9 +176,11 @@ test('B11: a chained war counts each tie, live and at game over', () => {
   g.setDecks(['7', '2', '2', '2', '9', '3', '3', '3', 'A'], ['7♥', '3', '3', '3', '9♥', '4', '4', '4', 'K']);
   g.click('btn-flip');
   assert.equal(shownWars(g), '1', 'the counter moves as the war starts');
-  g.tick();
+  g.tick();                          // the hold ends (B24)
+  g.click('btn-flip');
   assert.equal(shownWars(g), '2');
   g.tick();
+  g.click('btn-flip');
   assert.equal(g.state.over, true);
   assert.equal(stats(g), 'Wars: 2. Longest war chain: 2. Biggest pot: 18 cards.');
 });

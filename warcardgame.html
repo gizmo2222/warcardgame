@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Everything is in this file: nothing may load from anywhere else (see tests/security.test.js) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nEmYw6twD/Y2DBP9VULjsv+OD/Nm2EWhtRevpHONFkI='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Uqca0vVQ0lJs4nYeEOQajDr0QQyqcCNKNHrpUOZUm7c='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <title>War - Card Game</title>
   <link rel="icon" href="data:,">
   <style>
@@ -732,11 +732,12 @@
 
   // ── State ───────────────────────────────────────────────────────────────────
   let p1 = [], p2 = [], round = 0;
-  let busy = false;    // a round (possibly a chain of wars) is being resolved
+  let busy = false;    // a round is being resolved or a tie is on hold; false while a tie waits for Flip
   let over = false;    // game has ended
   let auto = false;    // auto play is on
-  let timer = null;    // the single pending timeout: next war battle or next auto round
+  let timer = null;    // the single pending timeout: a tie's hold (B24) or the next auto round
   let pending = null;  // what that timeout will run, so a speed change can re-arm it
+  let tie = null;      // the pot of a tie whose war waits for Flip (B24)
   // Every rule choice in one place (B5a); tests\simulate.js models the same keys.
   //   down: face-down cards per war, always keeping one to flip
   //   potOrder: how the pot goes under the winner: 'shuffle', 'highFirst' or 'lowFirst' (stable sort by value)
@@ -781,6 +782,7 @@
   function newGame() {
     cancelTimer();
     busy = false;
+    tie = null;
     over = false;
     auto = false;
     const deck = shuffle(makeDeck());
@@ -908,11 +910,13 @@
   function flip() {
     if (busy || over) return;
     busy = true;
+    if (dealMs() >= 100) play('tick');   // 6x and slower only, so fast Auto Play is not a buzz
+    // A tie waiting for Flip (B24): this press turns up the war's cards, still in the same round
+    if (tie) { const pot = tie; tie = null; updateButtons(); battle(pot); return; }
     round++;
     chain = 0;
     clearWarPile();
     updateButtons();
-    if (dealMs() >= 100) play('tick');   // 6x and slower only, so fast Auto Play is not a buzz
     battle([]);   // pot: cards up for grabs this round (grows with each WAR)
   }
 
@@ -971,10 +975,12 @@
     pot.push(...p2.splice(0, Math.min(RULES.down, p2.length - 1)));
     showWarPile(pot.length - u1.length - u2.length); // everything in the pot except the face-up cards
     setMessage(played + '<span class="war-text"><span aria-hidden="true">⚔ </span>WAR!<span aria-hidden="true"> ⚔</span></span>' +
-      (math ? ` ${s1}&nbsp;equals&nbsp;${s2}` : ''));   // no-break spaces keep the sums on one line
+      (math ? ` ${s1}&nbsp;equals&nbsp;${s2}` : auto ? '' : ' Press&nbsp;<em>Flip</em>'));   // no-break spaces keep pairs on one line
     play('war');
     updateCounts();
-    schedule(() => battle(pot), speedDelay());
+    // The tie stays on screen (B24): Flip is locked for the hold, then the war waits for Flip, or Auto Play
+    // plays it. Manual play asks for Flip above; Math War does not, as its sums already fill the line.
+    schedule(() => { tie = pot; busy = false; updateButtons(); if (auto) flip(); }, tieDelay());
   }
 
   // The won pot as it goes under the winner's deck
@@ -1007,12 +1013,19 @@
     return Math.min(250, Math.round(speedDelay() / 2));
   }
 
-  // The slider shows its value and acts at once: the deal animation follows it, and a pending war
-  // battle or auto round is re-armed
+  // How long a tie stays on screen before its war can be played (B24): Flip is locked for 0.5 s in manual
+  // play, and Auto Play holds the tie from 2 s at 1x down to 0.5 s at 9x and 10x
+  function tieDelay() {
+    const speed = Number(document.getElementById('speed-slider').value);
+    return auto ? Math.max(500, 2200 - 200 * speed) : 500;
+  }
+
+  // The slider shows its value and acts at once: the deal animation follows it, and a tie on hold (busy)
+  // or a pending auto round is re-armed
   function changeSpeed() {
     document.getElementById('speed-value').textContent = document.getElementById('speed-slider').value + 'x';
     document.getElementById('table').style.setProperty('--deal', dealMs() + 'ms');
-    if (timer) schedule(pending, speedDelay());
+    if (timer) schedule(pending, busy ? tieDelay() : speedDelay());
   }
 
   // capped: the round limit ended the game, not an empty deck
@@ -1053,7 +1066,7 @@
     if (over) return;
     auto = !auto;
     updateButtons();
-    if (busy) return;          // a war in progress finishes on its own; finishRound picks up from there
+    if (busy) return;          // a tie on hold: when the hold ends, Auto Play plays its war, else it waits for Flip
     if (auto) flip();
     else cancelTimer();        // drop the pending auto round
   }

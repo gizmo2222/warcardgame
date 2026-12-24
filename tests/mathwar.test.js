@@ -70,12 +70,13 @@ test('equal sums start a war: cards go down, then two are turned up again', () =
   g.setDecks(['5', '5', '7', '9', '9', '4'], ['4', '6', '8', '2', '3', '6']);
   g.click('btn-flip');
   assert.match(g.message(), /You: 5 of spades plus 5 of spades, 10\. Computer: 4 of spades plus 6 of spades, 10\./);
-  assert.match(g.message(), /WAR!<span aria-hidden="true"> ⚔<\/span><\/span> 10&nbsp;equals&nbsp;10$/);
+  assert.match(g.message(), /WAR!<span aria-hidden="true"> ⚔<\/span><\/span> 10&nbsp;equals&nbsp;10$/);   // no Press Flip (B24)
   assert.equal(sumOf(g, 'p1'), '5 + 5 = 10');
   assert.equal(sumOf(g, 'p2'), '4 + 6 = 10');
   assert.equal(g.run('wars'), 1);
   assert.equal(g.el['p1-card-slot'].cards.length, 2);
   g.tick();
+  g.click('btn-flip');   // B24: the war waits for Flip
   assert.match(g.message(), /<span aria-hidden="true">18 beats 5\. <\/span><strong>You take<\/strong> 10 cards/);
   assert.equal(sumOf(g, 'p1'), '9 + 9 = 18');
   assert.equal(g.p1.length, 11);
@@ -150,7 +151,7 @@ test('with one card up the slots and the sr-only text stay as before, and the li
   assert.ok(!g.el['p1-card-slot'].classList.contains('pair'));
   assert.match(g.message(), /^<span class="sr-only">You: 9 of spades\. Computer: 3 of spades\. <\/span><span aria-hidden="true">9 beats 3\. <\/span><strong>You take<\/strong> 2 cards$/);
   g.click('btn-flip');
-  assert.match(g.message(), /WAR!<span aria-hidden="true"> ⚔<\/span><\/span>$/);
+  assert.match(g.message(), /WAR!<span aria-hidden="true"> ⚔<\/span><\/span> Press&nbsp;<em>Flip<\/em>$/);   // B24
 });
 
 test('the rules text states the Math War rules, and the other sets keep theirs', () => {

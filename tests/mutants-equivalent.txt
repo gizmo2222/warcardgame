@@ -2,8 +2,8 @@
 # tests\mutate.js reports a survivor listed here as equivalent and leaves it out of the score.
 # Initial values that newGame() overwrites before anything reads them:
 number 0 -> 1 | let p1 = [], p2 = [], round = 0; | after: // ── State ───────────────────────────────────────────────────────────────────
-boolean false -> true | let busy = false;    // a round (possibly a chain of wars) is being resolved | after: let p1 = [], p2 = [], round = 0;
-boolean false -> true | let over = false;    // game has ended | after: let busy = false;    // a round (possibly a chain of wars) is being resolved
+boolean false -> true | let busy = false;    // a round is being resolved or a tie is on hold; false while a tie waits for Flip | after: let p1 = [], p2 = [], round = 0;
+boolean false -> true | let over = false;    // game has ended | after: let busy = false;    // a round is being resolved or a tie is on hold; false while a tie waits for Flip
 boolean false -> true | let auto = false;    // auto play is on | after: let over = false;    // game has ended
 # chain is also set by flip() before battle() reads it:
 number 0 -> 1 | let wars = 0, longestChain = 0, biggestPot = 0, chain = 0; | after: // This game's stats, shown at game over and kept in memory only (B11): every tie is a war
@@ -17,4 +17,4 @@ comparison > -> >= | const result = p1.length === p2.length ? 'draw' : p1.length
 statement return; ->  | return; | after: endGame(!out);
 # B19: dealMs() is min(250, round(round(1200 / speed) / 2)) for speed 1-10, so 100 (6x) and 86 (7x) are neighbours:
 # no speed gives 99, and >= 99 picks the same speeds as >= 100
-number 100 -> 99 | if (dealMs() >= 100) play('tick');   // 6x and slower only, so fast Auto Play is not a buzz | after: updateButtons();
+number 100 -> 99 | if (dealMs() >= 100) play('tick');   // 6x and slower only, so fast Auto Play is not a buzz | after: busy = true;

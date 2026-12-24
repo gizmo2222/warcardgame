@@ -35,12 +35,12 @@ helpers to set decks (`setDecks`), click, press keys, run the pending timeout (`
 
 | Test file | Covers |
 |---|---|
-| `game.test.js` | Deck, deal, rounds, wars, game end |
+| `game.test.js` | Deck, deal, rounds, wars, game end; a tie that waits for Flip and Auto Play's hold (B24) |
 | `paths.test.js` | Every branch: short-handed wars, draws, auto play, keys, dialog |
 | `regressions.test.js` | One test per fixed bug (P2-1: held Enter on Flip) |
 | `ui.test.js` | Live region off during Auto Play, round copy (both cards named, B23), speed slider, war counter and game-over stats, rules menu and its "Rules in use" text (B12), this visit's win/loss tally (B18), the card face styles: rank sized from `--ch`, no `rem` corner (B21), Quick's name and its round-31 line (B22), "computer" and never "CPU", with "cards" hidden by sight in the phone score row (B25) |
 | `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners plus the speed slider's input and the rules select's change; sound is synthesized only (no audio files, media elements or microphone) and one place makes the AudioContext (B19); the only nodes are a buffer, buffer sources, filters and gains (B20) |
-| `sound.test.js` | Opt-in sound (B19, B20): off by default with no AudioContext at load or in a whole game, the switch makes and resumes it, the seeded noise buffer leaves the deal alone, each sound's exact noise bursts, all within 0.3 s, tick silent at 7x and up, the switch survives New Game and rule changes, no Web Audio and webkit-only paths |
+| `sound.test.js` | Opt-in sound (B19, B20): off by default with no AudioContext at load or in a whole game, the switch makes and resumes it, the seeded noise buffer leaves the deal alone, each sound's exact noise bursts, all within 0.3 s, tick silent at 7x and up, the press that plays a war makes the flip sound (B24), the switch survives New Game and rule changes, no Web Audio and webkit-only paths |
 | `csp-hash.test.js` | The CSP hash tool (`csp-hash.js`) on scratch pages |
 | `mutate.test.js` | The mutation tool itself, and stale keys in `mutants-equivalent.txt` |
 | `simulate.test.js` | The balance model plays every seed like the page, as built and in each variant `RULES` can express; as-built fairness; each menu set (`MENU_SETS`) against the page and its BALANCE row (B5c); Quick never passes round 31 (B22); the judge and CLI |
@@ -48,7 +48,7 @@ helpers to set decks (`setDecks`), click, press keys, run the pending timeout (`
 Layout, CSS and real focus behaviour need a browser. Serve the page and use the Playwright MCP or the
 desktop app's built-in browser (the MCP has timed out in some sessions). Page globals such as `p1`, `p2`,
 `round`, `flip`, `newGame` and `makeDeck` are reachable from the console to force a state; set
-`speedDelay = () => 1e7` to freeze a war on screen. `docs/SWEEP-2026-11.md` lists earlier manual checks.
+`tieDelay = () => 1e7` to freeze a tie on screen in Auto Play (in manual play it waits for Flip anyway, B24). `docs/SWEEP-2026-11.md` lists earlier manual checks.
 
 Line and branch coverage of the script are both 100%. To check that the tests also fail when the code is
 wrong, run the mutation test. It takes about a minute and writes only to a scratch folder outside the repo:
@@ -85,6 +85,9 @@ Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check th
 
 - 26 cards each (Standard). Higher card takes both; the pot is shuffled into the bottom of the winner's deck.
 - Tie: each lays up to 3 face-down, always keeping one to flip, then flips again. Wars chain.
+- A tie waits for Flip (B24): `WAR! Press Flip` (plain `WAR!` in Auto Play and Math War), Flip locked for 500 ms
+  (`busy`, `tieDelay`), then the next press plays the war in the same round; a chained tie waits again. `tie` holds
+  the waiting pot and `newGame` clears it. Auto Play holds a tie `max(500, 2200 - 200 * speed)` ms, then plays it.
 - A player with no card to flip loses the war; the pot goes to the other player unshuffled.
 - The game ends as soon as either deck is empty after a round. Both out at once: a draw.
 - Every rule choice is one object, `RULES = { down: 3, potOrder: 'shuffle', maxRounds: 500, overtime: true,
