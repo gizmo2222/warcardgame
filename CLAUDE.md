@@ -42,7 +42,8 @@ helpers to set decks (`setDecks`), click, press keys, run the pending timeout (`
 | `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners plus the speed slider's input and the rules select's change; sound is synthesized only (no audio files, media elements or microphone) and one place makes the AudioContext (B19); the only nodes are a buffer, buffer sources, filters and gains (B20); both pages carry the same description, link preview text (`og:type`, `og:title`, `og:description`) and a 48x48 PNG data icon (B27) |
 | `sound.test.js` | Opt-in sound (B19, B20): off by default with no AudioContext at load or in a whole game, the switch makes and resumes it, the seeded noise buffer leaves the deal alone, each sound's exact noise bursts, all within 0.3 s, tick silent at 7x and up, the press that plays a war makes the flip sound (B24), the switch survives New Game and rule changes, no Web Audio and webkit-only paths |
 | `csp-hash.test.js` | The CSP hash tool (`csp-hash.js`) on scratch pages |
-| `mutate.test.js` | The mutation tool itself, and stale keys in `mutants-equivalent.txt` |
+| `mutate.test.js` | The mutation tool itself (on a stub suite: the time limit, the second run of timed-out mutants and their separate count, `--only`), and stale keys in `mutants-equivalent.txt` |
+| `mathwar.test.js` | Math War (B15a, B15b): deck 40 and two up on the page and in the model, sums, wars with few cards, the menu set, the equations, result line, screen-reader and rules text |
 | `simulate.test.js` | The balance model plays every seed like the page, as built and in each variant `RULES` can express; as-built fairness; each menu set (`MENU_SETS`) against the page and its BALANCE row (B5c); Quick never passes round 31 (B22); the judge and CLI |
 
 Layout, CSS and real focus behaviour need a browser. Serve the page and use the Playwright MCP or the

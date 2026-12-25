@@ -29,7 +29,7 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | css | warcardgame.html | `max-height` | 601-610 | Short screens (landscape phones): smaller cards so Flip stays on screen |
 | css | warcardgame.html | `prefers-reduced-motion` | 612-617 | Turns animations off |
 | css | warcardgame.html | `max-height: 700px` | 621-624 | Short, wide windows (561px and wider, 521 to 700 px tall, such as a 1366x768 laptop's browser): less padding and gap, so the table fits 1366x650 without scrolling; last in `<style>`, so it wins (B29) |
-| markup | warcardgame.html | `play-area` | 584-616 | Both player zones and the centre (card slots, war pile, message) |
+| markup | warcardgame.html | `play-area` | 638-670 | Both player zones and the centre (card slots, war pile, message) |
 | markup | warcardgame.html | `controls` | 673-686 | Flip and Auto Play; the row under them holds the Sound switch (B19), the `speed-group` (speed slider and its shown value `speed-value`, B3) and New Game last, away from Flip (B28) |
 | markup | warcardgame.html | `btn-sound` | 679 | The Sound switch: `aria-pressed="false"`, `Sound: off` at every load (B19) |
 | markup | warcardgame.html | `rules-menu` | 688-699 | Rules menu: <details> with the rule-set select `rules-select` and the shown name `rules-name` (B5b), the hint that a change deals again, a line for a grown-up playing with a child (B31), and the "Rules in use" list `rules-text` (B12) |
@@ -70,13 +70,19 @@ Everything lives in `warcardgame.html`: CSS in `<style>`, markup in `<body>`, ga
 | rules | warcardgame.html | `play` | 1167-1171 | Plays a sound from `SOUNDS` when sound is on and a context exists, each play reading the noise 0.1 s further on (round seven places, `plays`); `flip` (6x and slower), the war branch of `battle` and `endGame` call it (B19, B20) |
 | events | warcardgame.html | `addEventListener` | 1174-1186 | Button handlers (the Sound switch's `click`, B19), a click on your own deck `p1-stack` that flips like Flip and does nothing in Auto Play (B30), the speed slider's `input` (B3) and the dialog's Tab trap |
 | tests | tests/harness.js | `loadGame` | 199-275 | Runs the page script in vm with a fake DOM and clock; test helpers |
-| tests | tests/mutate.js | `codeMask` | 41-67 | Marks the script's real code, skipping comments, strings and template text |
-| tests | tests/mutate.js | `makeMutants` | 87-127 | Builds every one-token mutant of the inline script and its equivalents-file key |
-| tests | tests/mutate.js | `isInside` | 150-154 | Guard that keeps `--out` and `--report` out of the repo |
+| tests | tests/mutate.js | `codeMask` | 68-94 | Marks the script's real code, skipping comments, strings and template text |
+| tests | tests/mutate.js | `makeMutants` | 114-154 | Builds every one-token mutant of the inline script and its equivalents-file key |
+| tests | tests/mutate.js | `stageLimit` | 63-66 | A stage's time limit: five times the baseline, at least 60 s, or `--timeout` |
+| tests | tests/mutate.js | `testStages` | 163-170 | The test files as two stages: the quick ones, then `simulate.test.js` |
+| tests | tests/mutate.js | `runFile` | 173-185 | Runs one test file in its own process against a page copy: pass, fail or timeout |
+| tests | tests/mutate.js | `runStage` | 186-194 | A stage's files in turn under one limit, up to the first that does not pass |
+| tests | tests/mutate.js | `baseline` | 204-219 | Times each file on the unmutated page: run order and limits |
+| tests | tests/mutate.js | `runPool` | 221-236 | Runs a list of mutants, several at once |
+| tests | tests/mutate.js | `isInside` | 237-241 | Guard that keeps `--out` and `--report` out of the repo |
 | tests | tests/security.test.js | `csp` | 16-21 | Parses a page's meta CSP for the security guard tests |
 | tests | tests/csp-hash.js | `scriptHash` | 26-28 | The CSP hash of the inline script, as the browser computes it |
 | tests | tests/csp-hash.js | `withHash` | 37-40 | Writes the current hash into the page's CSP `script-src` |
-| tests | tests/mutate.js | `main` | 156-202 | Runs the suite per mutant on a scratch copy, scores killed against survived |
+| tests | tests/mutate.js | `main` | 243-298 | Runs every mutant on a scratch copy, runs the timed-out ones again, scores killed and timed out against survived |
 | tests | tests/simulate.js | `playModel` | 76-189 | Rule model of the page with variant switches; plays one seeded game |
 | tests | tests/simulate.js | `MENU_SETS` | 60 | The page's `RULE_SETS`, read from the page; `run` reports each set and checks it against the page (B5c) |
 | tests | tests/simulate.js | `VARIANTS` | 248-270 | The rule variants the balance report compares |
