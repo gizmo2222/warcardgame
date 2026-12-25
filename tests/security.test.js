@@ -42,8 +42,27 @@ test('P4-2: the redirect page sets a CSP too', () => {
   assert.deepEqual(p['img-src'], ['data:']);
 });
 
-test('P4-2: neither page links to another host', () => {
+// B32: the page's own web address, and its link preview picture, which the page never loads (so the CSP stays
+// as it is). These exact tags are the only place an https address may appear.
+const SITE = 'https://gizmo2222.github.io/warcardgame/';
+const SHARE_TAGS = [
+  `<meta property="og:url" content="${SITE}warcardgame.html">`,
+  `<meta property="og:image" content="${SITE}warcardgame-share.png">`,
+  `<link rel="canonical" href="${SITE}warcardgame.html">`,
+];
+
+test('B32: both pages name the page and its picture by full address, once each, in these tags only', () => {
   for (const [name, html] of [['warcardgame.html', page], ['index.html', redirect]]) {
+    for (const tag of SHARE_TAGS)
+      assert.equal(html.split(tag).length - 1, 1, `${name}: ${tag}`);
+    assert.equal(html.split(SITE).length - 1, SHARE_TAGS.length, `${name}: the site address appears elsewhere`);
+    assert.equal(html.split('rel="canonical"').length - 1, 1, `${name}: one canonical link`);
+  }
+});
+
+test('P4-2: neither page links to another host', () => {
+  for (const [name, full] of [['warcardgame.html', page], ['index.html', redirect]]) {
+    const html = SHARE_TAGS.reduce((h, tag) => h.split(tag).join(''), full);
     for (const m of html.matchAll(/\b(?:src|href)\s*=\s*["']([^"']*)["']/gi))
       assert.match(m[1], /^(data:|#|warcardgame\.html$)/, `${name} loads ${m[1]}`);
     assert.doesNotMatch(html, /@import|url\(|https?:\/\//i, `${name} refers to an outside resource`);

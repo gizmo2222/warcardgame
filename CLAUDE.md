@@ -1,7 +1,8 @@
 # warcardgame
 
 The card game War in one dependency-free HTML file. `warcardgame.html` holds everything (CSS, markup and an
-inline script); `index.html` only redirects to it. War is public domain, so rule variants are ours to choose.
+inline script); `index.html` only redirects to it. `warcardgame-share.png` is the picture a shared link shows (B32,
+drawn by `tools\make-share-picture.py`); the pages never load it. War is public domain, so rule variants are ours to choose.
 There is no build step, no package.json and no server code.
 
 ## Run
@@ -39,7 +40,8 @@ helpers to set decks (`setDecks`), click, press keys, run the pending timeout (`
 | `paths.test.js` | Every branch: short-handed wars, draws, auto play, keys, dialog |
 | `regressions.test.js` | One test per fixed bug (P2-1: held Enter on Flip) |
 | `ui.test.js` | Live region off during Auto Play, round copy (both cards named, B23), speed slider, war counter and game-over stats, rules menu and its "Rules in use" text (B12) with the card order of the deck in play and the start line that says the goal (B26), this visit's win/loss tally (B18), the card face styles: rank sized from `--ch`, no `rem` corner (B21), Quick's name and its round-31 line (B22), "computer" and never "CPU", with "cards" hidden by sight in the phone score row (B25), New Game last in the row under Flip and Auto Play (B28), the short, wide window query that leaves phones alone (B29), the line for a grown-up in the rules menu (B31) |
-| `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners plus the speed slider's input and the rules select's change; sound is synthesized only (no audio files, media elements or microphone) and one place makes the AudioContext (B19); the only nodes are a buffer, buffer sources, filters and gains (B20); both pages carry the same description, link preview text (`og:type`, `og:title`, `og:description`) and a 48x48 PNG data icon (B27) |
+| `security.test.js` | CSP present with the script's current hash, no outside URLs, no outside input, only click and keydown listeners plus the speed slider's input and the rules select's change; sound is synthesized only (no audio files, media elements or microphone) and one place makes the AudioContext (B19); the only nodes are a buffer, buffer sources, filters and gains (B20); both pages carry the same description, link preview text (`og:type`, `og:title`, `og:description`) and a 48x48 PNG data icon (B27); the only https addresses are the page's own and its picture's, once each in `og:url`, `og:image` and the canonical link of both pages (B32) |
+| `share-picture.test.js` | The link preview picture (B32): a 1200x630 PNG under 600 KB, the file both pages name with its size and alt text; `tools\make-share-picture.py` on a scratch folder (skipped without Python and Pillow) |
 | `sound.test.js` | Opt-in sound (B19, B20): off by default with no AudioContext at load or in a whole game, the switch makes and resumes it, the seeded noise buffer leaves the deal alone, each sound's exact noise bursts, all within 0.3 s, tick silent at 7x and up, the press that plays a war makes the flip sound (B24), the switch survives New Game and rule changes, no Web Audio and webkit-only paths |
 | `csp-hash.test.js` | The CSP hash tool (`csp-hash.js`) on scratch pages |
 | `mutate.test.js` | The mutation tool itself (on a stub suite: the time limit, the second run of timed-out mutants and their separate count, `--only`), and stale keys in `mutants-equivalent.txt` |
@@ -129,7 +131,7 @@ Line ranges for every symbol are in [docs/DOC-MAP.md](docs/DOC-MAP.md); check th
 
 ## Conventions
 
-- Keep it one file with no dependencies. No frameworks, no CDN links. A meta Content-Security-Policy
+- Keep the game one file with no dependencies (the share picture is the one other file, and no page loads it). No frameworks, no CDN links. A meta Content-Security-Policy
   (`default-src 'none'`) enforces this in the browser; `tests\security.test.js` checks it and that the
   script reads no outside input (URL, storage, messages, network).
 - The CSP allows the inline script by its sha256 hash, not `'unsafe-inline'`. After any script edit run
